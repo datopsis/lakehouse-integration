@@ -190,7 +190,7 @@ def whole_stack(common, fixture):
         "select",
         "lakekeeper_table:" + catalog.warehouse_id + "/" + resource["id"],
     )
-    launch(catalog, key, team_tokens)
+    launch(catalog, team_tokens)
     sql, trino_tls = start(
         catalog,
         run("sudo", "cat", work / "trino-key").strip(),

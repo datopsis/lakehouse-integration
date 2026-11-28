@@ -10,7 +10,7 @@ from common import WORK, run, wait, write
 from fixture import BACKEND_NETWORK, container, leaf, transport
 
 
-def launch(catalog, key, team_tokens):
+def launch(catalog, team_tokens):
     restricted = [
         "--read-only",
         "--cap-drop=ALL",
@@ -99,7 +99,7 @@ def launch(catalog, key, team_tokens):
         env={
             "AUTHZ_TLS_CERT": "/tls/cert.pem",
             "AUTHZ_TLS_KEY": "/tls/key.pem",
-            "AUTHZ_KEY_FILE": "/run/cedar-key",
+            "AUTHZ_KEY_FILE": "/run/gateway-key",
             "AUTHZ_CA_FILE": "/ca/ca.pem",
             "AUTHZ_ENDPOINT": "https://cedar:8443",
             "AUTHZ_DATABASE_URL_FILE": "/run/cedar-db-url",
@@ -113,7 +113,7 @@ def launch(catalog, key, team_tokens):
         mounts=[
             (leaf("sail"), "/tls"),
             (catalog.provider.ca, "/ca/ca.pem"),
-            (WORK / "cedar-key", "/run/cedar-key"),
+            (WORK / "gateway-key", "/run/gateway-key"),
             (WORK / "cedar-db-url", "/run/cedar-db-url"),
             (config, "/teams.json"),
             (WORK / "team-a/socket", "/teams/a"),

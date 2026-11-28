@@ -7,13 +7,13 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integration"))
 import verify
-from auth_fixture import TRINO_JWT_USER_PATTERN
+from auth_fixture import TRINO_JWT_USER_PATTERN, credentials
 from auth_redact import redact_reports, retain
 
 
@@ -51,6 +51,48 @@ class AuthGates(unittest.TestCase):
                     ):
                         with self.subTest(image=image, key=key), self.assertRaises(AssertionError):
                             verify.main()
+
+    def test_slice4c_credential_scope_fails_closed(self):
+        common = Mock(WORK=Path("/fixture"))
+        files = {
+            "gateway-key": "gateway",
+            "trino-key": "trino",
+            "cedar-owner-db-url": "postgres://openfga:owner@db/authz",
+            "cedar-db-url": "postgres://authz_runtime:runtime@db/authz",
+        }
+        common.run.side_effect = lambda *args: files[args[-1].name]
+        state = {"grants": [{"subject": "user:oidc~operator"}]}
+        fixture = Mock()
+        fixture.snapshot.return_value = state
+        with patch.dict(sys.modules, {"s1_fixture": fixture}):
+            for statuses, accepted in (
+                ([200, 401, 400], True),
+                ([200, 403, 400], True),
+                ([200, 200, 400], False),
+                ([200, 401, 403], False),
+                ([403, 401, 400], False),
+            ):
+                catalog = Mock()
+                catalog.http.request.side_effect = [Mock(status_code=s) for s in statuses]
+                with self.subTest(statuses=statuses):
+                    if accepted:
+                        result = credentials(common, catalog, "admin")
+                        self.assertEqual(result["gateway_mutate_refused"], statuses[1])
+                        requests = catalog.http.request.call_args_list
+                        self.assertEqual(
+                            requests[0].kwargs["headers"]["Authorization"], "Bearer gateway"
+                        )
+                        self.assertEqual(requests[1].kwargs["json"]["remove"], False)
+                    else:
+                        with self.assertRaises(AssertionError):
+                            credentials(common, catalog, "admin")
+            for filename, value in (
+                ("gateway-key", "admin"),
+                ("cedar-db-url", files["cedar-owner-db-url"]),
+            ):
+                with self.subTest(filename=filename), patch.dict(files, {filename: value}):
+                    with self.assertRaises(AssertionError):
+                        credentials(common, Mock(), "admin")
 
     def test_jwt_mapping_cannot_append_an_empty_suffix_identity(self):
         # Java Matcher.replaceAll and Python re.sub both replace every match,

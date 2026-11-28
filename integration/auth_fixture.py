@@ -67,6 +67,15 @@ def load(suite):
     fixture.container = hardened
     import s1_fixture
 
+    original_setup = s1_fixture.setup
+
+    def setup(*args, **kwargs):
+        catalog, operator, key = original_setup(*args, **kwargs)
+        record = args[1]
+        record("slice4c_credentials", lambda: credentials(common, catalog, key), required=True)
+        return catalog, operator, key
+
+    s1_fixture.setup = setup
     return common, s1_fixture
 
 
@@ -87,3 +96,59 @@ def cleanup(common):
         common.run("docker", "network", "rm", network)
     redact_reports(ROOT / "reports", values, include_root_logs=False)
     common.run("sudo", "rm", "-rf", common.WORK)
+
+
+def credentials(common, catalog, admin_key):
+    """Exercise credential scope in both disposable native acceptance profiles."""
+    from urllib.parse import urlsplit
+
+    work = common.WORK
+
+    def read(name):
+        return common.run("sudo", "cat", work / name).strip()
+
+    gateway_key, trino_key = read("gateway-key"), read("trino-key")
+    assert len({admin_key, gateway_key, trino_key}) == 3
+    owner, runtime = (urlsplit(read(name)) for name in ("cedar-owner-db-url", "cedar-db-url"))
+    assert owner.username != runtime.username and runtime.username != "openfga"
+    assert owner.password != runtime.password
+    headers = {"Authorization": "Bearer " + gateway_key}
+    response = catalog.http.request(
+        "POST", "https://cedar:8443/sail/groups", headers=headers, json="oidc~operator"
+    )
+    assert response.status_code == 200, response.status_code
+    # Re-submit an existing grant: a valid body, with no destructive operation.
+    from s1_fixture import snapshot
+
+    state = snapshot(catalog, admin_key)
+    assert state["grants"]
+    response = catalog.http.request(
+        "POST",
+        "https://cedar:8443/mutate",
+        headers=headers,
+        json={"op": "grant", "grant": state["grants"][0], "remove": False},
+    )
+    assert response.status_code in (401, 403), response.status_code
+    response_status = response.status_code
+    assert snapshot(catalog, admin_key) == state
+    response = catalog.http.request(
+        "POST",
+        "https://cedar:8443/mutate",
+        headers={"Authorization": "Bearer " + admin_key},
+        json={
+            "op": "put",
+            "resource": {"kind": "Namespace", "id": "bad\nresource"},
+            "parent": None,
+            "owner": None,
+        },
+    )
+    assert response.status_code == 400, response.status_code
+    assert snapshot(catalog, admin_key) == state
+    return {
+        "owner_runtime_logins_distinct": True,
+        "serve_runtime_login": runtime.username,
+        "three_distinct_api_keys": True,
+        "gateway_groups": 200,
+        "gateway_mutate_refused": response_status,
+        "control_character_id": 400,
+    }

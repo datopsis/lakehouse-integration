@@ -274,8 +274,8 @@ Before registration, the existing manual evaluation workflow
 with `suite=t13`. It cannot write issues or run T13 on pull requests.
 
 The new test pins are **unmerged PR heads**, not security-qualified releases:
-[authz #9](https://github.com/datopsis/datopsis-authz/pull/9) `ed14cf9`
-(quick-xml, parquet, thrift and SQLite findings),
+[authz #12](https://github.com/datopsis/datopsis-authz/pull/12) `42276dd`
+(slice 4c fixes stacked on #11/#9; prior quick-xml, parquet, thrift and SQLite findings),
 [Rauthy #3](https://github.com/datopsis/rauthy-ubi/pull/3) `52c3fec`
 (SvelteKit and fixable RustSec findings), and
 [Trino #10](https://github.com/datopsis/trino-ubi/pull/10) `b7e97fe`

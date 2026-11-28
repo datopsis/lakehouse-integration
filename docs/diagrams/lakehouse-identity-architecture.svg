@@ -131,9 +131,9 @@
   <!-- Future phases are deliberately unconnected and dashed: not built. -->
   <rect x="60" y="942" width="650" height="126" rx="12" fill="#f3effb" stroke="#7a4fd6" stroke-width="1.6" stroke-dasharray="10 6"/>
   <text x="76" y="972" class="t1">Phase C · Cedar serve + OPA + Sail gateway</text>
-  <text x="76" y="998" class="t2">authz ed14cf9 · Lakekeeper adapter · PostgreSQL audits</text>
-  <text x="76" y="1022" class="t2">Live Rauthy revocation · exact team permissions · no stale fallback</text>
-  <text x="76" y="1048" class="t3">T13 PASS both CPUs · grant/group revocation under 1.1 s · durable audits</text>
+  <text x="76" y="998" class="t2">authz 42276dd · adapter bootstrap: oidc~operator</text>
+  <text x="76" y="1022" class="t2">Serve keys: admin/catalog · Trino OPA · Sail decision</text>
+  <text x="76" y="1048" class="t3">Owner migrate + AUTHZ_RUNTIME_ROLE → serve/gateway runtime login</text>
   <rect x="1000" y="942" width="620" height="126" rx="12" fill="#ecf7f5" stroke="#1f9d8a" stroke-width="1.6" stroke-dasharray="10 6"/>
   <text x="1016" y="972" class="t1">Phase D · Credential vending · NOT BUILT</text>
   <text x="1016" y="998" class="t2">Lakekeeper → SeaweedFS STS over HTTPS</text>
@@ -158,5 +158,5 @@
   <text x="840" y="1212" class="t2">③ An external client obtains Sail's token; Sail reads its local token file, with no native grant.</text>
   <text x="840" y="1236" class="t2">④ Each API client sends its access token as a bearer token to Lakekeeper over HTTPS.</text>
   <text x="840" y="1260" class="t2">⑤ JWT validation plus live group lookup; catalog, OPA and Sail share Cedar decisions.</text>
-  <text x="840" y="1284" class="t3">T13 PASS: real JWT + OPA + team Sail. Unmerged pins retain disclosed CVEs; Phase D is unqualified.</text>
+  <text x="840" y="1284" class="t3">Gateway mounts only Sail decision key; /mutate refused. Slice 4c testing pin; evidence: docs/T13.md.</text>
 </svg>
