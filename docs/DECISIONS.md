@@ -10,6 +10,10 @@ Items still under coordinated vulnerability disclosure are tracked privately and
 
 | Date | Area | Decision | Why | Where |
 |---|---|---|---|---|
+| 2026-11-28 | Rauthy SvelteKit CVE-2026-128120 | **Wait for a Rauthy release** with SvelteKit 3.1.1+; the rauthy-ubi gate stays red and blocking; the integration tests keep the pinned unmerged rauthy-ubi commit; recheck at each upstream reminder. No pin to Rauthy main. | Unreleased identity-provider code is riskier than a known server-side DoS in a non-production test stack. | rauthy-ubi #3, #4 |
+| 2026-11-28 | Authorization review (slice 4c) | Fixes landed for F1-F6 and O1-O5 (datopsis-authz #12); integration adopts the owner/runtime database logins, a separate gateway decision key and an explicit bootstrap principal. | Least privilege; the review tests pass unchanged. | datopsis-authz #12, this PR |
+| 2026-11-28 | Upstream proposals | Post only the Sail HTTP/2 keepalive request, as a comment on the maintainer's existing lakehq/sail#594 (configurable Tonic options), posted by the owner. The Sail per-session identity and Lakekeeper optional-storage drafts stay unposted. | Small, default-preserving request with a maintainer-opened issue; the others are not needed for the MVP or conflict with waiting for releases. | sail-ubi #7, lakekeeper-ubi #27 |
+| 2026-11-28 | Locked artifacts | **Retries only; no mirror.** Downloads retry up to 3 times with backoff on connection errors, timeouts, 429 and 5xx (never other 4xx), with size+SHA-256 verified on every attempt. Old pins may stop building when upstream deletes files; fix forward by refreshing locks. Rolled out per repo with its next PR (rauthy-ubi first). | Transient network errors failed long CI runs; mirroring adds storage, licence and trust questions for little benefit before production. | rauthy-ubi #3 |
 | 2026-11-28 | Required Integration | Keep C1–C8 on the hardened authz images inside required `Integration` on every PR (about 26 min per architecture, was about 23). | Every PR proves authorization still enforces on the shipped images; the full T13 stays nightly. | [T13](T13.md) |
 | 2026-11-28 | Authorization review (slice 4c) | Fix all six adversarial-review findings in our code (F1–F6) and the five hardening notes (O1–O5); the review's tests must pass unchanged on both architectures before the MVP is done. | Two High findings (one bad grant can stop every decision; a stale name binding after rename). | datopsis-authz #11 |
 | 2026-11-27 | Rust advisory gate | Block a shipped-crate RustSec advisory whenever a patched version exists, whatever its type. Report and track advisories with no patch (e.g. unmaintained) in one tracking issue. Build-only and unselected crates are report-only. Inventory comes from cargo-auditable 0.7.8 in the binary. | Trivy and Grype miss RustSec advisories without CVE aliases. Blocking only on fixable items keeps the gate actionable. | lakekeeper-ubi #28, rauthy-ubi #4, datopsis-authz #9 |
@@ -68,9 +72,6 @@ Ordered roughly by when they block work. The owner answers them one at a time.
 | 10 | ClickHouse backup operations | Database scope, alert ownership | Production use |
 | 11 | Drift-notification rollout | Confirm the nginx-ubi pilot notification arrived, then copy it to the other repos | Update awareness |
 | 12 | `container-hardening` #25 | Two applicability decisions | That PR |
-| 13 | Rauthy SvelteKit CVE-2026-128120 | Wait for a Rauthy release on SvelteKit 3.1.1+ (recommended) or pin Rauthy main | rauthy-ubi #3/#4 merge |
-| 14 | Upstream proposals | Review the drafts before anything is posted: sail-ubi #7 (per-session identity, keepalive), lakekeeper-ubi #27 (optional storage features) | Upstream fixes |
-| 15 | Artifact archiving | Whether to archive or mirror locked artifacts so pinned builds stay reproducible | Reproducible old builds |
 | 16 | Actions PR setting | Whether to allow GitHub Actions to create and approve pull requests (scheduled refreshes use tracking issues meanwhile) | Automated refresh PRs |
 
 ## Waiting on upstream (no decision needed; recheck)
