@@ -410,3 +410,4 @@ and an owner check-in after each; this PR remains docs only.
 9. **Emergency revocation:** qualify STS signing-key rotation plus restart as a
    disruptive, emergency-only operator procedure. Routine revocation remains
    the approximately 910-second bound.
+   Future investigation (owner 2026-11-29): [granular STS revocation](ROADMAP.md) for a single session, principal or table credential; not scheduled and does not block Phase D.

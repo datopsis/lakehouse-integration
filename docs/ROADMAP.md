@@ -57,6 +57,13 @@ Every owner decision, and every decision still pending, is recorded in
   new fine-grained rules go pending → draining → effective with visible status.
   Sail 0.7.3 is tested in D3 and expected BLOCKED: neither it nor inspected main
   uses vended credentials; cutover waits for a released, qualified implementation.
+- [ ] Granular STS revocation (future investigation, owner 2026-11-29): the owner
+  accepted global STS signing-key rotation + restart as the emergency stop for now,
+  but wants a more granular approach investigated: revoking a single session,
+  principal or table credential without disrupting everyone. Candidates to evaluate:
+  upstream SeaweedFS per-session/denylist revocation support (ask upstream only with
+  owner OK), a session-epoch or role-version check on the storage path, or shorter
+  qualified session lifetimes. **Not scheduled; does not block Phase D.**
 - OpenID login for Lakekeeper **with authorization**, plus authenticated Trino access.
   Prerequisite decision: while engines hold bucket-wide static S3 keys, catalog
   permissions do not protect data (see "How each engine gets S3 access" in
