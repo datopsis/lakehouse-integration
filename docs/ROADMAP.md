@@ -48,6 +48,10 @@ Every owner decision, and every decision still pending, is recorded in
   human PKCE login, machine tokens, Sail's external token file, and Lakekeeper JWT
   validation over verified TLS, with PostgreSQL as Rauthy's target storage.
   Groups are carried for future authorization; Phase C (interim OpenFGA, then the planned Cedar service) and Phase D (SeaweedFS STS credential vending) are marked not built.
+- [ ] Phase D: [catalog-controlled data access plan](PHASE-D-PLAN.md), owner-approved
+  for planning on 2026-11-29. Implementation follows owner go in slices: real-engine
+  STS qualification, issuance/refresh policy, engine acceptance and static-key removal.
+  No main-path vending until seaweedfs-ubi #80 merges; SeaweedFS stays 4.53.
 - OpenID login for Lakekeeper **with authorization**, plus authenticated Trino access.
   Prerequisite decision: while engines hold bucket-wide static S3 keys, catalog
   permissions do not protect data (see "How each engine gets S3 access" in
