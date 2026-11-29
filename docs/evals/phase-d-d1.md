@@ -17,9 +17,9 @@ T13 and the static-key main path are unchanged.
 | Harness | `integration/phase_d1.py` (supervisor), `integration/phase_d1_client.py` (real PyIceberg in a scrubbed process) |
 | Evidence | Artifact `phase-d1-<arch>-<run>-<attempt>`: `reports/t13/phase-d1/results.json`, build/provenance logs, effective pins |
 
-Pins: `seaweedfs-ubi` **`2a0a36c4303270afb96105dff31309b8423e635b`** (4.55-based,
-wiring only until the coordinator supplies the re-qualified STS PR #80 commit;
-replace it in that single line). Lakekeeper, datopsis-authz (and its Lakekeeper
+Pins: `seaweedfs-ubi` **`a4d465832872ef47e29e58d6bcda54ff751007c8`**, the
+coordinator's D1 test pin: unmerged, held STS PR #80 on SeaweedFS 4.55 (release
+commit `a98c9e27185c`; its own STS suite reported 81/81 on both CPUs). Branch-only. Lakekeeper, datopsis-authz (and its Lakekeeper
 build at upstream `a8e013b30e99`, Lakekeeper 0.13.9), Trino `b7e97fe` (484) and
 Rauthy stay at their main pins. The override file only accepts `seaweedfs-ubi`,
 a full 40-hex SHA that differs from main (unit-tested). This is the unmerged
@@ -177,5 +177,5 @@ summed runner minutes are added here from the actual artifacts.
 D2 issuance policy and audit, refresh reauthorization, revocation timing, outage
 behaviour, tampered tokens, TLS negatives on the STS hop and key rotation; D3
 long-lived engine sessions, Trino bypass tests and Sail; the merged, re-qualified
-STS revision on 4.55 (the pin above is wiring only until the coordinator's SHA).
+STS revision on 4.55 (the pin above is an unmerged test pin).
 No architecture diagram changes: this is a test profile, not an as-built change.
