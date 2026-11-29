@@ -1,8 +1,8 @@
 # Phase D plan: catalog-controlled data access
 
-Status: **plan for owner review**, 2026-11-29. The owner approved Phase D planning
-on that date; implementation requires a separate go and an owner check-in after
-each slice, as in [the authorization MVP](AUTHZ-PLATFORM-PLAN.md).
+Status: **owner approved — GO D1 → D2 → D3 → D4**, 2026-11-29, with an owner
+check-in after each slice, as in
+[the authorization MVP](AUTHZ-PLATFORM-PLAN.md). Section 9 records all nine decisions.
 This PR changes documentation only: no workflows, source pins or runtime defaults.
 
 ## 1. Gap, scope and release gates
@@ -17,17 +17,20 @@ The decided target (2026-11-11) is Lakekeeper vending short-lived, table-scoped
 credentials through SeaweedFS STS `AssumeRole` with session policies. Lakekeeper
 limits both location and operations. **Remote signing stays off for table
 isolation**; Lakekeeper documents it as unsafe on SeaweedFS. This plan covers STS
-vending only. SeaweedFS stays **4.53**.
+vending only. The revised Phase D base is **SeaweedFS 4.55**, superseding 4.53.
 
 Gates, in order:
 
-1. Owner approves this plan's implementation slices and resolves section 9.
-2. A branch-only qualification may use seaweedfs-ubi PR #80's immutable commit
-   `83fed229d23ccf583ecf1b04818f64c1a86023a4`, following the deliberate unmerged
-   Trino test-pin pattern. It is **not** a main-path or release authorization.
-3. **No vending switch on main until #80 merges**, its merged revision is reviewed,
-   and all owning image security/provenance gates and both native integration
-   gates pass. Any different merged SHA needs qualification, not an assumed pass.
+1. Owner GO is recorded in section 9: D1 → D2 → D3 → D4, with a check-in after each.
+2. D1–D3 use **branch-only** immutable #88-based commits and STS PR #80
+   re-qualified on top of 4.55; the combined STS SHA is **to follow**. Record full
+   reviewed SHAs before testing; never auto-follow a branch. The old 4.53 SHA is
+   historical evidence only, not a qualification pin for these slices. This
+   follows the unmerged Trino test-pin pattern, not release authorization.
+3. **No vending switch on main until the STS revision merges and is re-qualified
+   on 4.55**, with all owning image security/provenance gates and both native
+   integration gates passing. A different merged SHA needs new qualification.
+   Draft seaweedfs-ubi #88 cannot merge while its fixable Thrift finding remains.
 4. Each engine must prove real use, refresh and expiry of vended credentials with
    no static fallback. A failed engine blocks its cutover; never restore a broad
    key to make a vending profile pass.
@@ -35,14 +38,26 @@ Gates, in order:
    as containers. Until then the current static profile remains explicitly a
    test baseline, without claiming Phase D isolation.
 
-[SeaweedFS #80](https://github.com/datopsis/seaweedfs-ubi/pull/80) is open and
-intentionally unmerged at planning time. Its
-[native evidence](https://github.com/datopsis/seaweedfs-ubi/actions/runs/43069716059)
-qualifies cross-table denial, read-only scope, expiry and tampered session policy
-on both CPUs, and an entrypoint refusal of STS without TLS. It does **not** prove
-Lakekeeper or any real engine uses that path. The pinned
-[STS profile and limits](https://github.com/datopsis/seaweedfs-ubi/blob/83fed229d23ccf583ecf1b04818f64c1a86023a4/docs/STS.md)
-are the input to slice D1, not new integration evidence.
+[SeaweedFS #88](https://github.com/datopsis/seaweedfs-ubi/pull/88) is the draft
+4.55 upgrade. It cannot merge yet: Go module `github.com/apache/thrift` v0.24.0
+has a fixable finding. Upstream master already has v0.25.0; the next release is
+expected to clear it, but actual release and native security evidence are gates,
+not an assumed waiver.
+
+SeaweedFS 4.55 changes STS/IAM policy and condition evaluation in upstream
+[#12665](https://github.com/seaweedfs/seaweedfs/pull/12665),
+[#12762](https://github.com/seaweedfs/seaweedfs/pull/12762),
+[#12895](https://github.com/seaweedfs/seaweedfs/pull/12895) and
+[#12699](https://github.com/seaweedfs/seaweedfs/pull/12699).
+**4.53 evidence does not carry over.**
+[STS PR #80](https://github.com/datopsis/seaweedfs-ubi/pull/80) must be re-qualified
+on top of 4.55. Its historical
+[4.53 native run](https://github.com/datopsis/seaweedfs-ubi/actions/runs/43069716059)
+and [profile/limits](https://github.com/datopsis/seaweedfs-ubi/blob/83fed229d23ccf583ecf1b04818f64c1a86023a4/docs/STS.md)
+are test-design references only. Re-run cross-table, read-only, expiry,
+tampered-policy, TLS-only STS and rotation assertions on both native CPUs, and
+re-check lifetime limits, policy size/shape and operation semantics in D1. Neither
+that historical run nor a new storage-only pass proves Lakekeeper or engine use.
 
 ## 2. Current and target paths
 
@@ -77,8 +92,8 @@ references outside the authorized table root. Cover create/register, rename,
 drop/recreate, relocation and refresh; never treat a name as stable identity.
 Writes and maintenance need explicitly authorized operations, not `s3:*` by
 default. No whole-bucket list; a table list must be prefix constrained. If a
-supported layout cannot fit the qualified session-policy limit (2048 normalized
-characters), deny rather than broaden the policy.
+supported layout cannot fit the session-policy limit re-qualified in D1
+(historically 2048 normalized characters on 4.53), deny rather than broaden the policy.
 
 Proposed Lakekeeper storage profile: `flavor=s3-compat`, `sts-enabled=true`,
 explicit HTTPS `sts-endpoint`, reviewed `sts-role-arn`,
@@ -124,26 +139,43 @@ identity in Sail 0.7.3. Do not give a team machine identity the union of all tea
 
 Sail 0.7.3 already sends `X-Iceberg-Access-Delegation: vended-credentials`.
 Today Lakekeeper returns keyless properties and Sail uses static keys.
-**Actual STS use and refresh are unknown.** D1 must run 0.7.3 with no static keys,
-prove access key/secret/session-token consumption through actual scoped S3
-operations, and cross an expiry boundary in a long-lived Spark session. A header
-capture or successful table load alone cannot pass. Test independent teams,
-recreation, long reads and writes, and failed refresh with old cached tables.
+Research as of 2026-11-29 shows that **both 0.7.3 and current main do not use
+vended credentials**. See
+[0.7.3 provider.rs](https://github.com/lakehq/sail/blob/v0.7.3/crates/sail-catalog-iceberg/src/provider.rs),
+[current-main provider.rs](https://github.com/lakehq/sail/blob/02ef8baa50da073685e892819c19b2280ef157db/crates/sail-catalog-iceberg/src/provider.rs)
+and [the Iceberg REST guide](https://github.com/lakehq/sail/blob/02ef8baa50da073685e892819c19b2280ef157db/docs/guide/catalog/iceberg-rest.md):
+“Sail does not use vended credentials yet”. Main was inspected at
+`02ef8baa50da073685e892819c19b2280ef157db`; it is research, not an integration pin.
+Community [PR lakehq/sail#2932](https://github.com/lakehq/sail/pull/2932), applying
+vended storage credentials, was closed on 2026-11-04. The
+[maintainer requested a design discussion first](https://github.com/lakehq/sail/pull/2932#issuecomment-6626411133),
+including cluster-mode support. There is no roadmap item to rely on.
 
-If 0.7.3 fails, stop its slice and report the exact capability gap. Recommend
-waiting for a reviewed upstream release, not patching or assuming an unreleased
-version works. Upstream
-[0c8333a](https://github.com/lakehq/sail/commit/0c8333a349e5438e4b37fe984b9e3a45befc7bff)
-makes delegation configurable; it is unreleased and does not prove STS use.
-After a qualified release, explicitly select vending. No Sail direct credential
-for a table with fine-grained rules, even for a user allowed through Trino.
+**D3 should expect Sail to be BLOCKED.** Test 0.7.3 there with no static keys;
+require actual access key/secret/session-token consumption through scoped S3
+operations and an expiry boundary in a long-lived Spark session. A header or
+successful table load alone cannot pass. Test independent teams, recreation,
+long reads/writes and failed refresh with old cached tables. If it fails, Sail's
+cutover stays blocked until a **released, qualified Sail** supports vending.
+Upstream [0c8333a](https://github.com/lakehq/sail/commit/0c8333a349e5438e4b37fe984b9e3a45befc7bff)
+only makes delegation configurable; it does not implement credential use. After a
+qualified release, explicitly select vending. No Sail direct credential for a
+table with fine-grained rules, even for a user allowed through Trino.
 
-The `datopsis-authz token-broker` role, if implemented in this slice, only obtains
+Two later options are **NOT decided or authorized**: join the upstream design
+discussion (the owner posts), or evaluate an interim per-team SeaweedFS identity
+scoped to that team's tables instead of a bucket-wide key. The latter would need
+a separate design, revocation analysis, acceptance and owner decision; it is not
+a fallback accepted by this STS cutover plan. No upstream posting in this work.
+
+The existing `datopsis-authz token-broker` role is a **separate, independently
+accepted sub-slice**, not part of the Sail vending acceptance. It only obtains
 and refreshes each team's **OIDC bearer token** into its protected token file.
 It never mints STS credentials or holds the vendor/signing secret. Bind issuer,
 audience, client and team; atomically replace the file, restrict mounts, refresh
-before expiry and fail closed on unavailable/expired tokens. T13 currently uses
-a trusted supervisor; broker lifecycle needs its own tests before replacing it.
+before expiry and fail closed on unavailable/expired tokens. T13's trusted
+supervisor-issued token files stay labelled **fixture-only** until that sub-slice
+passes its own lifecycle tests.
 
 ### PyIceberg
 
@@ -166,10 +198,11 @@ Protected tables must return no direct credential through any catalog endpoint.
 2. Issue read-only or approved write/maintenance scope for exactly one table.
    Record table UUID/location version, operation scope, client/principal, policy
    revision, correlation ID and expiry; never record credentials or tokens.
-3. Recommend **900 seconds**, SeaweedFS 4.53's minimum, and enforce the requested
-   and returned lifetime. A longer catalog default silently defeats the bound.
+3. Accepted lifetime: **900 seconds**. D1 must re-check that this is still
+   SeaweedFS 4.55's minimum and that requested and returned lifetimes are enforced.
+   A longer catalog default silently defeats the bound.
    Do not promise sub-900-second sessions without a newly qualified capability.
-4. Proposed refresh at 600 seconds (300 seconds before expiry), plus bounded
+4. Accepted refresh at 600 seconds (300 seconds before expiry), plus bounded
    jitter/retry within the remaining lifetime. Verify each actual engine's
    scheduler; where it differs, record and test the supported behavior. Refresh
    always reauthorizes. Refusal cannot resurrect a cached static credential.
@@ -186,7 +219,7 @@ Let R be the measured maximum delay from revocation acknowledgement to refusal
 of **new credential issuance**, L=900 s, and S the maximum permitted storage clock
 lag. A credential issued just before that refusal may still read the entire
 allowed table and perform its permitted writes/deletes for up to **R + L + S**
-after revocation. Proposed acceptance: R <= 5 s, S <= 5 s, hence **910 seconds**
+after revocation. Owner-accepted bound: R <= 5 s, S <= 5 s, hence **910 seconds**
 maximum for new storage requests, conditional on verified clock health. Fail
 closed on issuance when clock health cannot establish S; monitor storage clocks.
 An already issued credential is not recalled by denying its next refresh.
@@ -199,14 +232,13 @@ and is refused after expiry with a valid unexpired control. Exercise reads and
 writes separately, grant removal and live group removal, and a refresh racing
 revocation. Report actual issue/expiry/revocation times and clock offsets.
 
-Owner options: accept this bounded window (recommended), accept longer lifetimes
-with an explicitly larger window, or require a shorter bound and block rollout
-pending a qualified revocation/short-session capability. SeaweedFS 4.53 has no
-qualified per-session revocation API. Global signing-key rotation plus restart
-was tested in #80 and can be an emergency, disruptive kill switch; qualify the
-operational procedure here before relying on it. Role trust/name changes plus
-restart are source-described, not measured revocation evidence. Neither is a
-routine near-1-second grant-revocation promise.
+The owner accepted this approximately 910-second routine revocation window.
+No per-session revocation API is qualified on 4.55. Global STS signing-key rotation
+plus restart must be qualified on 4.55 as a **disruptive, emergency-only operator
+procedure** before relying on it. The historical #80 rotation result does not
+carry over. Role trust/name changes plus restart are not accepted revocation
+evidence. Emergency rotation does not replace routine expiry or promise
+near-1-second invalidation of issued credentials.
 
 ## 5. Fine-grained tables: no direct credentials
 
@@ -228,10 +260,12 @@ PyIceberg and every Sail team get no direct credential for these tables. Only th
 isolated enforcing Trino identity described above can be eligible.
 
 A new row/mask/tag restriction cannot invalidate an old STS session. Use a
-restrict-first transition: deny new direct issuance, wait until the latest recorded
-expiry plus clock bound (and settle admitted operations), then activate/report
-the fine-grained rule as effective. Emergency activation needs the qualified kill
-switch or must disclose the remaining direct-access window. Location changes and
+restrict-first state machine: **pending → draining → effective**. Deny new
+direct issuance before entering draining; remain there until the latest recorded
+direct-credential expiry plus clock bound (and settle admitted operations), then
+activate the rule as effective. Expose pending/draining/effective status and the
+drain deadline in the API, durable audit and authorization explanations.
+Emergency activation needs the qualified kill switch or must disclose the remaining direct-access window. Location changes and
 policy/classification publication must be ordered so a concurrent refresh cannot
 issue against an old classification. Test concurrent updates and deny on mismatch.
 
@@ -239,11 +273,11 @@ issue against an old classification. Test concurrent updates and deny on mismatc
 
 | Repo | Planned responsibility; no changes made by this docs PR |
 | --- | --- |
-| `seaweedfs-ubi` | Merge gate #80, stay on 4.53; reuse TLS-only STS profile and native session-policy tests; private non-admin vendor role, secret mounts, duration/rotation operational evidence. No upstream posting. |
+| `seaweedfs-ubi` | 4.55 via draft #88 (fixable Thrift blocks merge); re-qualify #80 STS on 4.55, then require the merged re-qualified STS revision; private non-admin vendor role, secret mounts, duration/rotation operational evidence. No upstream posting. |
 | `lakekeeper-ubi` | Qualify the pinned STS storage profile and real policy generation; adapter hooks for issuance/refresh and fine-grained eligibility; action downscope and location validation; credential/audit redaction. Keep remote signing disabled for isolation. |
-| `datopsis-authz` | Versioned direct-access classification, verified client/enforcing-engine capability, current group/grant checks and durable issuance decisions; optional per-team OIDC token-broker lifecycle, separate from STS. |
+| `datopsis-authz` | Versioned whole-table classification with visible pending/draining/effective state in API, audit and explanations; verified enforcing-engine identity, current groups/grants and durable issuance decisions; independently accepted OIDC token-broker sub-slice, never STS. |
 | `lakehouse-integration` | Branch qualification profile then gated cutover; identical native D assertions, C1–C8/T13 regression, TLS negatives, sanitized evidence, static-key absence and removal checks; update as-built docs/diagrams when implemented. |
-| `sail-ubi` | Prove 0.7.3 STS use/refresh with no static key, document exact limits; release bump only after review if required; keep team isolation and TLS. |
+| `sail-ubi` | D3 tests 0.7.3 without static keys, expects BLOCKED; keep cutover blocked until a released, qualified Sail supports vending; keep team isolation and TLS. |
 | `trino-ubi` | Qualify stock vending, caches/refresh and OPA enforcement under the pinned engine; prevent alternate direct-path bypass; keep existing CVE gates and draft-pin limitations. |
 
 ## 7. Slices and acceptance contract
@@ -257,10 +291,10 @@ fixtures only; mocked destructive API tests reject missing/empty IDs before dele
 
 | Slice | Work and go/no-go evidence | Added acceptance tests |
 | --- | --- | --- |
-| D1: compatibility and boundaries | Branch-only #80 pin; inventory catalog hooks, engine refresh, Trino trust controls and actual STS policy. Owner check-in before implementation continues. | D01 authorized real Lakekeeper issuance yields a table-A session, exact real-engine reads/writes with all temporary fields and no static fallback; D02 table-A credential is denied table B, sibling prefixes, another bucket and unconstrained listing, with object ground truth; D03 a read-only credential is denied writes/deletes/copy/multipart changes while reads pass. All three clients tested, not just an SDK imitation. |
-| D2: issuance policy and lifecycle | Authz eligibility, adapter coverage, audit, 900 s lifetime and refresh; optional broker as a separate sub-slice. | D04 denied/unknown client, wrong team, forged identity and unclassified/protected table get no direct credential on every issuance route; D05 an expired credential is denied, a tampered policy/token is denied and a valid control succeeds; D06 refresh reauthorizes, grant/group revocation denies new issuance within R, old credentials obey the measured residual bound, and dependency/audit outages fail closed for issuance. |
-| D3: engine qualification | Trino first, PyIceberg, then each team's Sail. Block any unsupported engine; no broad-key fallback. | D07 exact T13 row filters/masks survive with the trusted Trino connector, direct PyIceberg/Sail requests get no credential, impersonation and arbitrary-path bypasses are denied; D08 long-lived sessions cross expiry with supported refresh or explicit bounded failure, no silent fallback, two teams remain isolated; D09 broker token replacement, expiry, outage and wrong-team use fail closed if the broker is adopted. |
-| D4: gated cutover and cleanup | Only after #80 merge and owner go: reviewed pins/profile, remove static identities and copies, update as-built docs. Owner reviews both native reports before merge. | D10 engines hold no static key in environment, mounts, configuration, shared AWS files or provider chain; old engine keys are denied at S3; fresh/recreated containers work only with vended credentials; credential omission fails. D11 classification transitions, concurrent refresh, create/register, rename/drop/recreate and location changes cannot leak/broaden access. D12 all unchanged C1–C8/T13 and relevant exact read/write/restart/crash/maintenance/TLS/canary assertions pass with scoped storage. |
+| D1: compatibility and boundaries | Branch-only #88-based plus #80-on-4.55 pins (combined SHA to follow); re-qualify storage policy/condition behavior, 900 s minimum and requested/returned lifetime enforcement; inventory catalog hooks, refresh and Trino trust controls. Owner check-in before implementation continues. | D01 authorized real Lakekeeper issuance yields a table-A session, exact real-engine reads/writes with all temporary fields and no static fallback; D02 table-A credential is denied table B, sibling prefixes, another bucket and unconstrained listing, with object ground truth; D03 a read-only credential is denied writes/deletes/copy/multipart changes while reads pass. Use actual supported clients, not just an SDK imitation; Sail 0.7.3 qualification is explicitly D3 and must not be counted as passing here. |
+| D2: issuance policy and lifecycle | Authz eligibility, adapter coverage, audit, 900 s lifetime and refresh; broker as a separate, independently accepted sub-slice. | D04 denied/unknown client, wrong team, forged identity and unclassified/protected table get no direct credential on every issuance route; D05 an expired credential is denied, a tampered policy/token is denied and a valid control succeeds; D06 refresh reauthorizes, grant/group revocation denies new issuance within R, old credentials obey the measured residual bound, and dependency/audit outages fail closed for issuance. |
+| D3: engine qualification | Trino first, PyIceberg, then test Sail 0.7.3 per team; expect Sail BLOCKED. Its cutover waits for released, qualified vending support; no broad-key fallback. | D07 exact T13 row filters/masks survive with the trusted Trino connector, direct PyIceberg/Sail requests get no credential, impersonation and arbitrary-path bypasses are denied; D08 long-lived sessions cross expiry with supported refresh or explicit bounded failure, no silent fallback, two teams remain isolated; D09 the independently accepted broker sub-slice proves token replacement, expiry, outage and wrong-team use fail closed; fixture-only token files do not count as broker acceptance. |
+| D4: gated cutover and cleanup | Only after merged STS revision is re-qualified on 4.55, all image gates pass and the owner check-in approves cutover: reviewed pins/profile, remove static identities and copies, update as-built docs. Owner reviews both native reports before merge. | D10 engines hold no static key in environment, mounts, configuration, shared AWS files or provider chain; old engine keys are denied at S3; fresh/recreated containers work only with vended credentials; credential omission fails. D11 pending → draining → effective classification transitions expose status/deadline in API, audit and explanations, deny new direct credentials while draining, and wait through latest recorded expiry plus clock bound; concurrent refresh, create/register, rename/drop/recreate and location changes cannot leak/broaden access. D12 all unchanged C1–C8/T13 and relevant exact read/write/restart/crash/maintenance/TLS/canary assertions pass with scoped storage. |
 
 D10 includes removing the old engine identities from SeaweedFS's static identity
 configuration, deleting generated secret files and mounts, and recreating engines.
@@ -276,7 +310,8 @@ its assertions; if impossible, block cutover and ask the owner, never drop T9.
 Reuse the existing native owning-repo jobs, required `Integration` and the
 nightly/manual T13 jobs. T13 stays **nightly + on demand, never pull_request**.
 Future implementation PRs add cheap policy/adapter unit contracts to existing
-checks and D storage assertions to those existing profiles as appropriate;
+required checks and long D tests to nightly/on-demand T13; mandatory branch
+qualification runs on both native CPUs before each cutover;
 workflow edits need their own review. This docs PR changes no workflow or pin.
 The existing diagram XML/LF check globs all SVGs and covers the new target; its
 PNG loop names only the older diagrams, so no new rendered CI artifact is claimed.
@@ -295,7 +330,8 @@ CPU (50–76 runner minutes total), with shared waits; do not blindly sum overla
 measurements. Existing documented required Integration baseline is about 26 min
 per CPU; historical warm T13 was about 5–6 min per CPU, not a guarantee. Cold image
 builds are additional and can dominate. #80's native image jobs took about 32/33
-minutes; reuse evidence, do not rebuild unchanged inputs merely for this plan.
+minutes on 4.53; these are historical cost references, not reusable 4.55
+qualification evidence. Do not rebuild inputs merely for this docs plan.
 Report actual job timestamps, per-CPU durations, cache state and summed runner
 minutes in every implementation slice; reassess estimates after D1.
 
@@ -311,8 +347,10 @@ by this plan.
 
 ## 8. Risks and limitations
 
-- Real engine and Lakekeeper compatibility is unproven despite #80's storage
-  evidence. Sail's header is insufficient; capability failures block slices.
+- SeaweedFS 4.55 changes policy/condition evaluation: historical #80 evidence
+  on 4.53 cannot qualify it. Draft #88 remains blocked by fixable Thrift. Real
+  Lakekeeper/engine compatibility remains unproven; Sail 0.7.3 and inspected main
+  do not consume vended credentials, so D3 should expect Sail to be blocked.
 - Static identities still work until explicitly removed. Credential-provider
   chains and persistent engine caches can hide accidental fallback.
 - Trino's union identity is privileged: a compromised trusted engine can expose
@@ -325,42 +363,50 @@ by this plan.
   and the stated residual bound. Retry only within lifetime; never extend scope.
 - Writes, external locations, time travel and maintenance can need more objects
   than a naive data-prefix policy. Test real layouts without broadening to a bucket.
-- #80's rotation evidence is single-host; multiple gateways and operational
-  emergency revocation remain unqualified. Do not infer production readiness.
+- Historical #80 rotation evidence is single-host and on 4.53; re-qualify the
+  disruptive emergency procedure on 4.55. Multiple gateways remain unqualified.
+  Do not infer production readiness.
 - Owning image CVE gates remain independent; a functional green result cannot
   waive them. Current T13 evidence is historical, not a guarantee of current CI:
   [nightly run 46254963569](https://github.com/datopsis/lakehouse-integration/actions/runs/46254963569)
   failed on amd64 and passed on arm64. Diagnose that baseline separately before
   implementation acceptance; this docs PR does not repair runtime failures.
 
-## 9. OWNER DECISIONS (numbered, recommendations pending)
+## 9. Owner decisions (2026-11-29)
 
-1. **Implementation go and slice order.** Recommend D1 → D2 → D3 → D4 with an
-   owner check-in after each; planning approval alone does not authorize cutover.
-2. **Test pin and merge gate.** Recommend the full #80 SHA above for branch-only
-   tests, retain 4.53, and require #80 merge plus reviewed merged-pin evidence
-   before main vending. No change to that gate is proposed.
-3. **Lifetime and revocation window.** Recommend 900 s sessions, refresh target
-   600 s, R <= 5 s and clock lag S <= 5 s: accept up to 910 s of scoped new storage
-   requests after revocation, plus admitted-operation completion. Alternative:
-   block rollout for a shorter qualified bound; longer sessions enlarge the risk.
-4. **Protected-table classification and transitions.** Recommend conservative
-   table-wide `enforcing_engine_only`, default deny on unknown state, and a
-   restrict-first expiry drain before new fine-grained rules become effective.
-5. **Trusted Trino exception.** Recommend allowing protected-table vending only
-   to the verified, isolated enforcing connector after bypass tests pass. If the
-   boundary cannot be proven, deny it and block protected-table acceptance.
-6. **Sail compatibility failure.** Recommend test 0.7.3 first; if it cannot use or
-   refresh STS, wait for a qualified upstream release and keep its cutover blocked.
-   Configurable delegation alone is insufficient; no unreleased bump assumed.
-7. **Token broker scope.** Recommend an independently accepted OIDC lifecycle
-   sub-slice using the existing `token-broker` role, no STS role or vendor key.
-   Until accepted, label supervisor-issued token files as fixture-only scaffolding.
-8. **CI cost and placement.** Recommend cheap contracts in required checks,
-   real long-lifetime D tests in existing nightly/manual T13, plus mandatory
-   branch qualification on both CPUs before each storage cutover. Preserve every
-   current required assertion; measure cost after D1 before approving additions.
-9. **Emergency revocation operations.** Recommend qualify global signing-key
-   rotation/restart as a disruptive operator procedure, not routine grant
-   revocation; do not rely on unmeasured role-change invalidation or multiple
-   gateways. Decide whether that blast radius is acceptable before production use.
+All nine decisions below are approved. Implementation still follows slice gates
+and an owner check-in after each; this PR remains docs only.
+
+1. **GO and order:** D1 → D2 → D3 → D4, with an owner check-in after each.
+2. **Revised base: SeaweedFS 4.55, superseding 4.53.** STS/IAM policy and condition
+   changes mean 4.53 evidence does not carry over. Draft seaweedfs-ubi #88 cannot
+   merge with fixable `github.com/apache/thrift` v0.24.0; upstream master has
+   v0.25.0, expected in the next release. D1–D3 use branch-only #88-based commits
+   and #80 re-qualified on 4.55 (combined SHA to follow). Main cutover still needs
+   the merged STS revision, re-qualified, plus all image/native gates.
+3. **Lifetime/revocation accepted:** 900 s sessions, refresh at 600 s, R <= 5 s,
+   S <= 5 s, approximately 910 s window for new storage requests. D1 re-checks
+   4.55's minimum and enforcement of requested/returned lifetimes. Admitted work
+   may finish later; previously copied data is outside this bound.
+4. **Restrict-first:** whole-table classification; deny on unknown. New
+   fine-grained rules go **pending → draining → effective**, draining until the
+   latest recorded direct-credential expiry plus clock bound. State/deadline must
+   be visible in API, durable audit and explanations.
+5. **Trusted Trino exception:** only the verified isolated enforcing connector
+   after bypass tests pass; otherwise protected tables stay blocked.
+6. **Sail:** test 0.7.3 in D3 and expect BLOCKED based on the research in section 3.
+   If it fails, Sail cutover stays blocked until a released, qualified Sail
+   supports vending. Neither 0.7.3 nor inspected main uses vended credentials;
+   #2932 was closed on 2026-11-04 for design discussion first, with no roadmap
+   item. Two later options remain **NOT decided**: owner-posted upstream design
+   discussion, and an interim per-team SeaweedFS identity scoped to team tables
+   instead of a bucket-wide key. Neither is authorized by this decision.
+7. **Token broker:** separate, independently accepted sub-slice using the existing
+   `token-broker` role; never an STS role or vendor key. Fixture token files stay
+   labelled fixture-only until acceptance.
+8. **CI:** contracts in required checks; long D tests in nightly/on-demand T13;
+   mandatory branch qualification on both native CPUs before each cutover.
+   Measure CI cost after D1; preserve every existing gate/assertion.
+9. **Emergency revocation:** qualify STS signing-key rotation plus restart as a
+   disruptive, emergency-only operator procedure. Routine revocation remains
+   the approximately 910-second bound.
