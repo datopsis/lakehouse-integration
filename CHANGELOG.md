@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Phase D slice D1 (branch-only, on demand): `t13.yml` gains a `profile` input;
+  `phase-d1` runs real Lakekeeper STS vending through SeaweedFS with PyIceberg and
+  Trino holding no static key (D01-D03, 900 s lifetime and expiry) on both native
+  CPUs, with a one-line test-only `seaweedfs-ubi` override in `phase-d1.pins.json`.
+  Schedules, required Integration, `images.lock.json` and the static main path are
+  unchanged. Inventory and results: `docs/evals/phase-d-d1.md`.
+
+
 - T13 passes every assertion on native amd64 and arm64 at guarded JWT Trino
   `b7e97fe` (run 46118625205): exact identity/team access, OPA rows and masks,
   old-token grant/group revocation within 1.1 seconds, dependency outages/recovery,
