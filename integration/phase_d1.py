@@ -48,6 +48,7 @@ CASES = (
     "D01_trino",
     "D02",
     "D03",
+    "D03b",
     "expiry",
 )
 # Reported, never attempted: no prerequisite exists at the pinned commits.
@@ -701,15 +702,20 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
             table.append(pa.Table.from_pylist([{"id": v} for v in rows], schema=schema))
             ids[name] = str(table.metadata.table_uuid)
             keys[name] = object_key(table.metadata.location)
-        # No credential was requested for c, so its first issuance is a cache miss.
-        empty = vended_catalog(tok("operator"), "client-managed").create_table(
-            "d1.c", schema=schema
-        )
-        ids["c"] = str(empty.metadata.table_uuid)
-        keys["c"] = object_key(empty.metadata.location)
-        assert len(set(keys.values())) == 3
+        # No credential is requested for c, e or f at creation, so the first
+        # issuance on each is a cache miss whose order the tests control.
+        for name in ("c", "e", "f"):
+            empty = vended_catalog(tok("operator"), "client-managed").create_table(
+                "d1." + name, schema=schema
+            )
+            ids[name] = str(empty.metadata.table_uuid)
+            keys[name] = object_key(empty.metadata.location)
+        assert len(set(keys.values())) == 5
         state.update(ids=ids, keys=keys)
         grant("oidc~d1-writer", "a", "owner")
+        for name in ("e", "f"):
+            grant("oidc~d1-writer", name, "owner")
+            grant("oidc~d1-reader", name, "select")
         for subject in ("oidc~d1-reader", "oidc~d1-peer", "oidc~trino-catalog", alice_id):
             grant(subject, "a", "select")
             grant(subject, "c", "select")
@@ -1129,6 +1135,96 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
         return evidence
 
     record("D03", d03, requires=("D01_pyiceberg",))
+
+    # ----------------------------------------------------------------- D03b
+    def write_denied(s3, prefix):
+        """A read-only session cannot change objects; reads still work."""
+        before = ground_truth()
+        probe = prefix + "/d1-scope/probe"
+        denials = {
+            "put": denied(lambda: s3.put_object(Bucket=BUCKET, Key=probe, Body=b"x")),
+            "delete": denied(
+                lambda: s3.delete_object(Bucket=BUCKET, Key=prefix + "/d1-scope/keep")
+            ),
+            "copy": denied(
+                lambda: s3.copy_object(
+                    Bucket=BUCKET,
+                    Key=probe + "-copy",
+                    CopySource={"Bucket": BUCKET, "Key": prefix + "/d1-scope/keep"},
+                )
+            ),
+            "multipart_initiate": denied(
+                lambda: s3.create_multipart_upload(Bucket=BUCKET, Key=probe + "-mpu")
+            ),
+        }
+        assert s3.get_object(Bucket=BUCKET, Key=prefix + "/d1-scope/keep")["Body"].read() == b"keep"
+        assert ground_truth() == before, "Read-only scope changed objects"
+        return denials
+
+    def writes_work(s3, prefix):
+        probe = prefix + "/d1-scope/writer"
+        s3.put_object(Bucket=BUCKET, Key=probe, Body=b"w")
+        assert s3.get_object(Bucket=BUCKET, Key=probe)["Body"].read() == b"w"
+        s3.delete_object(Bucket=BUCKET, Key=probe)
+        return ["put", "get", "delete"]
+
+    def scope_actions(cred):
+        policies = session_policy(cred["token"]).get("policies") or {}
+        return sorted(
+            {
+                action
+                for policy in policies.values()
+                for statement in policy.get("Statement", [])
+                for action in (
+                    [statement["Action"]]
+                    if isinstance(statement.get("Action"), str)
+                    else statement.get("Action", [])
+                )
+            }
+        )
+
+    def d03b():
+        """Cached sessions never cross operation scope, in either issuance order."""
+        evidence = {}
+        for table, order in (("e", ("d1-writer", "d1-reader")), ("f", ("d1-reader", "d1-writer"))):
+            prefix = state["keys"][table]
+            admin.put_object(Bucket=BUCKET, Key=prefix + "/d1-scope/keep", Body=b"keep")
+            issued, steps = {}, {}
+            for principal in order:
+                cred = issue(tok(principal), table)
+                issued[principal] = cred
+                s3 = s3_for(cred)
+                if principal == "d1-writer":
+                    steps["writer"] = writes_work(s3, prefix)
+                else:
+                    steps["reader"] = write_denied(s3, prefix)
+            writer, reader = issued["d1-writer"], issued["d1-reader"]
+            assert reader["fingerprint"] != writer["fingerprint"], (
+                "Read-only principal received a write-capable session"
+            )
+            # The reader's session still refuses writes after the writer's issuance,
+            # and a fresh load and the credentials endpoint return read-only scope.
+            steps["reader_after"] = write_denied(s3_for(reader), prefix)
+            again = issue(tok("d1-reader"), table)
+            endpoint = issue(tok("d1-reader"), table, suffix="/credentials")
+            for cred in (again, endpoint):
+                assert cred["fingerprint"] != writer["fingerprint"]
+                write_denied(s3_for(cred), prefix)
+            reader_actions, writer_actions = scope_actions(reader), scope_actions(writer)
+            if reader_actions:
+                assert "s3:PutObject" not in reader_actions, reader_actions
+                assert "s3:DeleteObject" not in reader_actions, reader_actions
+            evidence[table] = {
+                "order": list(order),
+                "distinct_sessions": True,
+                "reader_reload_same_session": again["fingerprint"] == reader["fingerprint"],
+                "steps": steps,
+                "reader_session_policy_actions": reader_actions,
+                "writer_session_policy_actions": writer_actions,
+            }
+        return evidence
+
+    record("D03b", d03b, requires=("seed_phase_d",))
 
     # ------------------------------------------------------------ D01 Trino
     def d01_trino():

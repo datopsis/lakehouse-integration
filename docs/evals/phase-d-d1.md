@@ -107,13 +107,34 @@ Runtime probes in `inventory_routes` record config, load with `client-managed`,
 with no header and with `remote-signing`, the credentials endpoint, ungranted
 table/credentials denial, and create with each header.
 
-**STS cache.** Lakekeeper caches sessions by warehouse, table ID, location and
-permission level and serves a cached session for **half its remaining lifetime**
-([`credential_serve_window`](https://github.com/lakekeeper/lakekeeper/blob/a8e013b30e99e5a184486fe166c3ffb3781a7c36/crates/lakekeeper/src/service/storage/mod.rs#L158-L163)),
-so a client can receive a session with 450–900 s left, and **different principals
-with the same permission level share one session**. The cache key has no caller
-identity. Runtime evidence records both (`stc_cache`, `lifetime`). This matters
-for D2 audit, refresh and revocation accounting.
+**STS cache.** The key ([`STCCacheKey`](https://github.com/lakekeeper/lakekeeper/blob/a8e013b30e99e5a184486fe166c3ffb3781a7c36/crates/lakekeeper/src/service/storage/cache.rs#L28-L60))
+is the `ShortTermCredentialsRequest` (table location, **permission level**
+Read/ReadWrite/ReadWriteDelete, warehouse ID, table ID;
+[definition](https://github.com/lakekeeper/lakekeeper/blob/a8e013b30e99e5a184486fe166c3ffb3781a7c36/crates/lakekeeper/src/service/storage/mod.rs#L200-L205))
+plus xxh3 hashes of the storage profile and of the vendor credential. It contains
+**no principal, client or token**. An entry is served for half the session's
+remaining lifetime, capped at 1 h
+([`credential_serve_window`](https://github.com/lakekeeper/lakekeeper/blob/a8e013b30e99e5a184486fe166c3ffb3781a7c36/crates/lakekeeper/src/service/storage/mod.rs#L158-L163),
+[expiry](https://github.com/lakekeeper/lakekeeper/blob/a8e013b30e99e5a184486fe166c3ffb3781a7c36/crates/lakekeeper/src/service/storage/cache.rs#L85-L101)):
+with 900 s sessions that is 450 s, so a client receives a session with 450–900 s
+left. Capacity 10 000 entries; `LAKEKEEPER__CACHE__STC__ENABLED=false` disables it.
+**Different principals with the same permission level on the same table share
+one session**; different permission levels never share (key field), which D03b
+verifies at runtime in both issuance orders. Runtime evidence: `stc_cache`,
+`lifetime`, `D03b`.
+
+Consequences for the D2 design:
+
+- Storage-side audit cannot attribute a request to a user: every principal
+  sharing a cached session presents the same temporary access key. Attribution
+  must come from Lakekeeper/authz issuance audit (who received which session ID
+  fingerprint, when), not from S3 logs.
+- Revoking one user cannot rotate a session others share. Authz still denies the
+  revoked user's **new** loads and refreshes, but a session already handed to that
+  user stays valid until expiry (the accepted ~910 s bound), and is the same
+  session other authorized users keep using. Per-user session separation would
+  need a cache key including the principal or the cache disabled, at the cost of
+  one STS call per load; D2 must choose and measure.
 
 ### Can the adapter distinguish direct clients from the trusted Trino connector?
 
@@ -164,6 +185,7 @@ D1 grants no fine-grained table to a direct client.
 | D01 | `D01_sail` | — | **BLOCKED**: D3 |
 | D02 | `D02` | botocore + PyIceberg FileIO, writer (ReadWriteDelete) table-A session | Table B get/head/put/delete/copy both ways/multipart initiate/upload-part; look-alike siblings (`A-sibling/`, `Ax/`), namespace parent, warehouse root, outside-warehouse key; other bucket get/put/list; listing of all buckets, whole bucket, warehouse prefix, table B, sibling and no-slash prefixes: all 403 `AccessDenied` (bucket list may be empty instead); ground truth unchanged; permitted put/get/copy/multipart/delete inside A pass and are cleaned |
 | D03 | `D03` | botocore + PyIceberg, reader (Read) session | get/head/list pass; put new/overwrite, delete, copy, multipart initiate, upload-part, complete, abort, list-parts are 403; ground truth and the admin upload's parts unchanged; PyIceberg reads pass and its append is denied without a new snapshot |
+| D03b | `D03b` | botocore, Lakekeeper load and credentials endpoint | Cached sessions never cross operation scope. Table `e`: writer loads first (writes work), then the read-only principal gets a **different** session denied put/delete/copy/multipart initiate with ground truth unchanged. Table `f`: reverse order; the writer's session works, the reader's (before and after) is still denied writes. Reader reload and credentials endpoint never return the writer's session; the bound policy has no write action when readable |
 | — | `expiry` | botocore | The `lifetime` session works 60 s before expiry, is refused 15 s after with 403; a fresh session (new fingerprint) works as the valid control |
 
 The job fails if any attempted case is not PASS; BLOCKED rows are reported and
