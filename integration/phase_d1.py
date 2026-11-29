@@ -592,6 +592,9 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
             verify=str(storage.ca),
             aws_access_key_id=vendor_access,
             aws_secret_access_key=vendor_secret,
+            # botocore refuses DurationSeconds < 900 client-side; the server's
+            # own enforcement is what is under test, so send it.
+            config=Config(parameter_validation=False, retries={"max_attempts": 1}),
         )
         durations = {}
         for seconds in (899, 900, 3601):
