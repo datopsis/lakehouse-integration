@@ -10,6 +10,7 @@ Items still under coordinated vulnerability disclosure are tracked privately and
 
 | Date | Area | Decision | Why | Where |
 |---|---|---|---|---|
+| 2026-11-28 | Actions PR setting | **Keep off:** GitHub Actions may not create or approve pull requests. Scheduled refresh and drift jobs open or update one tracking issue; a reviewed PR follows on our release tempo. | No workflow token gets PR-writing power; refreshes stay deliberate, matching the release-tempo decision. | rauthy-ubi FIDO tracking issue |
 | 2026-11-28 | Rauthy SvelteKit CVE-2026-128120 | **Wait for a Rauthy release** with SvelteKit 3.1.1+; the rauthy-ubi gate stays red and blocking; the integration tests keep the pinned unmerged rauthy-ubi commit; recheck at each upstream reminder. No pin to Rauthy main. | Unreleased identity-provider code is riskier than a known server-side DoS in a non-production test stack. | rauthy-ubi #3, #4 |
 | 2026-11-28 | Authorization review (slice 4c) | Fixes landed for F1-F6 and O1-O5 (datopsis-authz #12); integration adopts the owner/runtime database logins, a separate gateway decision key and an explicit bootstrap principal. | Least privilege; the review tests pass unchanged. | datopsis-authz #12, this PR |
 | 2026-11-28 | Upstream proposals | Post only the Sail HTTP/2 keepalive request, as a comment on the maintainer's existing lakehq/sail#594 (configurable Tonic options), posted by the owner. The Sail per-session identity and Lakekeeper optional-storage drafts stay unposted. | Small, default-preserving request with a maintainer-opened issue; the others are not needed for the MVP or conflict with waiting for releases. | sail-ubi #7, lakekeeper-ubi #27 |
@@ -72,7 +73,6 @@ Ordered roughly by when they block work. The owner answers them one at a time.
 | 10 | ClickHouse backup operations | Database scope, alert ownership | Production use |
 | 11 | Drift-notification rollout | Confirm the nginx-ubi pilot notification arrived, then copy it to the other repos | Update awareness |
 | 12 | `container-hardening` #25 | Two applicability decisions | That PR |
-| 16 | Actions PR setting | Whether to allow GitHub Actions to create and approve pull requests (scheduled refreshes use tracking issues meanwhile) | Automated refresh PRs |
 
 ## Waiting on upstream (no decision needed; recheck)
 
