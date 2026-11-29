@@ -10,6 +10,10 @@ Items still under coordinated vulnerability disclosure are tracked privately and
 
 | Date | Area | Decision | Why | Where |
 |---|---|---|---|---|
+| 2026-11-29 | Phase D | **Approved as the next work stream.** Plan first (docs/PHASE-D-PLAN.md), then slices with owner check-ins. Design and test on branches against the unmerged seaweedfs-ubi #80 commit; main switches to vending and drops static keys only after #80 merges. Remote signing stays off for table isolation. | Static bucket-wide engine keys bypass catalog authorization. | ROADMAP.md, seaweedfs-ubi #80 |
+| 2026-11-29 | Post-MVP authorization | **Approved the "governance basics" bundle** (plan items 1 tags, 5 ABAC, 6 row filters/masks, 8 expiring grants, 12 break-glass, 17 simulation and denial explanations). Plan first in datopsis-authz, then slices. | Best value for size on top of the MVP. | AUTHZ-PLATFORM-PLAN.md section 8 |
+| 2026-11-29 | Upstream filings | File nothing new. The PyIceberg remote-signing race is already reported upstream (apache/iceberg-python#4414, open); T9 flags a fix. The Iceberg Guava upgrade already has open upstream PRs (#18761, #18753). | Avoid duplicate reports. | docs/known-issues/remote-signing.md |
+| 2026-11-29 | ClickHouse backup operations | Keep the tested defaults (daily 02:00 UTC, weekly full, 30-day retention, 26 h freshness alert, Object Lock off) until a real deployment target exists; restore objectives and alert ownership decided then. | Not production-imminent. | clickhouse-production-stack docs/BACKUP-RESTORE.md |
 | 2026-11-28 | Actions PR setting | **Keep off:** GitHub Actions may not create or approve pull requests. Scheduled refresh and drift jobs open or update one tracking issue; a reviewed PR follows on our release tempo. | No workflow token gets PR-writing power; refreshes stay deliberate, matching the release-tempo decision. | rauthy-ubi FIDO tracking issue |
 | 2026-11-28 | Rauthy SvelteKit CVE-2026-128120 | **Wait for a Rauthy release** with SvelteKit 3.1.1+; the rauthy-ubi gate stays red and blocking; the integration tests keep the pinned unmerged rauthy-ubi commit; recheck at each upstream reminder. No pin to Rauthy main. | Unreleased identity-provider code is riskier than a known server-side DoS in a non-production test stack. | rauthy-ubi #3, #4 |
 | 2026-11-28 | Authorization review (slice 4c) | Fixes landed for F1-F6 and O1-O5 (datopsis-authz #12); integration adopts the owner/runtime database logins, a separate gateway decision key and an explicit bootstrap principal. | Least privilege; the review tests pass unchanged. | datopsis-authz #12, this PR |
@@ -66,13 +70,9 @@ Ordered roughly by when they block work. The owner answers them one at a time.
 
 | # | Decision | Options or notes | Blocks |
 |---|---|---|---|
-| 6 | Future authorization capabilities | Which of the 27 catalogued options come after the MVP; suggested first bundle: governance basics | Post-MVP roadmap |
-| 7 | Upstream filings (drafted, unfiled) | Sail keepalive request; PyIceberg/fsspec remote-signing race; an Iceberg 1.12.x Guava backport request | Faster upstream fixes |
-| 8 | PostgreSQL local socket | Replace `local all all trust` with peer or password auth | Hardening |
-| 9 | Phase D switch-over | When to enable vending on the main path and remove engines' static keys | Phase D |
-| 10 | ClickHouse backup operations | Database scope, alert ownership | Production use |
-| 11 | Drift-notification rollout | Confirm the nginx-ubi pilot notification arrived, then copy it to the other repos | Update awareness |
-| 12 | `container-hardening` #25 | Two applicability decisions | That PR |
+| 8 | PostgreSQL local socket | Replace `local all all trust`; owner wants more information before choosing (2026-11-29) | Hardening |
+| 11 | Drift-notification rollout | Owner unsure the 2026-11-23 nginx-ubi #42 comment notified them; retest after the NGINX 1.30.8 lock refresh merges, then copy the pattern to the other repos | Update awareness |
+| 12 | `container-hardening` #25 | Owner reviewing (2026-11-29) via a decision worksheet, one item at a time | That PR |
 
 ## Waiting on upstream (no decision needed; recheck)
 
