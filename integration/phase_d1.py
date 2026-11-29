@@ -379,6 +379,11 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
                         and "-iam.config=/secrets/iam.json" in command
                     )
                     args = (command, *args[1:])
+                elif name == "volume":
+                    # A second bucket is a second collection: give it volume
+                    # slots (resource sizing only; no security setting changes).
+                    assert "-max=4" in args[0], args[0]
+                    args = ([("-max=8" if i == "-max=4" else i) for i in args[0]], *args[1:])
                 return original_container(name, image, *args, **kwargs)
 
             with (
@@ -387,7 +392,12 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
             ):
                 evidence = super().start()
             self.s3.create_bucket(Bucket=OTHER_BUCKET)
-            self.s3.put_object(Bucket=OTHER_BUCKET, Key="ground/object", Body=b"other bucket")
+            # Same wait the fixture uses for its first bucket: volume growth is async.
+            common.wait(
+                lambda: self.s3.put_object(
+                    Bucket=OTHER_BUCKET, Key="ground/object", Body=b"other bucket"
+                )
+            )
             return evidence
 
     original_config = s1.Rauthy.config_rauthy
