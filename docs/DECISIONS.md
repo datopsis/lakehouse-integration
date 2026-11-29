@@ -10,6 +10,9 @@ Items still under coordinated vulnerability disclosure are tracked privately and
 
 | Date | Area | Decision | Why | Where |
 |---|---|---|---|---|
+| 2026-11-29 | Phase D implementation | **Go for slice D1**, then D2 → D3 → D4 with an owner check-in after each; the main-path cutover (D4) still needs the seaweedfs-ubi STS PR merged and the owner's go. | Plan reviewed. | [PHASE-D-PLAN.md](PHASE-D-PLAN.md) (PR #29) |
+| 2026-11-29 | SeaweedFS version | **Upgrade seaweedfs-ubi to 4.55 now** (reverses the 2026-11-25 wait). Phase D is qualified on 4.55, not 4.53. | 4.55 changes how STS session policies and conditions are evaluated (upstream #12665, #12762, #12895, #12699), which Phase D's per-table limits rely on; it also clears the x/net gate finding. | seaweedfs-ubi |
+| 2026-11-29 | Drift notifications | Owner confirmed delivery (nginx-ubi #42 resolved/closed after the NGINX 1.30.8 refresh). Roll the pattern out to the other image repos with each repo's next PR. | Silent issue edits notified nobody. | nginx-ubi input-drift.yml |
 | 2026-11-29 | Phase D | **Approved as the next work stream.** Plan first (docs/PHASE-D-PLAN.md), then slices with owner check-ins. Design and test on branches against the unmerged seaweedfs-ubi #80 commit; main switches to vending and drops static keys only after #80 merges. Remote signing stays off for table isolation. | Static bucket-wide engine keys bypass catalog authorization. | ROADMAP.md, seaweedfs-ubi #80 |
 | 2026-11-29 | Post-MVP authorization | **Approved the "governance basics" bundle** (plan items 1 tags, 5 ABAC, 6 row filters/masks, 8 expiring grants, 12 break-glass, 17 simulation and denial explanations). Plan first in datopsis-authz, then slices. | Best value for size on top of the MVP. | AUTHZ-PLATFORM-PLAN.md section 8 |
 | 2026-11-29 | Upstream filings | File nothing new. The PyIceberg remote-signing race is already reported upstream (apache/iceberg-python#4414, open); T9 flags a fix. The Iceberg Guava upgrade already has open upstream PRs (#18761, #18753). | Avoid duplicate reports. | docs/known-issues/remote-signing.md |
@@ -71,7 +74,6 @@ Ordered roughly by when they block work. The owner answers them one at a time.
 | # | Decision | Options or notes | Blocks |
 |---|---|---|---|
 | 8 | PostgreSQL local socket | Replace `local all all trust`; owner wants more information before choosing (2026-11-29) | Hardening |
-| 11 | Drift-notification rollout | Owner unsure the 2026-11-23 nginx-ubi #42 comment notified them; retest after the NGINX 1.30.8 lock refresh merges, then copy the pattern to the other repos | Update awareness |
 | 12 | `container-hardening` #25 | Owner reviewing (2026-11-29) via a decision worksheet, one item at a time | That PR |
 
 ## Waiting on upstream (no decision needed; recheck)
@@ -79,7 +81,7 @@ Ordered roughly by when they block work. The owner answers them one at a time.
 | Item | Waiting for | Next check |
 |---|---|---|
 | Trino Iceberg connector (#2) | An Iceberg release with Guava 33.7.2+ (checked 2026-11-28: still 1.12.0, no 1.12.x backport) and a Trino release carrying it (still 484); Parquet 1.18.2 is already on Trino master | When Trino 485 ships, or in about 2 weeks |
-| SeaweedFS Go modules | SeaweedFS 4.55 (2026-11-23) ships `golang.org/x/net` 0.62; the upgrade from 4.53 is deferred by the owner (not production-imminent) | Owner's call; recheck at the next reminder |
+| SeaweedFS Go modules | Resolved by the 4.55 upgrade (decided 2026-11-29); confirm the shipped Go stdlib version in the gate | With the upgrade PR |
 | Lakekeeper Rust advisories | A Lakekeeper release refreshing quick-xml, parquet, thrift and SQLite (lakekeeper-authz gate red) | On each Lakekeeper release |
 | Rauthy SvelteKit and Rust advisories | A Rauthy release with SvelteKit 3.1.1+ and refreshed crates (latest v0.37.2) | On each Rauthy release |
 | lakekeeper/sqlx fork | Upstream sqlx release with #4394; then drop the full-commit fork pin in datopsis-authz | On each sqlx release |
