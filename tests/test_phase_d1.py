@@ -168,6 +168,9 @@ class Contracts(unittest.TestCase):
                 phase_d1.credential(mismatch)
         with self.assertRaises(AssertionError):
             phase_d1.credential({"config": config, "storage-credentials": []})
+        # The credentials endpoint returns storage-credentials only.
+        only = {"storage-credentials": body["storage-credentials"]}
+        self.assertEqual(phase_d1.credential(only)["access"], "a")
 
     def test_session_policy_is_read_from_token_claims(self):
         policy = phase_d1.expected_policy("phase-d/ns/a", "read")

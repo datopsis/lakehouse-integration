@@ -174,8 +174,11 @@ def credential(body):
     config = entries[0]["config"]
     missing = [key for key in TEMPORARY if not config.get(key)]
     assert not missing, missing
-    for key in TEMPORARY:
-        assert body["config"].get(key) == config[key], key
+    # loadTable repeats the credential in config; the credentials endpoint
+    # (LoadCredentialsResponse) has only storage-credentials.
+    if "config" in body:
+        for key in TEMPORARY:
+            assert body["config"].get(key) == config[key], key
     return {
         "prefix": entries[0]["prefix"],
         "access": config["s3.access-key-id"],
