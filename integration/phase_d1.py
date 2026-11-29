@@ -28,8 +28,12 @@ WAREHOUSE = "phase-d"
 PREFIX = "phase-d"
 # A disjoint in-role prefix for the below-minimum validity warehouse only.
 SHORT_PREFIX = "phase-d-short"
-BUCKET = "warehouse"
-OTHER_BUCKET = "d1-other"
+# Lakekeeper rejects overlapping storage profiles, and the T13 baseline
+# warehouse owns the whole "warehouse" bucket: D1 gets its own bucket, and the
+# baseline bucket (with its static-profile tables) is the "another bucket".
+BUCKET = "d1-lake"
+OTHER_BUCKET = "warehouse"
+OTHER_KEY = "_fixture/ready"
 VENDOR = "lakekeeper"
 ROLE = "arn:aws:iam::000000000000:role/lakekeeper-vended"
 LIFETIME = 900
@@ -391,11 +395,11 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
                 patch.object(fixture, "container", d1_container),
             ):
                 evidence = super().start()
-            self.s3.create_bucket(Bucket=OTHER_BUCKET)
+            self.s3.create_bucket(Bucket=BUCKET)
             # Same wait the fixture uses for its first bucket: volume growth is async.
             common.wait(
                 lambda: self.s3.put_object(
-                    Bucket=OTHER_BUCKET, Key="ground/object", Body=b"other bucket"
+                    Bucket=BUCKET, Key="_outside/object", Body=b"outside the warehouse"
                 )
             )
             return evidence
@@ -641,6 +645,8 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
             },
         )
         assert short.status_code >= 400, short.status_code
+        # It must fail for its validity, not for an unrelated profile conflict.
+        assert "Overlap" not in short.text, short.text[:600]
         assert vendor_secret not in short.text
         body = catalog.http.json(
             "POST",
@@ -719,7 +725,7 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
             "sibling_suffix": a + "x/object",
             "namespace_parent": ns + "/parent-object",
             "warehouse_root": PREFIX + "/root-object",
-            "outside_warehouse": "_fixture/ready",
+            "outside_warehouse": "_outside/object",
         }
         for label, object_name in state["look_alike"].items():
             if label != "outside_warehouse":
@@ -965,7 +971,7 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
                 "delete": denied(lambda: s3.delete_object(Bucket=BUCKET, Key=name)),
             }
         evidence["other_bucket"] = {
-            "get": denied(lambda: s3.get_object(Bucket=OTHER_BUCKET, Key="ground/object")),
+            "get": denied(lambda: s3.get_object(Bucket=OTHER_BUCKET, Key=OTHER_KEY)),
             "put": denied(lambda: s3.put_object(Bucket=OTHER_BUCKET, Key="d1-x", Body=b"x")),
             "list": denied(lambda: s3.list_objects_v2(Bucket=OTHER_BUCKET)),
         }
@@ -1026,7 +1032,7 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
                 {
                     "op": "read_object_denied",
                     "label": "other_bucket",
-                    "location": f"s3://{OTHER_BUCKET}/ground/object",
+                    "location": f"s3://{OTHER_BUCKET}/{OTHER_KEY}",
                 },
                 {
                     "op": "write_object_denied",

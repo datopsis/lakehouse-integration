@@ -27,10 +27,13 @@ Trino test-pin pattern: it implies no security qualification or release.
 
 The profile reuses the authenticated T13 stack (Rauthy OIDC, datopsis-authz,
 Lakekeeper over verified TLS, SeaweedFS role mTLS) with three additions: a
-non-admin Lakekeeper vendor identity (`Read/Write/List/Tagging:warehouse`), a
+non-admin Lakekeeper vendor identity (`Read/Write/List/Tagging:d1-lake`), a
 role `lakekeeper-vended` whose ceiling is the `phase-d/` prefix (plus the
 disjoint `phase-d-short/` prefix used only by the below-minimum negative) and
-whose trust names only that identity, and `-iam.readOnly=true`. The fixture's
+whose trust names only that identity, and `-iam.readOnly=true`. The STS warehouse
+lives in its own bucket `d1-lake`: Lakekeeper rejects overlapping storage profiles
+and the T13 baseline warehouse owns the whole `warehouse` bucket, which D02 uses
+as "another bucket". The fixture's
 admin key is used **only by the supervisor** for object ground truth.
 
 ## Inventory (source, at the pinned commits)
@@ -65,12 +68,12 @@ for table key `K` = the table location's key (table root, not the metadata file)
 ```json
 {"Version": "2012-10-17", "Statement": [
   {"Sid": "TableAccess", "Effect": "Allow", "Action": ["<actions>"],
-   "Resource": "arn:aws:s3:::warehouse/K/*"},
+   "Resource": "arn:aws:s3:::d1-lake/K/*"},
   {"Sid": "ListBucketForFolder", "Effect": "Allow", "Action": "s3:ListBucket",
-   "Resource": "arn:aws:s3:::warehouse",
+   "Resource": "arn:aws:s3:::d1-lake",
    "Condition": {"StringLike": {"s3:prefix": "K/*"}}},
   {"Sid": "GetBucketLocation", "Effect": "Allow", "Action": "s3:GetBucketLocation",
-   "Resource": "arn:aws:s3:::warehouse"}]}
+   "Resource": "arn:aws:s3:::d1-lake"}]}
 ```
 
 - `Read`: `s3:GetObject`, `s3:GetObjectVersion`.

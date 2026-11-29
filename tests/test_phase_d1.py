@@ -111,13 +111,13 @@ class Contracts(unittest.TestCase):
         identity = phase_d1.vendor_identity("access", "secret")
         self.assertEqual(identity["name"], "lakekeeper")
         self.assertNotIn("Admin", json.dumps(identity["actions"]))
-        self.assertTrue(all(a.endswith(":warehouse") for a in identity["actions"]))
+        self.assertTrue(all(a.endswith(":d1-lake") for a in identity["actions"]))
 
     def test_role_ceiling_is_prefix_scoped_and_trusts_only_lakekeeper(self):
         document = phase_d1.iam_document("key")
         text = json.dumps(document["policies"])
         self.assertNotIn('"s3:*"', text)
-        self.assertNotIn("arn:aws:s3:::warehouse/*", text)
+        self.assertNotIn("arn:aws:s3:::d1-lake/*", text)
         self.assertEqual(document["policy"]["defaultEffect"], "Deny")
         self.assertEqual(document["sts"]["signingKey"], "key")
         (role,) = document["roles"]
@@ -128,7 +128,7 @@ class Contracts(unittest.TestCase):
         for item in document["policies"][0]["document"]["Statement"]:
             resources = item["Resource"]
             if item["Action"] == ["s3:GetBucketLocation"]:
-                self.assertEqual(resources, ["arn:aws:s3:::warehouse"])
+                self.assertEqual(resources, ["arn:aws:s3:::d1-lake"])
             elif item["Action"] == ["s3:ListBucket"]:
                 self.assertEqual(
                     item["Condition"]["StringLike"]["s3:prefix"], ["phase-d/*", "phase-d-short/*"]
@@ -206,8 +206,8 @@ class Contracts(unittest.TestCase):
         self.assertIn("s3.aws-access-key=${ENV:S3_ACCESS_KEY_ID}", main)
 
     def test_object_key_accepts_only_the_warehouse_bucket(self):
-        self.assertEqual(phase_d1.object_key("s3://warehouse/phase-d/n/t/"), "phase-d/n/t")
-        for bad in ("s3://other/phase-d/x", "https://warehouse/phase-d/x"):
+        self.assertEqual(phase_d1.object_key("s3://d1-lake/phase-d/n/t/"), "phase-d/n/t")
+        for bad in ("s3://warehouse/phase-d/x", "https://d1-lake/phase-d/x"):
             with self.subTest(bad=bad), self.assertRaises(AssertionError):
                 phase_d1.object_key(bad)
 
