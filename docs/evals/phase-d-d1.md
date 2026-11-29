@@ -194,8 +194,43 @@ evidence carries only 16-hex SHA-256 fingerprints of access-key IDs.
 
 ## Results
 
-Pending the first native run on both CPUs; results, run URLs, durations and
-summed runner minutes are added here from the actual artifacts.
+**Every attempted case PASSES with identical assertions on native amd64 and
+arm64** in [run 46323576530](https://github.com/datopsis/lakehouse-integration/actions/runs/46323576530)
+(commit `272f905`, includes D03b). The previous
+[run 46321527200](https://github.com/datopsis/lakehouse-integration/actions/runs/46321527200)
+(commit `1513b4b`, before D03b) passed the same cases on both CPUs. Both runs
+used `seaweedfs-ubi` `a4d4658` (SeaweedFS 4.55, `a98c9e271`) and passed strict
+provenance for all eight images.
+
+| Case | amd64 | arm64 | Exact evidence (identical on both unless noted) |
+| --- | --- | --- | --- |
+| `sts_profile` | PASS | PASS | Direct AssumeRole: 899 s and 3601 s refused `InvalidParameterValue` "DurationSeconds must be between 900 and 3600 seconds"; 900 s returns 899.1 s; missing role `AccessDenied`. Lakekeeper 899 s warehouse: HTTP 412 wrapping the same STS error. Stored profile as specified, `remote-signing-enabled=false`, `sts-session-policy-principal` absent; management GET has no vendor key |
+| `inventory_routes` | PASS | PASS | config: no credential; load `client-managed`: none; load with **no header: credential**; `remote-signing` requested: **vended credential instead**, no signer keys; credentials endpoint and load return the same session with `client.refresh-credentials-endpoint`, `s3.session-token-expires-at-ms`, `expiration-time`; ungranted table and its credentials endpoint 404 with no credential; create `client-managed`: none; create `vended-credentials`: ReadWriteDelete credential. Writer and operator share one cached session; reader and writer do not |
+| `lifetime` | PASS | PASS | First issuance 899.5 s remaining; token `exp-iat` = 900 s; a second principal gets the **same** session (899.4/899.5 s left) |
+| `D01_pyiceberg` | PASS | PASS | Scrubbed process: no key env, botocore chain `None`, no credential in catalog config; all three temporary fields; client key fingerprint equals the Lakekeeper-issued session and no static/vendor key; reads `[1,2]` → append `3` → `[1,2,3]`, confirmed by a separate load. Session policy bound in the token (`spol`) equals Lakekeeper's ReadWriteDelete shape for table A only |
+| `D01_trino` | PASS | PASS | Trino 484, vending on, no `s3.aws-*` lines; container env only `IDP_CLIENT_SECRET, JAVA_HOME, LANG, PATH, TZ`; internal networks only; `SELECT id FROM iceberg.d1.a` = `[[1],[2],[3]]` |
+| `D01_trino_write` | BLOCKED | BLOCKED | Pinned authz OPA permits only read operations |
+| `D01_sail` | BLOCKED | BLOCKED | D3 |
+| `D02` | PASS | PASS | Table B get/put/delete/copy both ways/multipart initiate/upload-part: 403 `AccessDenied` (head: 403); `A-sibling/`, `Ax/`, warehouse root, prefix parent and outside-warehouse keys get/put/delete: 403; other bucket get/put/list: 403; whole bucket, warehouse prefix, table B, sibling and no-slash prefix listing: 403; `ListBuckets`: 200 with **no** buckets; table A list/put/get/copy/multipart/delete permitted and cleaned; 35 ground-truth objects unchanged. PyIceberg FileIO: reads of B/sibling/other bucket `PermissionError: Forbidden`, writes to B/sibling `Access Denied.` |
+| `D03` | PASS | PASS | Read session get/head/list pass; put new/overwrite, delete, copy, multipart initiate/upload-part/complete/abort and list-parts 403 `AccessDenied`; admin upload parts unchanged; PyIceberg reads `[1,2,3]` twice, append `PermissionError: Access Denied.`, no new snapshot. Bound policy actions: `GetObject`, `GetObjectVersion` only |
+| `D03b` | PASS | PASS | Writer-first (`e`) and reader-first (`f`): distinct sessions; writer put/get/delete work; reader put/delete/copy/multipart initiate 403 before and after the writer's issuance; reader reload and credentials endpoint never return the writer's session; reader policy actions `GetBucketLocation, GetObject, GetObjectVersion, ListBucket` |
+| `expiry` | PASS | PASS | Works 60 s before expiry; 15 s after: 403 `InvalidAccessKeyId`; fresh session (new fingerprint) works |
+
+Layout note: Lakekeeper placed tables directly under the warehouse prefix
+(`phase-d/<table-uuid>`), so the "prefix parent" key equals the warehouse root.
+
+### Duration and cost (run 46323576530)
+
+| | amd64 | arm64 |
+| --- | --- | --- |
+| Job | 21.4 min (23:29:25–23:50:48) | 20.6 min (23:29:27–23:50:02) |
+| Build + provenance (Rauthy/authz cache hits; other images built) | 4.6 min | 3.8 min |
+| D1 harness | 15.9 min, of which the expiry wait is 14.9 min | 15.9 min, expiry 14.9 min |
+
+About 42 runner minutes per qualification run in total, in line with the plan's
+D1 estimate plus one shared 900 s expiry wait. Required `Integration` is
+unchanged; its PR runs stayed green (amd64 24.7 min, arm64 28.4 min on run
+46321722742), within its documented baseline.
 
 ## Not covered by D1
 
