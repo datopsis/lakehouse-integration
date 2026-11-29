@@ -9,19 +9,23 @@ from fixture import BACKEND_NETWORK, backend_address, transport
 
 
 def audit(catalog, users):
-    database = urlsplit(run("sudo", "cat", WORK / "cedar-db-url").strip())
-    values = {
-        "PGHOST": database.hostname,
-        "PGPORT": str(database.port or 5432),
-        "PGDATABASE": unquote(database.path.lstrip("/")),
-        "PGUSER": unquote(database.username),
-        "PGPASSWORD": unquote(database.password),
-        "PGSSLMODE": "verify-full",
-        "PGSSLROOTCERT": "/ca/ca.pem",
-    }
-    write(WORK / "audit.env", "".join(k + "=" + v + "\n" for k, v in values.items()))
+    for role, filename in (("runtime", "cedar-db-url"), ("owner", "cedar-owner-db-url")):
+        database = urlsplit(run("sudo", "cat", WORK / filename).strip())
+        values = {
+            "PGHOST": database.hostname,
+            "PGPORT": str(database.port or 5432),
+            "PGDATABASE": unquote(database.path.lstrip("/")),
+            "PGUSER": unquote(database.username),
+            "PGPASSWORD": unquote(database.password),
+            "PGSSLMODE": "verify-full",
+            "PGSSLROOTCERT": "/ca/ca.pem",
+        }
+        write(
+            WORK / ("audit-" + role + ".env"),
+            "".join(k + "=" + v + "\n" for k, v in values.items()),
+        )
 
-    def sql(query):
+    def sql(query, role="runtime"):
         return json.loads(
             run(
                 "docker",
@@ -34,7 +38,7 @@ def audit(catalog, users):
                 "--network",
                 "container:fga-postgres",
                 "--env-file",
-                WORK / "audit.env",
+                WORK / ("audit-" + role + ".env"),
                 "-v",
                 f"{catalog.provider.ca}:/ca/ca.pem:ro",
                 "localhost/postgresql-lakekeeper-ubi:integration",
@@ -100,7 +104,11 @@ def audit(catalog, users):
         "TRUNCATE authz_audit",
     ):
         query = f"DO $$ BEGIN {statement}; RAISE EXCEPTION 'mutation unexpectedly succeeded'; EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'authorization audit is append-only' THEN RAISE; END IF; END $$; SELECT to_json(true);"
-        assert sql(query) is True
+        # Runtime must fail at the privilege boundary; retain the exact trigger
+        # oracle separately through the fixture owner (never mounted by serve).
+        runtime_query = f"DO $$ BEGIN {statement}; RAISE EXCEPTION 'mutation unexpectedly succeeded'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$; SELECT to_json(true);"
+        assert sql(runtime_query) is True
+        assert sql(query, "owner") is True
     return {
         "records": len(rows),
         "exact_gateway_records": len(admissions),
@@ -108,6 +116,8 @@ def audit(catalog, users):
         "all_fixture_principals_allow_and_deny": True,
         "postgres_restart": after,
         "append_only": True,
+        "runtime_mutation_privileges_refused": True,
+        "owner_append_only_triggers": True,
     }
 
 

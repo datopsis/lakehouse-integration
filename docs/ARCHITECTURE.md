@@ -406,11 +406,27 @@ a bounded 250 ms cache, never token groups. Each team Sail binds loopback in its
 own namespace, reached through a private Unix socket by the gateway.
 
 PostgreSQL, SeaweedFS and nginx reuse exactly the existing TLS-harness source pins.
-The relationship store has a separate PostgreSQL container/database/login using
+The relationship store has a separate PostgreSQL container/database using
 the same reviewed PostgreSQL image; no OpenFGA or additional database-image pin
 is introduced. PostgreSQL clients require verify-full. Service roots are read-only,
 capabilities dropped and no ports published. Current upstream acceptance helpers
 are imported from the immutable authz pin without editing that checkout.
+
+Slice 4c uses three serve credentials: admin/catalog `AUTHZ_KEY_FILE`, Trino OPA
+`AUTHZ_TRINO_KEY_FILE`, and Sail `AUTHZ_DECISION_KEY_FILE`. Only the last is mounted
+as gateway `AUTHZ_KEY_FILE`; it can resolve `/sail/groups` but must receive 401/403
+on `/mutate`. Both native profiles assert distinct keys and control-ID HTTP 400.
+The adapter explicitly sets `AUTHZ_BOOTSTRAP_PRINCIPAL=oidc~operator`.
+
+An explicit owner-only `authz-serve migrate` step with
+`AUTHZ_RUNTIME_ROLE=authz_runtime` precedes serve. The isolated database's legacy
+`openfga` owner login is used only for migration and owner-trigger audit probes.
+Serve and gateway receive only the separate non-owner runtime URL over verify-full
+TLS, never the owner URL. Runtime cannot own/alter tables, create schema objects,
+or UPDATE/DELETE/TRUNCATE audit. Tests retain owner-trigger refusals as well as
+runtime privilege refusals. Bound Trino names deny after rename/drop until rebound;
+T13 currently performs neither operation. Unknown principals and expired Sail
+tokens have distinct audit reasons `unknown_principal` and `sail_token_expired`.
 
 Revocation checks require fresh catalog requests, Trino queries and Spark sessions
 within five seconds, including old unexpired tokens. Already admitted queries,
