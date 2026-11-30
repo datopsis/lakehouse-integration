@@ -62,3 +62,8 @@ storage endpoint to `https://s3:8333/`, while the initial gateway fixture pinned
 `https://s3:8333`. The fixture now pins the exact stored endpoint after asserting
 it denotes the intended service. The gateway's strict comparisons remain intact;
 this correction requires another native run before qualification can be claimed.
+
+Requalification pins authz `93347a669c4cf27e64ccb1f610757bbda151dffa`,
+including the approved Parquet/required Arrow 58.4.2 patch and exact three-table
+injection schema control. The endpoint correction is included in this attempt.
+Native real-storage/engine/network and measurement results remain unverified.
