@@ -621,6 +621,25 @@ print('fixture profile update: PASS')
             json=value,
         ).raise_for_status()
 
+    def grant_select(subject, table):
+        # Trusted fixture setup uses the existing owner channel. Management
+        # stays inaccessible through the public catalog gateway.
+        assert subject in ("oidc~d1-reader", "oidc~trino-catalog")
+        table_id = state["ids"][table]
+        assert str(uuid.UUID(table_id)) == table_id
+        expected = {
+            "subject": {"kind": "User", "id": subject},
+            "resource": {"kind": "Table", "id": table_id},
+            "access": "select",
+        }
+        mutate({"op": "grant", "grant": expected, "remove": False})
+        snapshot = catalog.http.json(
+            "POST",
+            "https://cedar:8443/snapshot",
+            headers={"Authorization": "Bearer " + key},
+        )
+        assert expected in snapshot["grants"], "fixture select grant was not persisted"
+
     def bind():
         for name, id_ in state["ids"].items():
             mutate(
@@ -763,8 +782,8 @@ print('fixture profile update: PASS')
 
         def routes():
             inventory = json.loads((auth_fixture.SOURCE / "evaluation/d2/routes.json").read_text())
-            grant("oidc~d1-reader", "b", "select")
-            grant("oidc~trino-catalog", "b", "select")
+            grant_select("oidc~d1-reader", "b")
+            grant_select("oidc~trino-catalog", "b")
             mutate(
                 {
                     "op": "catalog_tag",
@@ -832,7 +851,7 @@ print('fixture profile update: PASS')
             deny(response)
             elapsed = time.monotonic() - started
             assert elapsed <= 5
-            grant("oidc~d1-reader", "a", "select")
+            grant_select("oidc~d1-reader", "a")
             issue()
             subject = human_claims["sub"]
             url = catalog.provider.base + "/auth/v1/users/" + subject

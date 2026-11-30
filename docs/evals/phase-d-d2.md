@@ -194,3 +194,22 @@ D2 mocked-catalog contracts), and all 11 slice 4c engine cases passed. Shipped
 Parquet is clear; only inherited quick-xml/SQLite RustSec and thrift UBI blockers
 remain red. This is regression/contract evidence at that exact source revision,
 not real-stack D2 acceptance or final `3ca5532` snapshot-query qualification.
+
+## Private-listener proof and trusted grant setup
+
+Run 46400756629 at `7ce2b70` / authz `3ca5532` passed
+`D04_private_catalog_listener` on both native CPUs: PyIceberg, Sail-a, Sail-b and
+Trino were refused at TCP/listener level before HTTP/JWT; loopback-only private
+listeners and absence of published catalog ports were verified. Real Trino and
+scrubbed PyIceberg read controls passed. The next route case failed during
+setup because the reused D1 grant callback targeted management through the
+public catalog gateway, where that route is intentionally refused (403).
+
+D2 now uses its already-authorized isolated fixture authz admin channel for
+these three select-grant setup/restore operations, the same channel used for
+classification changes and revocation. It checks the exact expected grant in
+the persisted owner snapshot before proceeding. Subjects are restricted to the
+two fixture machines, table IDs are canonical UUIDs from the seeded inventory,
+and no gateway permission or management route is added. All original route,
+credential and revocation assertions remain. Remaining six D2 cases and all
+cache/contention measurements still require renewed native evidence.
