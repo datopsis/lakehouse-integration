@@ -77,3 +77,14 @@ blocked. Required Integration run 46362580917 passed. The next test pin is authz
 codes to audit and code-only service logs. The fixture also retains measured
 clock observations and aggregate STS call count if the initial control fails.
 No arbitrary upstream errors, responses, credentials or tokens are logged.
+
+Diagnostic run 46366763505 confirms `credential_policy` refusals on both CPUs
+(109 amd64 / 111 arm64 observations), with healthy measured pairwise clock bounds
+of 133.652 / 100.408 ms. D1 native run 46323576530 retains the cause: bound
+`spol` fields serialize every Action/Resource as arrays, whereas the Lakekeeper
+input template uses scalar singleton fields. The previous exact comparison
+expected the template representation. Authz `f3c6777487a03e3191c0c0219a70cb53132aee09`
+now requires the observed bound array form, preserving exact equality, actions,
+roots, conditions and statement inventory. Its independent sanitized D1 policy
+control rejects extra actions/resources and removed prefix conditions. This pin
+needs native requalification; no real D2 case or performance result passes yet.
