@@ -1,0 +1,53 @@
+# Phase D2: catalog gateway qualification
+
+Status: **not yet qualified; native evidence required**. Separate on-demand
+`phase-d2` profile in the existing T13 workflow; schedules still run T13 and
+required Integration remains unchanged. Test-only pins live in
+`phase-d2.pins.json`, overriding only SeaweedFS 4.55 and datopsis-authz. Every
+image still requires exact revision/lock/CPU provenance; no exception or release
+claim. The gateway PR is stacked on datopsis-authz #12.
+
+D1's trusted supervisor first creates the isolated warehouse and fixture data.
+D2 then redirects the catalog TLS proxy exclusively to authz's catalog-gateway;
+Lakekeeper's API/metrics remain loopback and its TLS listener additionally requires
+a certificate from the dedicated gateway CA. No client engine gets that key/cert.
+The gateway has only runtime database privileges; migrations stay owner-only.
+[Qualification topology](../diagrams/catalog-gateway.svg).
+
+D04 enumerates all pinned issuance routes and delegation variants and checks
+protected/denied clients. Direct-to-Lakekeeper connection attempts originate in
+the actual PyIceberg host, Sail-a, Sail-b and Trino network namespaces and must
+fail before HTTP/authz. Inspect verifies loopback listeners and no published
+catalog ports. Sail runs without static S3 keys; credential use is D3 and is not
+claimed here. Trino's protected-table exception remains unqualified pending D3.
+
+D05 waits on an actual 900 s cache-disabled STS session, verifies storage refusal
+after expiry and a fresh credential as valid control. D06 reauthorizes refresh
+with old tokens after grant/live-group revocation within five seconds, checks
+restrict-first pending/draining/effective state and records the residual bound.
+Required authz native contracts separately test forged identities, tampering,
+dependency/audit failures, missing/stale/out-of-bound signed clock observations
+and classification races with a real gateway/serve/PostgreSQL and mocked catalog.
+Those contracts do not count as real storage/engine evidence.
+
+Clock qualification: verify common kernel boot ID and time namespace, then
+measure each service's realtime clock against the runner clock on every signed
+observation, bounding transport uncertainty. The supervisor atomically publishes
+RS256 evidence with <=3 s validity and four <=2 s old observations; collection
+failure never refreshes old evidence. Production uses the private chrony/SSH
+collector documented in authz's CATALOG-GATEWAY.md, not synthetic healthy values.
+
+A private verified TLS relay counts actual STS endpoint calls. Cache on/off runs
+use two principals with the same table permission and identical workloads at
+concurrency 1, 8 and 32. Evidence reports sample count, successes/refusals,
+issuances/second, p50/p95/max latency, distinct session count and actual STS calls
+per load/second, separately on each native CPU. Cache-off is a fresh session per
+issuance, not implementation B. No numbers are estimated. Any contention that
+threatens R <=5 s must be reported before redesigning the serialization protocol.
+
+The gateway adds a single point of catalog failure. Production requires gateway
+HA, like Rauthy HA; fail-closed outage behavior is intentional. There is no main
+vending cutover, token broker, B issuer or D3 engine bypass qualification here.
+
+Native results, measured numbers, run links and limits will be appended after
+Actions completes. Blocked cases never count as passing.

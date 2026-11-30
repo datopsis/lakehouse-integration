@@ -296,15 +296,19 @@ def iceberg_properties(text):
     return text
 
 
-def main():
-    common, s1 = load("phase-d1")
+def main(extension=None, storage_hook=None):
+    suite = "phase-d2" if extension else "phase-d1"
+    common, s1 = load(suite)
     try:
-        run_d1(common, s1)
+        if extension is None:
+            run_d1(common, s1)
+        else:
+            run_d1(common, s1, extension=extension, storage_hook=storage_hook)
     finally:
         cleanup(common)
 
 
-def run_d1(common, s1):  # noqa: C901 - one linear qualification script
+def run_d1(common, s1, extension=None, storage_hook=None):  # noqa: C901 - one linear qualification script
     import botocore.session
     import fixture
     import pyarrow as pa
@@ -313,8 +317,9 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
     from pyiceberg.catalog.rest import RestCatalog
 
     run, secret, write, decode = common.run, common.secret, common.write, common.decode
+    suite = "phase-d2" if extension else "phase-d1"
     architecture = os.environ["INTEGRATION_ARCH"]
-    pins = json.loads((ROOT / "reports/phase-d1-pins.json").read_text())
+    pins = json.loads((ROOT / ("reports/" + suite + "-pins.json")).read_text())
     results = {
         "architecture": architecture,
         "run": os.environ["RUN_URL"],
@@ -399,6 +404,8 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
                 patch.object(fixture, "container", d1_container),
             ):
                 evidence = super().start()
+            if storage_hook:
+                storage_hook(self, common)
             self.s3.create_bucket(Bucket=BUCKET)
             # Same wait the fixture uses for its first bucket: volume growth is async.
             common.wait(
@@ -754,6 +761,9 @@ def run_d1(common, s1):  # noqa: C901 - one linear qualification script
         return {"tables": keys, "ids": ids}
 
     record("seed_phase_d", seed, requires=("sts_profile",))
+    if extension:
+        extension(common, s1, catalog, state, key, tok, grant, client, results, save, record)
+        return
 
     # --------------------------------------------------- inventory (runtime)
     def inventory_routes():

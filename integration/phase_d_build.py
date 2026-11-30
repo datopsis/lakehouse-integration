@@ -6,32 +6,33 @@ passes the same strict provenance gate against its overridden exact SHA.
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERRIDE = ROOT / "phase-d1.pins.json"
-# Only storage carries an unmerged qualification commit in D1. Every other
-# component stays at its reviewed main pin.
 ALLOWED = {"seaweedfs-ubi"}
 
 
-def overrides(path=OVERRIDE, pins=None):
+def overrides(path=OVERRIDE, pins=None, profile="phase-d1"):
+    assert profile in ("phase-d1", "phase-d2"), "unknown qualification profile"
+    allowed = ALLOWED | ({"datopsis-authz"} if profile == "phase-d2" else set())
     if pins is None:
         pins = json.loads((ROOT / "images.lock.json").read_text())
     value = json.loads(Path(path).read_text())
     assert isinstance(value, dict) and value, "Empty Phase D pin override"
-    assert set(value) <= ALLOWED, "Unexpected Phase D override: " + ", ".join(set(value) - ALLOWED)
+    assert set(value) <= allowed, "Unexpected Phase D override: " + ", ".join(set(value) - allowed)
     for repo, revision in value.items():
         assert isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision), repo
         assert revision != pins[repo], repo + " override equals the main pin"
     return value
 
 
-def apply(pins):
+def apply(pins, profile="phase-d1"):
     """Mutate the shared PINS dict in place so build and verify see one pin set."""
-    changed = overrides(pins=dict(pins))
+    changed = overrides(ROOT / (profile + ".pins.json"), pins=dict(pins), profile=profile)
     effective = {**pins, **changed}
     pins.update(changed)
     assert pins == effective
@@ -42,12 +43,13 @@ def main(command):
     sys.path.insert(0, str(ROOT / "integration"))
     import build
 
-    evidence = apply(build.PINS)
+    profile = os.environ.get("PROFILE", "phase-d1")
+    evidence = apply(build.PINS, profile=profile)
     build.REPORTS.mkdir(exist_ok=True)
-    (build.REPORTS / "phase-d1-pins.json").write_text(
+    (build.REPORTS / (profile + "-pins.json")).write_text(
         json.dumps({**evidence, "effective": build.PINS}, indent=2) + "\n"
     )
-    print("Phase D1 branch-only override:", json.dumps(evidence["override"]), flush=True)
+    print(profile + " branch-only override:", json.dumps(evidence["override"]), flush=True)
     if command == "build":
         build.main()
     else:

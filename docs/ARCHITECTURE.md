@@ -450,3 +450,16 @@ remain mandatory on hits. Fixtures, secrets, policies/decisions and runtime test
 are never cached. Cold misses still build through the owner scripts. A separate
 schedule-only job reconciles the single T13 issue, without checkout or artifact
 reads, comments on result changes only and closes it on recovery.
+
+## Phase D2 qualification profile
+
+The on-demand `phase-d2` profile routes every catalog client through authz's
+catalog-gateway. Its private Lakekeeper listener is on loopback in the proxy's
+network namespace and requires the gateway's dedicated client certificate.
+There is no published catalog port. The gateway commits durable issuance audit
+before returning scoped temporary credentials; classification, live groups,
+policy revision and signed clock observations are rechecked at release.
+[Topology](diagrams/catalog-gateway.svg) and [evidence contract](evals/phase-d-d2.md).
+The gateway is a new single point in the catalog path; production HA is required,
+as with Rauthy. This qualification profile does not change the static main path,
+qualify the protected Trino exception, or implement B or the token broker.
