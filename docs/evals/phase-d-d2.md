@@ -51,3 +51,14 @@ vending cutover, token broker, B issuer or D3 engine bypass qualification here.
 
 Native results, measured numbers, run links and limits will be appended after
 Actions completes. Blocked cases never count as passing.
+
+First qualification attempt, [run 46353926724](https://github.com/datopsis/lakehouse-integration/actions/runs/46353926724),
+used authz `2223cfd03745db8775e0ef4957cbe0d5f47d6ddd`. Both native CPUs passed
+exact image provenance, authenticated service setup and fixture seeding, then
+failed the initial successful issuance control: metadata was returned without
+credentials. All six D2 cases remain blocked; no throughput or latency results
+were reached. The retained stored profile shows Lakekeeper canonicalizes the
+storage endpoint to `https://s3:8333/`, while the initial gateway fixture pinned
+`https://s3:8333`. The fixture now pins the exact stored endpoint after asserting
+it denotes the intended service. The gateway's strict comparisons remain intact;
+this correction requires another native run before qualification can be claimed.

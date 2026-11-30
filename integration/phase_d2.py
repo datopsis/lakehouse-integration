@@ -268,6 +268,11 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
     machines = ("d1-reader", "d1-peer", "d1-writer", "trino-catalog", "operator", "lakekeeper")
     human_token = secret(catalog.provider.human()["access_token"])
     human_claims = common.decode(human_token)[1]
+    # Lakekeeper canonicalizes endpoint URLs with a trailing slash. Pin the
+    # exact stored value, after checking it is the fixture's intended endpoint;
+    # the gateway deliberately compares the returned profile/config exactly.
+    stored_endpoint = results["cases"]["sts_profile"]["evidence"]["profile_as_stored"]["endpoint"]
+    assert stored_endpoint.rstrip("/") == catalog.storage.endpoint.rstrip("/")
     config = {
         "upstream": "https://localhost:8182",
         "management": "https://localhost:8182",
@@ -276,7 +281,7 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
         "jwks": catalog.provider.discovery["jwks_uri"],
         "issuer": catalog.provider.issuer,
         "audiences": list(machines),
-        "storage_endpoint": catalog.storage.endpoint,
+        "storage_endpoint": stored_endpoint,
         "warehouses": {state["warehouse_id"]: "s3://" + d1.BUCKET + "/" + d1.PREFIX},
         "clients": [{"subject": m, "client": m, "team": m, "group": None} for m in machines],
     }
