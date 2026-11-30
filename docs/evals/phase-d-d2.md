@@ -142,3 +142,18 @@ new authz pin preserves only the status and constructs a fixed keyless Iceberg
 and config rename remain refused. A credential-canary negative contract covers
 this error path. Real D2 cases, operator checks and all performance measurements
 remain unverified until the new native qualification completes.
+
+## Pinned table-config alias and obsolete credential startup refusal
+
+Run 46381828124 amd64 failed the initial issuance control with fixed code
+`unknown_credential_config` (115 refusals); all seven D2 cases remained blocked,
+with no cache/contention numbers. The measured pairwise clock bound was
+111.014 ms and aggregate STS calls were 5. Pinned Lakekeeper emits a top-level
+`region` alias in table config, outside its credential entries. Authz
+`5e5c8ff436f13825d431d0686a52c4472f3d47a7` explicitly checks that alias equals
+`s3.region`, retaining the strict credential-entry allowlist. It also refuses
+startup when the obsolete `CATALOG_MANAGEMENT_TOKEN_FILE` is set, even empty,
+and adds native secure-behavior contracts. The fixture now also rejects
+operator-directory parents and individual token/key file binds in the gateway
+mount inventory. Updated native qualification remains pending; prior runs are
+left intact and their evidence retains its actual source pin.
