@@ -282,7 +282,14 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
         "issuer": catalog.provider.issuer,
         "audiences": list(machines),
         "storage_endpoint": stored_endpoint,
-        "warehouses": {state["warehouse_id"]: "s3://" + d1.BUCKET + "/" + d1.PREFIX},
+        "warehouses": {
+            state["warehouse_id"]: {
+                "project": "00000000-0000-0000-0000-000000000000",
+                "name": d1.WAREHOUSE,
+                "uuid": state["warehouse_id"],
+                "root": "s3://" + d1.BUCKET + "/" + d1.PREFIX,
+            }
+        },
         "clients": [{"subject": m, "client": m, "team": m, "group": None} for m in machines],
     }
     config["clients"].append(

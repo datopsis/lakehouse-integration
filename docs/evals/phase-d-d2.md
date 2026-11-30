@@ -100,3 +100,15 @@ encodes one query parameter and requires the sanitized prefix to match exactly.
 The original caller still authorizes the upstream request; no caller query
 values or credential-bearing config fields are relayed. All six D2 cases and
 performance metrics remain unqualified pending the new native run.
+
+The coordinator replaced config management discovery with a static reviewed
+project/name/warehouse-UUID triple. Authz `a6deb3df8b714245e49751109960ede7f4ad00e0`
+and this fixture use that triple plus owned root. Config does zero management
+calls, forwards the original JWT byte-identical, and refuses an upstream rename
+or a wrong returned prefix with fixed audit codes. Native contracts cover
+management unavailability independence and both negative cases. Provider A's
+existing operator-token profile inspection remains an explicit qualification
+gap; response-only replacement cannot directly observe requested duration or
+STS endpoint. The mapping is reported to the coordinator before removing that
+guard or adding broader metadata permission. No new real-profile dispatch is
+made while the credential-policy decision is pending.
