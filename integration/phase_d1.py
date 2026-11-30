@@ -762,7 +762,25 @@ def run_d1(common, s1, extension=None, storage_hook=None):  # noqa: C901 - one l
 
     record("seed_phase_d", seed, requires=("sts_profile",))
     if extension:
-        extension(common, s1, catalog, state, key, tok, grant, client, results, save, record)
+        extension(
+            common,
+            s1,
+            catalog,
+            state,
+            key,
+            tok,
+            grant,
+            client,
+            results,
+            save,
+            record,
+            {
+                "type": "s3",
+                "credential-type": "access-key",
+                "aws-access-key-id": vendor_access,
+                "aws-secret-access-key": vendor_secret,
+            },
+        )
         return
 
     # --------------------------------------------------- inventory (runtime)

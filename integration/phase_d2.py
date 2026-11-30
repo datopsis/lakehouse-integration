@@ -29,6 +29,7 @@ CASES = (
     "D06_refresh_revocation",
     "D06_restrict_first",
     "D2_cache_and_contention",
+    "D2_operator_profile_checks",
 )
 
 
@@ -144,7 +145,9 @@ class Meter:
             self.server.server_close()
 
 
-def qualification(common, s1, catalog, state, key, tok, grant, client, results, save, record):
+def qualification(
+    common, s1, catalog, state, key, tok, grant, client, results, save, record, profile_credential
+):
     import catalog as catalog_module
     from fixture import container
 
@@ -152,7 +155,7 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
     work = common.WORK
     directory = work / "d2"
     directory.mkdir(mode=0o755)
-    for name in ("clock", "tokens", "client"):
+    for name in ("clock", "operator-check", "client"):
         (directory / name).mkdir(mode=0o755)
     # Dedicated gateway client authority; no client engine mounts its key/cert.
     client = directory / "client"
@@ -275,13 +278,14 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
     assert stored_endpoint.rstrip("/") == catalog.storage.endpoint.rstrip("/")
     config = {
         "upstream": "https://localhost:8182",
-        "management": "https://localhost:8182",
         "public_base": catalog.base,
         "authz": "https://cedar:8443",
         "jwks": catalog.provider.discovery["jwks_uri"],
         "issuer": catalog.provider.issuer,
         "audiences": list(machines),
         "storage_endpoint": stored_endpoint,
+        "storage_region": "local",
+        "storage_path_style_access": True,
         "warehouses": {
             state["warehouse_id"]: {
                 "project": "00000000-0000-0000-0000-000000000000",
@@ -303,14 +307,138 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
     write(directory / "config.json", config)
     (directory / "config.json").chmod(0o444)
 
-    def refresh_operator():
-        target = directory / "tokens/operator"
-        temporary = target.with_name("operator.partial")
-        temporary.write_text(secret(tok("operator")))
-        temporary.chmod(0o444)
-        temporary.replace(target)
+    operator_dir = directory / "operator-check"
+    run(
+        "openssl",
+        "req",
+        "-new",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-subj",
+        "/CN=profile-check-operator",
+        "-keyout",
+        operator_dir / "key.pem",
+        "-out",
+        operator_dir / "request.pem",
+    )
+    run(
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        operator_dir / "request.pem",
+        "-CA",
+        client / "ca.pem",
+        "-CAkey",
+        client / "ca-key",
+        "-CAcreateserial",
+        "-days",
+        "1",
+        "-extfile",
+        client / "ext",
+        "-out",
+        operator_dir / "cert.pem",
+    )
+    write(
+        operator_dir / "identity.pem",
+        (operator_dir / "cert.pem").read_text() + (operator_dir / "key.pem").read_text(),
+    )
+    (operator_dir / "identity.pem").chmod(0o600)
+    reviewed_profile = results["cases"]["sts_profile"]["evidence"]["profile_as_stored"]
+    warehouse = state["warehouse_id"]
+    assert str(uuid.UUID(warehouse)) == warehouse  # Required before any management mutation.
+    write(
+        operator_dir / "config.json",
+        {
+            "management": "https://localhost:8182",
+            "warehouses": {
+                warehouse: {
+                    "uuid": warehouse,
+                    "project": "00000000-0000-0000-0000-000000000000",
+                    "name": d1.WAREHOUSE,
+                    "profile": reviewed_profile,
+                }
+            },
+        },
+    )
 
-    refresh_operator()
+    def operator_token():
+        # Operator-only file: never mounted in the gateway or any client engine.
+        write(operator_dir / "token", secret(tok("operator")))
+        (operator_dir / "token").chmod(0o600)
+
+    def private_command(command, input=None):
+        pid = str(json.loads(run("docker", "inspect", catalog.proxy))[0]["State"]["Pid"])
+        return subprocess.run(
+            ["sudo", "nsenter", "-t", pid, "-n", *map(str, command)],
+            input=input,
+            text=True,
+            capture_output=True,
+            timeout=40,
+            check=False,
+        )
+
+    def check_profile(expected_code=0, stage="before"):
+        operator_token()
+        result = private_command(
+            [
+                ROOT / ".venv/bin/python",
+                auth_fixture.SOURCE / "scripts/check-profile.py",
+                "--config",
+                operator_dir / "config.json",
+                "--token-file",
+                operator_dir / "token",
+                "--ca-file",
+                catalog.provider.ca,
+                "--identity-file",
+                operator_dir / "identity.pem",
+            ]
+        )
+        assert result.returncode == expected_code, (stage, result.returncode, result.stdout)
+        if expected_code:
+            assert result.stdout.strip() == "check-profile: FAIL (storage_profile_drift)", (
+                result.stdout
+            )
+        else:
+            assert result.stdout.strip() == "check-profile: PASS (1 warehouses)", result.stdout
+        return {"stage": stage, "status": "pass", "operator_credential_outside_gateway": True}
+
+    def update_profile(profile):
+        operator_token()
+        # Isolated fixture mutation only. Credentials travel via stdin, never argv/logs.
+        program = """import json,ssl,sys,urllib.request
+from pathlib import Path
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args):raise RuntimeError('redirect refused')
+try:
+    config=json.loads(Path(sys.argv[1]).read_text()); token=Path(sys.argv[2]).read_text().strip()
+    warehouse=next(iter(config['warehouses']))
+    context=ssl.create_default_context(cafile=sys.argv[3]); context.load_cert_chain(sys.argv[4])
+    request=urllib.request.Request(config['management']+'/management/v1/warehouse/'+warehouse+'/storage',
+        data=sys.stdin.buffer.read(),headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'},method='POST')
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect(),urllib.request.HTTPSHandler(context=context))
+    with opener.open(request,timeout=20) as response: assert response.status==200
+except Exception:
+    print('fixture profile update: FAIL');sys.exit(1)
+print('fixture profile update: PASS')
+"""
+        result = private_command(
+            [
+                ROOT / ".venv/bin/python",
+                "-c",
+                program,
+                operator_dir / "config.json",
+                operator_dir / "token",
+                catalog.provider.ca,
+                operator_dir / "identity.pem",
+            ],
+            input=json.dumps(
+                {"storage-profile": profile, "storage-credential": profile_credential}
+            ),
+        )
+        assert result.returncode == 0, result.stdout
+
     stop = threading.Event()
     observations = {}
 
@@ -387,7 +515,6 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
         "AUTHZ_DATABASE_CA_FILE": "/ca/ca.pem",
         "AUTHZ_LISTEN": "127.0.0.1:8444",
         "CATALOG_CONFIG_FILE": "/config.json",
-        "CATALOG_MANAGEMENT_TOKEN_FILE": "/tokens/operator",
         "CATALOG_CLOCK_FILE": "/clock/evidence.jwt",
         "CATALOG_CLOCK_PUBLIC_KEY_FILE": "/clock/public.pem",
         "CATALOG_UPSTREAM_IDENTITY_FILE": "/client.pem",
@@ -398,7 +525,6 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
         (work / "gateway-key", "/run/gateway-key"),
         (work / "cedar-db-url", "/run/cedar-db-url"),
         (directory / "config.json", "/config.json"),
-        (directory / "tokens", "/tokens"),
         (directory / "clock", "/clock"),
         (client / "identity.pem", "/client.pem"),
     ]
@@ -522,6 +648,14 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
     try:
         restart(True)
         bind()
+        gateway = json.loads(run("docker", "inspect", "catalog-gateway"))[0]
+        assert all("MANAGEMENT" not in value for value in gateway["Config"]["Env"])
+        assert all(
+            not str(operator_dir.resolve()).startswith(mount["Source"] + "/")
+            and mount["Source"] != str(operator_dir.resolve())
+            for mount in gateway["Mounts"]
+        )
+        profile_before = common.wait(lambda: check_profile(stage="before"))
         common.wait(lambda: (directory / "clock/evidence.jwt").exists())
         try:
             control, body = common.wait(lambda: issue())
@@ -729,7 +863,6 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
             for enabled in (True, False):
                 restart(enabled)
                 bind()
-                refresh_operator()
                 common.wait(lambda: issue("a"))
                 issue("a", "d1-peer")
                 for concurrency in (1, 8, 32):
@@ -869,7 +1002,6 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
                 raise AssertionError("expired credential still accepted")
             refused_at = time.time()
             assert refused_at - revoked <= 910
-            refresh_operator()
             control, _ = issue("c")
             valid = botocore.session.Session().create_client(
                 "s3",
@@ -921,6 +1053,25 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
             }
 
         record("D06_restrict_first", restriction, required=True)
+
+        def operator_profiles():
+            after = check_profile(stage="after")
+            drifted = dict(reviewed_profile, **{"sts-token-validity-seconds": 3600})
+            try:
+                update_profile(drifted)
+                drift = check_profile(expected_code=1, stage="deliberate_live_drift")
+            finally:
+                update_profile(reviewed_profile)
+            restored = check_profile(stage="restored")
+            return {
+                "before": profile_before,
+                "after": after,
+                "drift_refused": drift,
+                "restored": restored,
+                "gateway_management_credential": False,
+            }
+
+        record("D2_operator_profile_checks", operator_profiles, required=True)
         results["summary"] = {case: results["cases"][case]["status"] for case in CASES}
         save()
         assert all(results["cases"][case]["status"] == "pass" for case in CASES)

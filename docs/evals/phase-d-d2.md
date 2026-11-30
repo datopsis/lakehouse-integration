@@ -112,3 +112,33 @@ gap; response-only replacement cannot directly observe requested duration or
 STS endpoint. The mapping is reported to the coordinator before removing that
 guard or adding broader metadata permission. No new real-profile dispatch is
 made while the credential-policy decision is pending.
+
+## Approved profile-check split and next qualification
+
+The coordinator approved removing the gateway's management credential entirely.
+Authz `87084384a9b315f4c739156d270eda78abf10a0e` has no management URL, token
+file or preflight; every response must satisfy actual total lifetime <=900 s,
+exact policy, endpoint/region/path-style and warehouse bindings, and a strict
+known temporary-credential envelope. Unknown/signing/static alternatives deny.
+Requested validity, STS endpoint and complete stored profile are checked by the
+separate operator `check-profile` command with its own token file and client
+certificate, neither mounted in the gateway or engines. The native profile runs
+it before/after D2, changes live validity to 3600 s and requires the drift code,
+then restores the original 900 s profile and requires a valid control. This adds
+`D2_operator_profile_checks` as a seventh required on-demand case. The production
+command runs at deploy and on a schedule with alerts; it is not continuous
+profile attestation. Actual credential lifetime still bounds residual exposure.
+
+D1's optional D2 callback receives the existing fixture-only storage credential
+in memory solely for the isolated profile drift/restore; the default D1 path is
+unchanged. Updates use only the generated nonempty warehouse UUID in the private
+namespace, no delete request, and credentials go through stdin, never argv or
+evidence. The gateway has neither operator-token nor operator-certificate mounts.
+
+The prior amd64 run 46376751846 passed issuance/config bootstrap then failed
+Trino's missing-view probe: a known upstream 404 was mapped to forbidden. The
+new authz pin preserves only the status and constructs a fixed keyless Iceberg
+404 after durable audit; upstream error bytes are discarded. Unknown routes
+and config rename remain refused. A credential-canary negative contract covers
+this error path. Real D2 cases, operator checks and all performance measurements
+remain unverified until the new native qualification completes.

@@ -463,3 +463,10 @@ policy revision and signed clock observations are rechecked at release.
 The gateway is a new single point in the catalog path; production HA is required,
 as with Rauthy. This qualification profile does not change the static main path,
 qualify the protected Trino exception, or implement B or the token broker.
+
+The D2 gateway uses a reviewed static warehouse triple and holds no management
+credential. An operator-only `check-profile` command, with its own token and
+client certificate outside gateway mounts, checks requested duration, STS
+endpoint and stored profile at deploy/on a schedule with alerts. Native D2 runs
+it before/after and requires live profile drift to fail. Per-response actual
+lifetime, exact policy and endpoint/region/path-style remain gateway checks.
