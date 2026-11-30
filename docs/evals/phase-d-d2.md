@@ -174,3 +174,23 @@ identity/classification/scope/lifetime enforcement and native negative controls.
 Required Integration run 46386267656 passed on both CPUs at `f08491e`;
 this is separate from real D2 acceptance. Renewed real native acceptance and
 all cache/contention measurements remain pending.
+
+## Fixture callback preservation
+
+Run 46395400388 on both CPUs at `db01b52` / authz `3ca5532` passed the initial gateway
+issuance and real Trino read controls, then failed before the PyIceberg control
+because the fixture's certificate-directory local variable `client` had
+shadowed the supplied PyIceberg callback (`PosixPath object is not callable`).
+The directory variable is renamed `gateway_client_directory`; the callback and
+every read/network/credential assertion are unchanged. The listener case has
+not passed, and later cases and measurements remain blocked in that attempt.
+The updated fixture continues to pin the exact same authz source; no source
+change or unchanged source-native rerun is needed for this fixture fix.
+
+
+Native source run 46386192746 at prior authz `5e5c8ff` completed both CPUs:
+C1-C8, S2, S3, all 34 serve adversarial cases (including the startup guard and
+D2 mocked-catalog contracts), and all 11 slice 4c engine cases passed. Shipped
+Parquet is clear; only inherited quick-xml/SQLite RustSec and thrift UBI blockers
+remain red. This is regression/contract evidence at that exact source revision,
+not real-stack D2 acceptance or final `3ca5532` snapshot-query qualification.

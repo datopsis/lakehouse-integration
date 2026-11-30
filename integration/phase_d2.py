@@ -167,7 +167,7 @@ def qualification(
     for name in ("clock", "operator-check", "client"):
         (directory / name).mkdir(mode=0o755)
     # Dedicated gateway client authority; no client engine mounts its key/cert.
-    client = directory / "client"
+    gateway_client_directory = directory / "client"
     run(
         "openssl",
         "req",
@@ -180,9 +180,9 @@ def qualification(
         "-subj",
         "/CN=D2 gateway CA",
         "-keyout",
-        client / "ca-key",
+        gateway_client_directory / "ca-key",
         "-out",
-        client / "ca.pem",
+        gateway_client_directory / "ca.pem",
     )
     run(
         "openssl",
@@ -194,33 +194,35 @@ def qualification(
         "-subj",
         "/CN=catalog-gateway",
         "-keyout",
-        client / "key.pem",
+        gateway_client_directory / "key.pem",
         "-out",
-        client / "req",
+        gateway_client_directory / "req",
     )
-    (client / "ext").write_text("extendedKeyUsage=clientAuth\n")
+    (gateway_client_directory / "ext").write_text("extendedKeyUsage=clientAuth\n")
     run(
         "openssl",
         "x509",
         "-req",
         "-in",
-        client / "req",
+        gateway_client_directory / "req",
         "-CA",
-        client / "ca.pem",
+        gateway_client_directory / "ca.pem",
         "-CAkey",
-        client / "ca-key",
+        gateway_client_directory / "ca-key",
         "-CAcreateserial",
         "-days",
         "1",
         "-extfile",
-        client / "ext",
+        gateway_client_directory / "ext",
         "-out",
-        client / "cert.pem",
+        gateway_client_directory / "cert.pem",
     )
-    identity = (client / "cert.pem").read_text() + (client / "key.pem").read_text()
-    write(client / "identity.pem", identity)
-    run("sudo", "chown", "root:root", client / "identity.pem")
-    run("sudo", "chmod", "0440", client / "identity.pem")
+    identity = (gateway_client_directory / "cert.pem").read_text() + (
+        gateway_client_directory / "key.pem"
+    ).read_text()
+    write(gateway_client_directory / "identity.pem", identity)
+    run("sudo", "chown", "root:root", gateway_client_directory / "identity.pem")
+    run("sudo", "chmod", "0440", gateway_client_directory / "identity.pem")
     # Reissue the existing loopback catalog leaf with localhost SAN as well.
     tls = work / ("catalog-" + catalog.name) / "tls"
     (directory / "server.ext").write_text(
@@ -338,14 +340,14 @@ def qualification(
         "-in",
         operator_dir / "request.pem",
         "-CA",
-        client / "ca.pem",
+        gateway_client_directory / "ca.pem",
         "-CAkey",
-        client / "ca-key",
+        gateway_client_directory / "ca-key",
         "-CAcreateserial",
         "-days",
         "1",
         "-extfile",
-        client / "ext",
+        gateway_client_directory / "ext",
         "-out",
         operator_dir / "cert.pem",
     )
@@ -535,7 +537,7 @@ print('fixture profile update: PASS')
         (work / "cedar-db-url", "/run/cedar-db-url"),
         (directory / "config.json", "/config.json"),
         (directory / "clock", "/clock"),
-        (client / "identity.pem", "/client.pem"),
+        (gateway_client_directory / "identity.pem", "/client.pem"),
     ]
     container(
         "catalog-gateway",
@@ -596,7 +598,7 @@ print('fixture profile update: PASS')
             index = args.index("localhost/lakekeeper-datopsis:s1")
             args[index:index] = [
                 "-v",
-                f"{client / 'ca.pem'}:/gateway-ca.pem:ro",
+                f"{gateway_client_directory / 'ca.pem'}:/gateway-ca.pem:ro",
                 "-e",
                 "CATALOG_GATEWAY_CLIENT_CA_FILE=/gateway-ca.pem",
                 "-e",
