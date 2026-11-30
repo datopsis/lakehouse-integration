@@ -33,6 +33,15 @@ CASES = (
 )
 
 
+def operator_credentials_isolated(sources, operator_directory):
+    directory = Path(operator_directory).resolve()
+    for value in sources:
+        source = Path(value).resolve()
+        if source == directory or source in directory.parents or directory in source.parents:
+            return False
+    return True
+
+
 def sign(common, key, value):
     def encode(b):
         return base64.urlsafe_b64encode(b).rstrip(b"=")
@@ -650,11 +659,7 @@ print('fixture profile update: PASS')
         bind()
         gateway = json.loads(run("docker", "inspect", "catalog-gateway"))[0]
         assert all("MANAGEMENT" not in value for value in gateway["Config"]["Env"])
-        assert all(
-            not str(operator_dir.resolve()).startswith(mount["Source"] + "/")
-            and mount["Source"] != str(operator_dir.resolve())
-            for mount in gateway["Mounts"]
-        )
+        assert operator_credentials_isolated([m["Source"] for m in gateway["Mounts"]], operator_dir)
         profile_before = common.wait(lambda: check_profile(stage="before"))
         common.wait(lambda: (directory / "clock/evidence.jwt").exists())
         try:

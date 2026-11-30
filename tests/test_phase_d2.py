@@ -10,10 +10,23 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "integration"))
+import phase_d2  # noqa: E402
 import phase_d_build  # noqa: E402
 
 
 class D2Contracts(unittest.TestCase):
+    def test_operator_credentials_cannot_be_mounted_directly_or_via_a_parent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            operator = root / "operator-check"
+            for source in [operator, operator / "token", operator / "identity.pem", root]:
+                self.assertFalse(phase_d2.operator_credentials_isolated([source], operator))
+            self.assertTrue(
+                phase_d2.operator_credentials_isolated(
+                    [root / "config.json", root / "gateway-client.pem"], operator
+                )
+            )
+
     def test_only_d2_may_override_authz_and_storage_with_full_test_pins(self):
         pins = json.loads((ROOT / "images.lock.json").read_text())
         value = {"seaweedfs-ubi": "a" * 40, "datopsis-authz": "b" * 40}
