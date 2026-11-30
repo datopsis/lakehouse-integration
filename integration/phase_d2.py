@@ -802,8 +802,42 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
 
         def residual():
             s3.get_object(Bucket=d1.BUCKET, Key=object_key)["Body"].read()
-            time.sleep(max(0, expires + 6 - time.time()))
             from botocore.exceptions import ClientError
+
+            parts = credential["token"].split(".")
+            assert len(parts) == 3
+            changed = parts.copy()
+            changed[2] = ("A" if changed[2][0] != "A" else "B") + changed[2][1:]
+            claims = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+            policy = (
+                json.loads(claims["spol"]) if isinstance(claims["spol"], str) else claims["spol"]
+            )
+            policy["Statement"][0]["Resource"] = "*"
+            claims["spol"] = json.dumps(policy)
+            changed_policy = parts.copy()
+            changed_policy[1] = (
+                base64.urlsafe_b64encode(json.dumps(claims).encode()).rstrip(b"=").decode()
+            )
+            for tampered in (".".join(changed), ".".join(changed_policy)):
+                secret(tampered)
+                invalid = botocore.session.Session().create_client(
+                    "s3",
+                    endpoint_url=catalog.storage.endpoint,
+                    region_name="local",
+                    verify=str(catalog.storage.ca),
+                    aws_access_key_id=credential["access"],
+                    aws_secret_access_key=credential["secret"],
+                    aws_session_token=tampered,
+                    config=S3Config(s3={"addressing_style": "path"}, retries={"max_attempts": 1}),
+                )
+                try:
+                    invalid.get_object(Bucket=d1.BUCKET, Key=object_key)
+                except ClientError as exc:
+                    assert exc.response["ResponseMetadata"]["HTTPStatusCode"] == 403
+                else:
+                    raise AssertionError("tampered temporary credential accepted")
+            s3.get_object(Bucket=d1.BUCKET, Key=object_key)["Body"].read()
+            time.sleep(max(0, expires + 6 - time.time()))
 
             try:
                 s3.get_object(Bucket=d1.BUCKET, Key=object_key)
@@ -831,6 +865,7 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
                 "residual_s": refused_at - revoked,
                 "expires_at": expires,
                 "expired_refused": True,
+                "tampered_token_and_policy_refused": True,
                 "fresh_control": True,
                 "clock": dict(observations),
             }
