@@ -157,3 +157,20 @@ and adds native secure-behavior contracts. The fixture now also rejects
 operator-directory parents and individual token/key file binds in the gateway
 mount inventory. Updated native qualification remains pending; prior runs are
 left intact and their evidence retains its actual source pin.
+
+## Exact Iceberg snapshot selector compatibility
+
+Run 46386610319 at `f08491e` / authz `5e5c8ff` cleared initial credential
+issuance on both CPUs, then failed Trino table loading inside
+`D04_private_catalog_listener`, before the actual listener/network assertions.
+All later cases and measurements remained blocked. The gateway rejected every
+non-config query; Trino 484 pins Iceberg 1.12.0, whose REST table loader always
+sends `snapshots=all` or `snapshots=refs`. The updated authz pin
+`3ca5532aa7087c4c1f98eed1a1eefbdf223c23d1` admits only these exact single
+selectors on load-table, normalizing both to the gateway's complete metadata
+load. Caller queries are never forwarded. Unknown/duplicate/encoded/extra-key
+selectors and selectors on other routes are refused, with unchanged credential
+identity/classification/scope/lifetime enforcement and native negative controls.
+Required Integration run 46386267656 passed on both CPUs at `f08491e`;
+this is separate from real D2 acceptance. Renewed real native acceptance and
+all cache/contention measurements remain pending.
