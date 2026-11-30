@@ -88,3 +88,15 @@ now requires the observed bound array form, preserving exact equality, actions,
 roots, conditions and statement inventory. Its independent sanitized D1 policy
 control rejects extra actions/resources and removed prefix conditions. This pin
 needs native requalification; no real D2 case or performance result passes yet.
+
+[Run 46372042625](https://github.com/datopsis/lakehouse-integration/actions/runs/46372042625)
+succeeded at its initial gateway issuance control on both native CPUs after the
+bound-policy fix. The required listener case then failed during Trino config
+bootstrap, before network refusal assertions. The pinned Lakekeeper config API
+resolves a warehouse name, while the gateway had supplied a UUID as that name.
+The next source pin `bf9fd97b9d6b281f3f822f0d04f4c32d56fc9b5b` resolves
+the trusted canonical project/name through management, verifies UUID identity,
+encodes one query parameter and requires the sanitized prefix to match exactly.
+The original caller still authorizes the upstream request; no caller query
+values or credential-bearing config fields are relayed. All six D2 cases and
+performance metrics remain unqualified pending the new native run.
