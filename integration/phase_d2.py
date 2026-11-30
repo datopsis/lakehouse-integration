@@ -725,20 +725,21 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
                         response = request("a", who, suffix="/credentials", bearer=tokens[who])
                         elapsed = time.monotonic() - before
                         if response.status_code == 200 and d1.has_credential(response.text):
-                            cred = d1.credential(response.json())
-                            cred["fingerprint"] = d1.fingerprint(cred["access"])
-                            for field in ("access", "secret", "token"):
-                                secret(cred[field])
-                            return elapsed, cred["fingerprint"]
+                            # Return private material only to the supervisor.
+                            # Registration writes one shared durable redaction
+                            # inventory and must run on its single main thread.
+                            return elapsed, d1.credential(response.json())
                         deny(response)
                         return elapsed, None
 
                     with ThreadPoolExecutor(max_workers=concurrency) as pool:
-                        for elapsed, fingerprint in pool.map(load, range(max(8, concurrency * 2))):
+                        for elapsed, credential in pool.map(load, range(max(8, concurrency * 2))):
                             latencies.append(elapsed)
-                            if fingerprint:
+                            if credential:
+                                for field in ("access", "secret", "token"):
+                                    secret(credential[field])
                                 success += 1
-                                fingerprints.add(fingerprint)
+                                fingerprints.add(d1.fingerprint(credential["access"]))
                     duration = time.monotonic() - started
                     latencies.sort()
                     assert success > 0, "no successful issuance under load"
