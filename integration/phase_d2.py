@@ -516,7 +516,16 @@ def qualification(common, s1, catalog, state, key, tok, grant, client, results, 
         restart(True)
         bind()
         common.wait(lambda: (directory / "clock/evidence.jwt").exists())
-        control, body = common.wait(lambda: issue())
+        try:
+            control, body = common.wait(lambda: issue())
+        except Exception:
+            results["initial_issuance_diagnostics"] = {
+                "clock": dict(observations),
+                "sts_calls": METER.calls,
+                "storage_endpoint": stored_endpoint,
+            }
+            save()
+            raise
 
         def listener():
             # Actual client processes/namespaces are launched without static keys.

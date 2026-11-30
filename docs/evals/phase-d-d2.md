@@ -67,3 +67,13 @@ Requalification pins authz `93347a669c4cf27e64ccb1f610757bbda151dffa`,
 including the approved Parquet/required Arrow 58.4.2 patch and exact three-table
 injection schema control. The endpoint correction is included in this attempt.
 Native real-storage/engine/network and measurement results remain unverified.
+
+[Second attempt 46362662167](https://github.com/datopsis/lakehouse-integration/actions/runs/46362662167)
+passed both native builds/provenance but still failed the initial issuance valid
+control on both CPUs after the endpoint fix. The endpoint correction alone did
+not resolve the refusal. All six cases and all performance measurements remain
+blocked. Required Integration run 46362580917 passed. The next test pin is authz
+`00d32ba84e7f962d91a82877769026895e8098ce`, adding fixed allowlisted refusal
+codes to audit and code-only service logs. The fixture also retains measured
+clock observations and aggregate STS call count if the initial control fails.
+No arbitrary upstream errors, responses, credentials or tokens are logged.
