@@ -885,6 +885,27 @@ print('fixture profile update: PASS')
         record("D06_refresh_revocation", revocation, required=True)
 
         def measurements():
+            def audit_json(query):
+                return json.loads(
+                    run(
+                        "docker",
+                        "exec",
+                        "fga-postgres",
+                        "psql",
+                        "-XAt",
+                        "-h",
+                        "/tmp",
+                        "-U",
+                        "postgres",
+                        "-d",
+                        "openfga",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        "-c",
+                        query,
+                    )
+                )
+
             measured = []
             for enabled in (True, False):
                 restart(enabled)
@@ -892,6 +913,7 @@ print('fixture profile update: PASS')
                 common.wait(lambda: issue("a"))
                 issue("a", "d1-peer")
                 for concurrency in (1, 8, 32):
+                    audit_start = int(audit_json("SELECT COALESCE(max(id),0) FROM authz_audit"))
                     calls = METER.calls
                     latencies = []
                     success = 0
@@ -921,6 +943,14 @@ print('fixture profile update: PASS')
                                 success += 1
                                 fingerprints.add(d1.fingerprint(credential["access"]))
                     duration = time.monotonic() - started
+                    refusal_audit = audit_json(
+                        "SELECT COALESCE(json_agg(row_to_json(t)),'[]'::json) FROM ("
+                        "SELECT principal, result->>'refusal_code' AS refusal_code, reason, "
+                        "count(*) AS count FROM authz_audit WHERE NOT decision AND id > "
+                        + str(audit_start)
+                        + " GROUP BY principal, result->>'refusal_code', reason "
+                        "ORDER BY principal, refusal_code, reason) t"
+                    )
                     latencies.sort()
                     assert success > 0, "no successful issuance under load"
                     measured.append(
@@ -930,6 +960,7 @@ print('fixture profile update: PASS')
                             "attempts": len(latencies),
                             "success": success,
                             "refused": len(latencies) - success,
+                            "refusal_audit": refusal_audit,
                             "issuances_per_s": success / duration,
                             "p50_ms": latencies[len(latencies) // 2] * 1000,
                             "p95_ms": latencies[math.ceil(0.95 * len(latencies)) - 1] * 1000,
