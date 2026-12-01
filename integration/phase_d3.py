@@ -10,6 +10,7 @@ given one.
 import hashlib
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -552,7 +553,13 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                 "method": "POST",
                 "ca": ca,
                 "identity": connector,
-                "json": {"input": {}},
+                # Well-formed Trino OPA input without the service key.
+                "json": {
+                    "input": {
+                        "context": {"identity": {"user": "oidc~trino-catalog"}},
+                        "action": {"operation": "ExecuteQuery"},
+                    }
+                },
             },
             {
                 "label": "authz_decide_with_connector_cert",
@@ -560,7 +567,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                 "method": "POST",
                 "ca": ca,
                 "identity": connector,
-                "json": {},
+                "json": [],
             },
             {
                 "label": "authz_snapshot_with_connector_cert",
@@ -653,6 +660,12 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         ):
             if label in observed:
                 assert refused(observed[label]), (label, observed[label])
+        for label in (
+            "authz_opa_with_connector_cert",
+            "authz_decide_with_connector_cert",
+            "authz_snapshot_with_connector_cert",
+        ):
+            assert observed[label]["status"] == 401, (label, observed[label])
         # Both unsigned S3 requests are refused: the certificate maps to no S3 identity.
         listing = observed["s3_listing_with_connector_cert"]
         assert listing["outcome"] != "unreachable" and not listing.get("bucket_names"), listing
@@ -768,6 +781,15 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                 catalog, {"a": secret(c.tok("d1-reader")), "b": secret(c.tok("d1-peer"))}
             )
         evidence = {"verdict": "BLOCKED", "teams": {}}
+        provider = catalog.provider
+        # Real users through the per-team Sail gateway, as in T13: alice is in
+        # lake-readers (team a), bob in no-access (team b).
+        users = {
+            "a": secret(provider.human()["access_token"]),
+            "b": secret(
+                provider.human(email="bob@idp.test", password=provider.bob_password)["access_token"]
+            ),
+        }
         for team, who in (("a", "d1-reader"), ("b", "d1-peer")):
             env = json.loads(run("docker", "inspect", "sail-" + team))[0]["Config"]["Env"]
             names = sorted(item.split("=", 1)[0] for item in env)
@@ -776,31 +798,25 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                 for n in names
                 if n.startswith("S3_") or any(s in n for s in ("KEY", "SECRET", "TOKEN"))
             ], names
-            socket = c.work / ("team-" + team) / "socket/sail.sock"
             queries = {}
             head = ledger_head()
             for label, query in (
-                ("catalog_listing", "SHOW TABLES IN bakeoff.d1"),
+                ("transport_control", "SELECT 1 AS one"),
                 ("unprotected_read", "SELECT id FROM bakeoff.d1.a ORDER BY id"),
                 ("protected_read", "SELECT id FROM bakeoff.d1.people ORDER BY id"),
             ):
-                # Trusted supervisor drives Sail's own socket bridge; user authz is T13's.
                 result = json.loads(
                     run(
-                        "sudo",
                         ROOT / ".sources/sail-venv/bin/python",
                         ROOT / "integration/auth_sail_query.py",
-                        input=json.dumps(
-                            {
-                                "token": "unused",
-                                "sql": query,
-                                "endpoint": "unix://" + str(socket),
-                                "tls": False,
-                            }
-                        ),
+                        input=json.dumps({"token": users[team], "sql": query}),
+                        env=dict(os.environ, GRPC_DEFAULT_SSL_ROOTS_FILE_PATH=str(provider.ca)),
                     )
                 )
-                if label != "catalog_listing":
+                if label == "transport_control":
+                    # Without a working path, no read failure says anything about Sail.
+                    assert result["status"] == "OK" and result["rows"] == [{"one": 1}], result
+                else:
                     assert result["status"] != "OK", (
                         "Sail read without a static key; needs full D3 qualification, not counted",
                         label,
