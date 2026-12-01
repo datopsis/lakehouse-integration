@@ -16,7 +16,7 @@ import phase_d_build  # noqa: E402
 
 
 class FidoProfileSelection(unittest.TestCase):
-    def test_only_d2_selects_the_reviewed_override_without_acquiring_artifacts(self):
+    def test_precheck_and_build_keep_the_main_rauthy_pin_without_acquiring_artifacts(self):
         for profile in (None, "t13", "phase-d1", "phase-d2"):
             with self.subTest(profile=profile), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
@@ -26,9 +26,14 @@ class FidoProfileSelection(unittest.TestCase):
                     (source / f"artifacts/locks/{arch}.json").write_text(
                         json.dumps({"downloads": {"fido-mds": {"sha256": "d" * 64}}})
                     )
-                (root / "images.lock.json").write_text(json.dumps({"rauthy-ubi": "a" * 40}))
-                (root / "phase-d2.pins.json").write_text(json.dumps({"rauthy-ubi": "b" * 40}))
-                expected = "b" * 40 if profile == "phase-d2" else "a" * 40
+                pins = {"rauthy-ubi": "a" * 40, "datopsis-authz": "c" * 40}
+                (root / "images.lock.json").write_text(json.dumps(pins))
+                (root / "phase-d2.pins.json").write_text(json.dumps({"datopsis-authz": "b" * 40}))
+                with patch.object(phase_d_build, "ROOT", root):
+                    build_pins = dict(pins)
+                    if profile == "phase-d2":
+                        phase_d_build.apply(build_pins, profile=profile)
+                expected = build_pins["rauthy-ubi"]
                 env = {} if profile is None else {"PROFILE": profile}
                 with (
                     patch.object(fido, "ROOT", root),

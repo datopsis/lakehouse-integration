@@ -3,7 +3,20 @@
 **All seven D2 cases passed on native amd64 and arm64**, including all 12
 cache/concurrency cells with **352/352 successful issuances and zero refusals**.
 This is one completed corrected qualification, after the coordinator-approved
-FIDO precheck repair. Nothing was merged or exempted.
+FIDO precheck repair. No PR was merged or gate exempted.
+
+## Owner decision — 2026-12-01
+
+Per-issue STS sessions, with Lakekeeper's credential cache **OFF**, are the target
+configuration. The qualified D2 runs measured both cache modes. The profile's
+default and cutover configuration switch in the next slice; runtime configuration
+and assertions are unchanged here.
+
+For #31 housekeeping, `origin/main` was merged as a merge commit, bringing in
+#32's Rauthy pin. The redundant D2 Rauthy override and its allowlist/unit
+expectation were removed; the effective pin remains
+`b3351e41a1ff80e562676e4a67010095bf0306c9`. Existing qualification records below
+retain their original revisions. No new qualification was dispatched.
 
 ## Exact provenance and changes
 

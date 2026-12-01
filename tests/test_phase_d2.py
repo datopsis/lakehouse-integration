@@ -29,14 +29,14 @@ class D2Contracts(unittest.TestCase):
 
     def test_only_d2_may_override_authz_and_storage_with_full_test_pins(self):
         pins = json.loads((ROOT / "images.lock.json").read_text())
-        value = {"seaweedfs-ubi": "a" * 40, "datopsis-authz": "b" * 40, "rauthy-ubi": "c" * 40}
+        value = {"seaweedfs-ubi": "a" * 40, "datopsis-authz": "b" * 40}
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "pins.json"
             path.write_text(json.dumps(value))
             self.assertEqual(phase_d_build.overrides(path, pins, profile="phase-d2"), value)
             with self.assertRaises(AssertionError):
                 phase_d_build.overrides(path, pins, profile="phase-d1")
-            for repo in ("trino-ubi", "lakekeeper-ubi"):
+            for repo in ("trino-ubi", "lakekeeper-ubi", "rauthy-ubi"):
                 path.write_text(json.dumps({repo: "a" * 40}))
                 with self.assertRaises(AssertionError):
                     phase_d_build.overrides(path, pins, profile="phase-d2")
