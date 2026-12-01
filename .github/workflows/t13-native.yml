@@ -40,7 +40,7 @@ jobs:
         id: dependencies
         run: |
           set -euo pipefail
-          case "$PROFILE" in t13|phase-d1|phase-d2) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
+          case "$PROFILE" in t13|phase-d1|phase-d2|phase-d3) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
           mkdir -p reports
           uname -m | tee reports/runner-uname.txt
           test "$(uname -m)" = "$EXPECTED_MACHINE"
@@ -140,6 +140,11 @@ jobs:
         run: |
           set -euo pipefail
           .venv/bin/python integration/phase_d2.py 2>&1 | tee reports/t13-phase-d2.log
+      - name: Phase D3 engines against the gateway with per-issue sessions, expiry and team isolation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.profile == 'phase-d3' }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python integration/phase_d3.py 2>&1 | tee reports/t13-phase-d3.log
       - name: Redact diagnostics and remove services
         id: cleanup
         if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
@@ -165,6 +170,8 @@ jobs:
             reports/phase-d1-pins.json
             reports/phase-d2-pins.json
             reports/t13-phase-d2.log
+            reports/phase-d3-pins.json
+            reports/t13-phase-d3.log
           retention-days: 14
           if-no-files-found: error
   t13:

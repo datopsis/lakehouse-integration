@@ -296,19 +296,19 @@ def iceberg_properties(text):
     return text
 
 
-def main(extension=None, storage_hook=None):
-    suite = "phase-d2" if extension else "phase-d1"
+def main(extension=None, storage_hook=None, suite=None):
+    suite = suite or ("phase-d2" if extension else "phase-d1")
     common, s1 = load(suite)
     try:
         if extension is None:
             run_d1(common, s1)
         else:
-            run_d1(common, s1, extension=extension, storage_hook=storage_hook)
+            run_d1(common, s1, extension=extension, storage_hook=storage_hook, suite=suite)
     finally:
         cleanup(common)
 
 
-def run_d1(common, s1, extension=None, storage_hook=None):  # noqa: C901 - one linear qualification script
+def run_d1(common, s1, extension=None, storage_hook=None, suite=None):  # noqa: C901 - one linear qualification script
     import botocore.session
     import fixture
     import pyarrow as pa
@@ -317,7 +317,7 @@ def run_d1(common, s1, extension=None, storage_hook=None):  # noqa: C901 - one l
     from pyiceberg.catalog.rest import RestCatalog
 
     run, secret, write, decode = common.run, common.secret, common.write, common.decode
-    suite = "phase-d2" if extension else "phase-d1"
+    suite = suite or ("phase-d2" if extension else "phase-d1")
     architecture = os.environ["INTEGRATION_ARCH"]
     pins = json.loads((ROOT / ("reports/" + suite + "-pins.json")).read_text())
     results = {

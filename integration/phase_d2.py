@@ -16,6 +16,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import auth_fixture
@@ -676,7 +677,7 @@ print('fixture profile update: PASS')
         assert not d1.has_credential(response.text), "credential escaped denial"
 
     try:
-        restart(True)
+        restart(INITIAL_CACHE)
         bind()
         gateway = json.loads(run("docker", "inspect", "catalog-gateway"))[0]
         assert all("MANAGEMENT" not in value for value in gateway["Config"]["Env"])
@@ -693,6 +694,40 @@ print('fixture profile update: PASS')
             }
             save()
             raise
+        if AFTER_SETUP:
+            # D3 reuses this exact gateway setup and runs its own cases instead.
+            AFTER_SETUP(
+                SimpleNamespace(
+                    run=run,
+                    write=write,
+                    secret=secret,
+                    work=work,
+                    directory=directory,
+                    gateway_client_directory=gateway_client_directory,
+                    tls=tls,
+                    config=config,
+                    gateway_env=gateway_env,
+                    mounts=mounts,
+                    catalog=catalog,
+                    state=state,
+                    key=key,
+                    tok=tok,
+                    client=client,
+                    results=results,
+                    save=save,
+                    record=record,
+                    private_command=private_command,
+                    request=request,
+                    issue=issue,
+                    deny=deny,
+                    mutate=mutate,
+                    grant_select=grant_select,
+                    human_token=human_token,
+                    human_claims=human_claims,
+                    observations=observations,
+                )
+            )
+            return
 
         def listener():
             # Actual client processes/namespaces are launched without static keys.
@@ -1138,6 +1173,9 @@ print('fixture profile update: PASS')
 
 
 METER = Meter()
+# Set only by phase_d3: Lakekeeper cache mode at setup, and the D3 case runner.
+INITIAL_CACHE = True
+AFTER_SETUP = None
 
 
 def main():

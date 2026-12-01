@@ -32,10 +32,10 @@ def main():
     parser.add_argument("--cache-key", action="store_true")
     args = parser.parse_args()
     pins = json.loads((ROOT / "images.lock.json").read_text())
-    if os.environ.get("PROFILE") == "phase-d2":
+    if os.environ.get("PROFILE") in ("phase-d2", "phase-d3"):
         from phase_d_build import apply
 
-        apply(pins, profile="phase-d2")
+        apply(pins, profile=os.environ["PROFILE"])
     revision = pins["rauthy-ubi"]
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Rauthy source must be pinned by full commit")
