@@ -5,6 +5,6 @@
   "trino-ubi": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
   "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
   "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
-  "rauthy-ubi": "52c3fec20beca1975467a9c955730082cef8bf46",
+  "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
   "datopsis-authz": "42276dd6ad2b6518960acf96a52d1e4f204f958a"
 }
