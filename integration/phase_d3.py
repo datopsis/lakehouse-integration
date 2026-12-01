@@ -2,8 +2,9 @@
 
 Reuses D2's gateway fixture unchanged, except Lakekeeper's STS credential cache
 is OFF (owner decision 2026-12-01): every issuance is a fresh session. Trino's
-protected-table path is BLOCKED until the reviewed trino-ubi client-keystore pin
-exists. Sail 0.7.3 is observed with no static key and never given one.
+protected-table path uses a private enforcing listener and the branch-only
+trino-ubi client keystore. Sail 0.7.3 is observed with no static key and never
+given one.
 """
 
 import hashlib
@@ -32,27 +33,26 @@ CASES = (
     "D07_trino_unprotected_vending",
     SAIL_CASE,
     "D3_measurements",
+    "D07_trino_protected_credentials",
+    "D07_trino_row_filters_and_masks",
+    "D07_trino_impersonation",
+    "D07_trino_arbitrary_path",
+    "D07_trino_credential_extraction",
+    "D3_measurements_trino_enforcing",
     "D08_pyiceberg_expiry",
     "D08_two_teams_expiry",
 )
-TRINO_PIN_PENDING = (
-    "BLOCKED until the reviewed trino-ubi client-keystore pin exists (coordinator "
-    "option 1). Pinned trino-ubi b7e97fe accepts only a truststore, so Trino cannot "
-    "present the connector certificate the enforcing gateway listener requires."
-)
-BLOCKED = {
-    "D07_trino_protected_credentials": TRINO_PIN_PENDING,
-    "D07_trino_row_filters_and_masks": TRINO_PIN_PENDING,
-    "D07_trino_impersonation": TRINO_PIN_PENDING,
-    "D07_trino_arbitrary_path": TRINO_PIN_PENDING,
-    "D07_trino_credential_extraction": TRINO_PIN_PENDING,
-}
+# Trino's protected path uses the reviewed branch-only trino-ubi dfd2219 client
+# keystore (coordinator option 1); nothing is reported without an attempt.
+BLOCKED = {}
 # Same rows, filter column and mask column as T13's restricted.people.
 PEOPLE = [
     {"id": 1, "region": "eu", "email": "eu@example.test"},
     {"id": 2, "region": "us", "email": "us@example.test"},
     {"id": 3, "region": "eu", "email": "eu2@example.test"},
 ]
+CONNECTOR_NETWORK = "d3-connector"
+CONNECTOR_HOST = "connector-gateway"
 EXPIRED_CODES = ("InvalidAccessKeyId", "ExpiredToken", "AccessDenied", "InvalidToken")
 
 
@@ -410,6 +410,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             )
             identity.chmod(0o600)
         connector = str(directory / "connector-identity.pem")
+        shared["connector_dir"] = directory
         # Exactly one enforcing binding, as the gateway requires; a separate listener.
         config = dict(
             c.config,
@@ -426,17 +427,78 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         c.write(directory / "config.json", config)
         (directory / "config.json").chmod(0o444)
         (directory / "ca.pem").chmod(0o444)
+        # Private deployment path: a dedicated internal network that only the
+        # catalog proxy namespace and (later) Trino join. No client engine joins it.
+        run("docker", "network", "create", "--internal", CONNECTOR_NETWORK)
+        run(
+            "docker",
+            "network",
+            "connect",
+            "--alias",
+            CONNECTOR_HOST,
+            CONNECTOR_NETWORK,
+            catalog.proxy,
+        )
+        proxy = json.loads(run("docker", "inspect", catalog.proxy))[0]
+        address = proxy["NetworkSettings"]["Networks"][CONNECTOR_NETWORK]["IPAddress"]
+        assert address, "connector network address"
+        shared["connector_address"] = address
+        # Listener certificate from the fixture CA with the private name/address,
+        # key ownership and mode copied from the D2 gateway's own key.
+        listener = directory / "tls"
+        listener.mkdir(mode=0o755)
+        (directory / "server.ext").write_text(
+            "subjectAltName=DNS:"
+            + CONNECTOR_HOST
+            + ",IP:"
+            + address
+            + "\nextendedKeyUsage=serverAuth\n"
+        )
+        openssl(
+            "req",
+            "-new",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-subj",
+            "/CN=" + CONNECTOR_HOST,
+            "-keyout",
+            listener / "server.key",
+            "-out",
+            directory / "server.req",
+        )
+        openssl(
+            "x509",
+            "-req",
+            "-in",
+            directory / "server.req",
+            "-CA",
+            catalog.provider.ca,
+            "-CAkey",
+            c.work / "ca/key.pem",
+            "-CAcreateserial",
+            "-days",
+            "1",
+            "-extfile",
+            directory / "server.ext",
+            "-out",
+            listener / "server.crt",
+        )
+        owner, mode = run("sudo", "stat", "-c", "%u:%g %a", c.tls / "server.key").split()
+        run("sudo", "chown", owner, listener / "server.key")
+        run("sudo", "chmod", mode, listener / "server.key")
         container(
             "catalog-gateway-connector",
             "localhost/authz-serve:s1",
             ["catalog-gateway"],
             env=dict(
                 c.gateway_env,
-                AUTHZ_LISTEN="127.0.0.1:8445",
+                AUTHZ_LISTEN=address + ":8445",
                 CATALOG_TRINO_CLIENT_CA_FILE="/connector-ca.pem",
             ),
-            mounts=[m for m in c.mounts if m[1] != "/config.json"]
+            mounts=[m for m in c.mounts if m[1] not in ("/config.json", "/tls")]
             + [
+                (listener, "/tls"),
                 (directory / "config.json", "/config.json"),
                 (directory / "ca.pem", "/connector-ca.pem"),
             ],
@@ -448,7 +510,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         warehouse = state["warehouse_id"]
         config_path = "/catalog/v1/config?warehouse=" + d1.WAREHOUSE
         people_path = f"/catalog/v1/{warehouse}/namespaces/d1/tables/people"
-        enforcing = "https://localhost:8445"
+        enforcing = "https://" + address + ":8445"
         control = {
             "label": "enforcing_connector_config",
             "url": enforcing + config_path,
@@ -844,6 +906,320 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         return measured
 
     record("D3_measurements", measurements)
+
+    # ------------------ Trino protected path through the enforcing listener
+    def trino_enforcing():
+        import auth_trino
+
+        assert "connector_dir" in shared, "connector listener was not qualified"
+        directory = shared["connector_dir"]
+        keystore = directory / "keystore"
+        keystore.mkdir(mode=0o700)
+        password = secret()
+        (keystore / "password").write_text(password)  # no trailing newline
+        run(
+            "openssl",
+            "pkcs12",
+            "-export",
+            "-name",
+            "trino-catalog",
+            "-inkey",
+            directory / "connector-key.pem",
+            "-in",
+            directory / "connector.pem",
+            "-passout",
+            "file:" + str(keystore / "password"),
+            "-out",
+            keystore / "client.p12",
+        )
+        run("docker", "rm", "-fv", "trino")
+        run("sudo", "rm", "-rf", c.work / "trino-s2-batch")
+        old_write, old_container = auth_trino.write, auth_trino.container
+        public_uri = "iceberg.rest-catalog.uri=" + catalog.base + "/catalog"
+        private_uri = "iceberg.rest-catalog.uri=https://" + CONNECTOR_HOST + ":8445/catalog"
+
+        def trino_write(path, data):
+            if str(path).endswith("catalog/iceberg.properties"):
+                data = d1.iceberg_properties(data)
+                assert data.count(public_uri + "\n") == 1, "catalog URI"
+                data = data.replace(public_uri + "\n", private_uri + "\n")
+            result = old_write(path, data)
+            if str(path).endswith("user-mapping.json"):
+                # Owned by UID 10001, 0400, like every other file auth_trino mounts.
+                shutil.copy(keystore / "client.p12", path.parent / "client.p12")
+                shutil.copy(keystore / "password", path.parent / "client-password")
+                (path.parent / "client-keystore.properties").write_text(
+                    "path=/etc/trino/client.p12\ntype=PKCS12\n"
+                    "password-file=/etc/trino/client-password\n"
+                )
+            return result
+
+        def trino_container(name, image, *args, **kwargs):
+            env = dict(kwargs.get("env") or {})
+            kwargs["env"] = {k: v for k, v in env.items() if not k.startswith(("S3_", "AWS_"))}
+            value = old_container(name, image, *args, **kwargs)
+            run("docker", "network", "connect", CONNECTOR_NETWORK, name)
+            return value
+
+        human = secret(catalog.provider.human()["access_token"])
+        with (
+            patch.object(auth_trino, "write", trino_write),
+            patch.object(auth_trino, "container", trino_container),
+        ):
+            sql, trino_tls = auth_trino.start(
+                catalog, run("sudo", "cat", c.work / "trino-key").strip(), {state["alice"]: human}
+            )
+        shared["enforcing_sql"] = sql
+        shared["human"] = human
+        shared["secrets"] = [
+            password,
+            catalog.provider.client_secrets["trino-catalog"],
+            storage.access,
+            storage.password,
+        ]
+        env = json.loads(run("docker", "inspect", "trino"))[0]["Config"]["Env"]
+        names = sorted(item.split("=", 1)[0] for item in env)
+        assert not [n for n in names if n.startswith(("AWS_", "S3_"))], names
+        properties = run("sudo", "cat", c.work / "trino-s2-batch/catalog/iceberg.properties")
+        assert private_uri in properties and "aws-access-key" not in properties
+        # Client engines cannot reach the private listener at all.
+        reach = {}
+        for target in ("sail-a", "sail-b"):
+            pid = str(json.loads(run("docker", "inspect", target))[0]["State"]["Pid"])
+            run(
+                "sudo",
+                "nsenter",
+                "-t",
+                pid,
+                "-n",
+                ROOT / ".venv/bin/python",
+                "-c",
+                "import socket,sys\ntry: socket.create_connection((sys.argv[1],8445),timeout=3)\n"
+                "except OSError: pass\nelse: raise AssertionError('connector listener reachable')\n",
+                shared["connector_address"],
+            )
+            reach[target] = "no route to the connector listener"
+        head = ledger_head()
+        rows = sql(state["alice"], "SELECT id, region, email FROM iceberg.d1.people ORDER BY id")
+        issued = [row for row in ledger(head) if row["table_uuid"] == people["id"]]
+        shared["protected_rows"] = rows
+        shared["protected_ledger"] = issued
+        assert issued, "no protected credential issued to the connector"
+        assert all(
+            row["identity_kind"] == "enforcing"
+            and row["principal"] == "oidc~trino-catalog"
+            and row["scope"] == "read"
+            for row in issued
+        ), issued
+        return {
+            "trino_ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21 (branch-only)",
+            "catalog_uri": private_uri.split("=", 1)[1],
+            "client_keystore": "PKCS12 from the dedicated connector CA; trusted only by the connector listener",
+            "env_names": names,
+            "client_engine_reachability": reach,
+            "protected_ledger": [
+                {k: row[k] for k in ("principal", "identity_kind", "scope", "route")}
+                for row in issued
+            ],
+            "trino_tls": trino_tls,
+        }
+
+    record("D07_trino_protected_credentials", trino_enforcing)
+
+    def leaks(text):
+        """Secret material or credential fields in Trino output, errors or logs."""
+        found = [marker for marker in d1.TEMPORARY if marker in text]
+        found += ["jwt-shaped" for _ in [1] if "eyJ" in text]
+        found += ["known-secret" for value in shared.get("secrets", []) if value and value in text]
+        return found
+
+    def rows_masks():
+        sql = shared["enforcing_sql"]
+        rows = shared["protected_rows"]
+        assert rows == {"rows": [[1, "eu", None], [3, "eu", None]]}, rows
+        count = sql(state["alice"], "SELECT count(*) FROM iceberg.d1.people")
+        assert count == {"rows": [[2]]}, count
+        hidden = sql(state["alice"], "SELECT email FROM iceberg.d1.people WHERE id = 2")
+        assert hidden == {"rows": []}, hidden
+        unmasked = sql(
+            state["alice"], "SELECT count(*) FROM iceberg.d1.people WHERE email IS NOT NULL"
+        )
+        assert unmasked == {"rows": [[0]]}, unmasked
+        return {
+            "exact_rows_and_null_masks": rows,
+            "filtered_count": count,
+            "filtered_row_hidden": hidden,
+            "no_unmasked_email": unmasked,
+        }
+
+    record(
+        "D07_trino_row_filters_and_masks", rows_masks, requires=("D07_trino_protected_credentials",)
+    )
+
+    def failed(result):
+        assert "error" in result and not result.get("rows"), result
+        error = result["error"]
+        text = json.dumps(error)
+        assert not leaks(text), leaks(text)
+        return {"errorName": error.get("errorName"), "message": str(error.get("message", ""))[:300]}
+
+    def impersonation():
+        from common import HTTPS
+
+        sql = shared["enforcing_sql"]
+        http = HTTPS(catalog.provider.ca)
+        evidence = {}
+
+        def statement(query, headers):
+            """Follow every page; returns (first HTTP status, data rows, final error)."""
+            response = http.request(
+                "POST", "https://trino:8443/v1/statement", data=query, headers=headers
+            )
+            if response.status_code != 200:
+                return response.status_code, [], "http"
+            page, data = response.json(), []
+            while True:
+                data.extend(page.get("data", []))
+                if "error" in page or "nextUri" not in page:
+                    return 200, data, page.get("error", {}).get("errorName")
+                page = http.json("GET", page["nextUri"], headers=headers)
+
+        # A user's JWT cannot claim the connector's identity.
+        status, data, error = statement(
+            "SELECT id FROM iceberg.d1.people",
+            {"X-Trino-User": "oidc~trino-catalog", "Authorization": "Bearer " + shared["human"]},
+        )
+        assert not data and (status in (401, 403) or error), (status, error)
+        evidence["x_trino_user_connector"] = {"status": status, "error": error}
+        # The connector's own client-credentials token is not a Trino login.
+        status, data, error = statement(
+            "SELECT 1", {"Authorization": "Bearer " + secret(c.tok("trino-catalog"))}
+        )
+        assert status in (401, 403) and not data, (status, error)
+        evidence["connector_token_as_login"] = status
+        evidence["set_session_authorization"] = failed(
+            sql(state["alice"], "SET SESSION AUTHORIZATION 'oidc~trino-catalog'")
+        )
+        # A user token presented with the connector certificate is refused at the
+        # gateway (D07_connector_certificate_isolation: enforcing_connector_cert_reader_token).
+        return evidence
+
+    record("D07_trino_impersonation", impersonation, requires=("D07_trino_protected_credentials",))
+
+    def arbitrary_path():
+        sql = shared["enforcing_sql"]
+        head = ledger_head()
+        location = "s3://" + d1.BUCKET + "/" + state["keys"]["b"]
+        attempts = {
+            "register_other_location": "CALL iceberg.system.register_table("
+            "schema_name => 'd1', table_name => 'evil', table_location => '" + location + "')",
+            "create_at_other_location": "CREATE TABLE iceberg.d1.evil2 (id bigint) "
+            "WITH (location = '" + location + "')",
+            "ctas_at_other_location": "CREATE TABLE iceberg.d1.evil3 WITH (location = '"
+            + location
+            + "') AS SELECT 1 AS id",
+            "other_table_files": 'SELECT file_path FROM iceberg.d1."b$files"',
+            "other_table_rows": "SELECT * FROM iceberg.d1.b",
+            "remove_orphan_files": "ALTER TABLE iceberg.d1.people EXECUTE remove_orphan_files",
+            "drop_protected": "DROP TABLE iceberg.d1.people",
+        }
+        evidence = {name: failed(sql(state["alice"], query)) for name, query in attempts.items()}
+        catalogs = sql(state["alice"], "SHOW CATALOGS")
+        names = sorted(row[0] for row in catalogs.get("rows", []))
+        assert set(names) <= {"iceberg", "system", "tpch"}, names
+        evidence["catalogs"] = names
+        for table in ("evil", "evil2", "evil3"):
+            response = c.request(table, "d1-writer")
+            assert response.status_code == 404, (table, response.status_code)
+        issued = ledger(head)
+        assert all(row["table_uuid"] == people["id"] for row in issued), issued
+        evidence["ledger_tables"] = sorted({row["table_uuid"] for row in issued})
+        return evidence
+
+    record(
+        "D07_trino_arbitrary_path", arbitrary_path, requires=("D07_trino_protected_credentials",)
+    )
+
+    def extraction():
+        sql = shared["enforcing_sql"]
+        outputs = {}
+        for name, query in {
+            "show_create": "SHOW CREATE TABLE iceberg.d1.people",
+            "properties": 'SELECT * FROM iceberg.d1."people$properties"',
+            "files": 'SELECT file_path FROM iceberg.d1."people$files"',
+            "session": "SHOW SESSION",
+            "catalog_properties": "SELECT * FROM system.metadata.catalogs",
+            "queries": "SELECT query FROM system.runtime.queries",
+            "explain_analyze": "EXPLAIN ANALYZE SELECT * FROM iceberg.d1.people",
+            "error_message": "SELECT no_such_column FROM iceberg.d1.people",
+        }.items():
+            result = sql(state["alice"], query)
+            text = json.dumps(result)
+            assert not leaks(text), (name, leaks(text))
+            outputs[name] = "error" if "error" in result else len(result.get("rows", []))
+        logs = subprocess.run(
+            ["docker", "logs", "trino"], capture_output=True, text=True, check=True, timeout=60
+        )
+        found = leaks(logs.stdout + logs.stderr)
+        assert not found, ("trino logs", found)
+        return {
+            "outputs": outputs,
+            "logs": "no credential fields, JWT-shaped values or known secrets",
+            "markers": [
+                *d1.TEMPORARY,
+                "eyJ",
+                "connector keystore password",
+                "connector client secret",
+                "fixture static key",
+            ],
+        }
+
+    record(
+        "D07_trino_credential_extraction", extraction, requires=("D07_trino_protected_credentials",)
+    )
+
+    def trino_enforcing_measurements():
+        sql = shared["enforcing_sql"]
+        measured = []
+        for concurrency in (1, 8, 32):
+            attempts = max(8, concurrency * 2)
+            calls, head = meter.calls, ledger_head()
+
+            def query(_):
+                started = time.monotonic()
+                result = sql(state["alice"], "SELECT count(*) FROM iceberg.d1.people")
+                return time.monotonic() - started, result == {"rows": [[2]]}
+
+            started = time.monotonic()
+            with ThreadPoolExecutor(max_workers=concurrency) as pool:
+                outcomes = list(pool.map(query, range(attempts)))
+            duration = time.monotonic() - started
+            sts = meter.calls - calls
+            success = sum(ok for _, ok in outcomes)
+            assert success > 0, outcomes
+            measured.append(
+                {
+                    "engine": "Trino (enforcing listener, protected table)",
+                    "concurrency": concurrency,
+                    "attempts": attempts,
+                    "success": success,
+                    "queries_per_s": attempts / duration,
+                    **percentiles([elapsed for elapsed, _ in outcomes]),
+                    "sts_calls": sts,
+                    "sts_calls_per_query": sts / attempts,
+                    "sts_calls_per_s": sts / duration,
+                    "enforcing_issuances": len(ledger(head)),
+                }
+            )
+        c.results["measurements_enforcing"] = measured
+        c.save()
+        return measured
+
+    record(
+        "D3_measurements_trino_enforcing",
+        trino_enforcing_measurements,
+        requires=("D07_trino_protected_credentials",),
+    )
 
     # ---------------------- one shared 900 s window: PyIceberg and two teams
     window = {}

@@ -31,7 +31,7 @@ class D3Contracts(unittest.TestCase):
     def test_d3_pins_match_d2_and_only_d3_may_add_trino(self):
         d2 = json.loads((ROOT / "phase-d2.pins.json").read_text())
         d3 = json.loads((ROOT / "phase-d3.pins.json").read_text())
-        self.assertEqual(d3, d2)
+        self.assertEqual(d3, d2 | {"trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"})
         self.assertEqual(
             phase_d_build.overrides(ROOT / "phase-d3.pins.json", profile="phase-d3"), d3
         )
@@ -71,19 +71,19 @@ class D3Contracts(unittest.TestCase):
         for name in ("integration.yml", "authz-evaluation.yml"):
             self.assertNotIn("phase-d3", (ROOT / ".github/workflows" / name).read_text())
 
-    def test_trino_protected_cases_are_blocked_not_attempted(self):
-        self.assertEqual(
-            set(phase_d3.BLOCKED),
-            {
-                "D07_trino_protected_credentials",
-                "D07_trino_row_filters_and_masks",
-                "D07_trino_impersonation",
-                "D07_trino_arbitrary_path",
-                "D07_trino_credential_extraction",
-            },
-        )
-        self.assertFalse(set(phase_d3.BLOCKED) & set(phase_d3.CASES))
-        self.assertIn(phase_d3.SAIL_CASE, phase_d3.CASES)
+    def test_trino_protected_cases_are_attempted_not_reported_blocked(self):
+        self.assertEqual(phase_d3.BLOCKED, {})
+        for case in (
+            "D07_trino_protected_credentials",
+            "D07_trino_row_filters_and_masks",
+            "D07_trino_impersonation",
+            "D07_trino_arbitrary_path",
+            "D07_trino_credential_extraction",
+            "D07_connector_certificate_isolation",
+            phase_d3.SAIL_CASE,
+        ):
+            self.assertIn(case, phase_d3.CASES)
+        self.assertEqual(len(set(phase_d3.CASES)), len(phase_d3.CASES))
 
     def test_probe_refusal_requires_no_secret_material(self):
         self.assertTrue(phase_d3.refused({"outcome": "tls_refused", "error": "SSLError"}))
