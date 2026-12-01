@@ -29,17 +29,24 @@ class D2Contracts(unittest.TestCase):
 
     def test_only_d2_may_override_authz_and_storage_with_full_test_pins(self):
         pins = json.loads((ROOT / "images.lock.json").read_text())
-        value = {"seaweedfs-ubi": "a" * 40, "datopsis-authz": "b" * 40}
+        value = {"seaweedfs-ubi": "a" * 40, "datopsis-authz": "b" * 40, "rauthy-ubi": "c" * 40}
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "pins.json"
             path.write_text(json.dumps(value))
             self.assertEqual(phase_d_build.overrides(path, pins, profile="phase-d2"), value)
             with self.assertRaises(AssertionError):
                 phase_d_build.overrides(path, pins, profile="phase-d1")
-            for repo in ("trino-ubi", "lakekeeper-ubi", "rauthy-ubi"):
+            for repo in ("trino-ubi", "lakekeeper-ubi"):
                 path.write_text(json.dumps({repo: "a" * 40}))
                 with self.assertRaises(AssertionError):
                     phase_d_build.overrides(path, pins, profile="phase-d2")
+
+    def test_phase_d1_still_rejects_a_rauthy_only_override(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "pins.json"
+            path.write_text(json.dumps({"rauthy-ubi": "c" * 40}))
+            with self.assertRaises(AssertionError):
+                phase_d_build.overrides(path, profile="phase-d1")
 
     def test_d2_uses_the_existing_two_native_jobs_only_on_demand(self):
         dispatch = yaml.safe_load((ROOT / ".github/workflows/t13.yml").read_text())

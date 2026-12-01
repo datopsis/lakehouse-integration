@@ -18,7 +18,7 @@ ALLOWED = {"seaweedfs-ubi"}
 
 def overrides(path=OVERRIDE, pins=None, profile="phase-d1"):
     assert profile in ("phase-d1", "phase-d2"), "unknown qualification profile"
-    allowed = ALLOWED | ({"datopsis-authz"} if profile == "phase-d2" else set())
+    allowed = ALLOWED | ({"datopsis-authz", "rauthy-ubi"} if profile == "phase-d2" else set())
     if pins is None:
         pins = json.loads((ROOT / "images.lock.json").read_text())
     value = json.loads(Path(path).read_text())
