@@ -48,6 +48,22 @@ Every owner decision, and every decision still pending, is recorded in
   human PKCE login, machine tokens, Sail's external token file, and Lakekeeper JWT
   validation over verified TLS, with PostgreSQL as Rauthy's target storage.
   Groups are carried for future authorization; Phase C (interim OpenFGA, then the planned Cedar service) and Phase D (SeaweedFS STS credential vending) are marked not built.
+- [ ] Phase D: [catalog-controlled data access plan](PHASE-D-PLAN.md), owner-approved
+  GO on 2026-11-29: D1 → D2 → D3 → D4, owner check-in after each. Revised base:
+  SeaweedFS 4.55 via draft #88; re-qualify #80 STS on it using branch-only pins
+  (combined SHA to follow). 4.53 evidence does not carry over; #88 cannot merge
+  with fixable Thrift. Main cutover needs the merged, re-qualified STS revision.
+  Accept 900 s sessions / refresh at 600 s / approximately 910 s revocation window;
+  new fine-grained rules go pending → draining → effective with visible status.
+  Sail 0.7.3 is tested in D3 and expected BLOCKED: neither it nor inspected main
+  uses vended credentials; cutover waits for a released, qualified implementation.
+- [ ] Granular STS revocation (future investigation, owner 2026-11-29): the owner
+  accepted global STS signing-key rotation + restart as the emergency stop for now,
+  but wants a more granular approach investigated: revoking a single session,
+  principal or table credential without disrupting everyone. Candidates to evaluate:
+  upstream SeaweedFS per-session/denylist revocation support (ask upstream only with
+  owner OK), a session-epoch or role-version check on the storage path, or shorter
+  qualified session lifetimes. **Not scheduled; does not block Phase D.**
 - OpenID login for Lakekeeper **with authorization**, plus authenticated Trino access.
   Prerequisite decision: while engines hold bucket-wide static S3 keys, catalog
   permissions do not protect data (see "How each engine gets S3 access" in
@@ -59,7 +75,9 @@ Every owner decision, and every decision still pending, is recorded in
 - Review a sail-ubi bump to the first release containing configurable delegation
   (`0c8333a349e5438e4b37fe984b9e3a45befc7bff`) and explicitly omit vending.
   Current 0.7.3 works with static credentials despite requesting vending. Do not
-  assume an unreleased version number or change the static main path.
+  assume an unreleased version number or change the static main path. Configurable
+  delegation does not implement credential use; see the Phase D plan for research
+  and the two undecided later Sail options.
 - [x] ARM64 images and execution for this integration test, alongside qualified
   amd64: native parallel runners, identical mandatory assertions and strict
   per-architecture provenance. Owner authorized 2026-11-11; no emulated green claims.
