@@ -1,6 +1,10 @@
 name: T13 native profile
 on:
   workflow_call:
+    inputs:
+      profile:
+        type: string
+        default: t13
 permissions:
   contents: read
 defaults:
@@ -27,6 +31,7 @@ jobs:
       EXPECTED_MACHINE: ${{ matrix.machine }}
       CI_IMAGE_CACHE: 'true'
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      PROFILE: ${{ inputs.profile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,6 +40,7 @@ jobs:
         id: dependencies
         run: |
           set -euo pipefail
+          case "$PROFILE" in t13|phase-d1) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
           mkdir -p reports
           uname -m | tee reports/runner-uname.txt
           test "$(uname -m)" = "$EXPECTED_MACHINE"
@@ -92,12 +98,21 @@ jobs:
         id: build
         run: |
           set -euo pipefail
-          python3 integration/build.py 2>&1 | tee reports/build.log
+          if [ "$PROFILE" = phase-d1 ]; then
+            # Branch-only Phase D pins over images.lock.json; same strict gates.
+            python3 integration/phase_d_build.py build 2>&1 | tee reports/build.log
+          else
+            python3 integration/build.py 2>&1 | tee reports/build.log
+          fi
       - name: Strict image provenance (mandatory gate)
         id: provenance
         run: |
           set -euo pipefail
-          python3 integration/verify.py 2>&1 | tee reports/provenance.log
+          if [ "$PROFILE" = phase-d1 ]; then
+            python3 integration/phase_d_build.py verify 2>&1 | tee reports/provenance.log
+          else
+            python3 integration/verify.py 2>&1 | tee reports/provenance.log
+          fi
       - name: Save provenance-verified native Rauthy image
         if: ${{ !cancelled() && steps.provenance.outcome == 'success' && steps.rauthy-image-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -111,10 +126,15 @@ jobs:
           path: .image-cache/datopsis-authz
           key: ${{ steps.image-cache-keys.outputs.authz }}
       - name: T13 whole stack with real login, permissions, revocation, outages and durable audit
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.profile != 'phase-d1' }}
         run: |
           set -euo pipefail
           .venv/bin/python integration/auth_probe.py whole-stack 2>&1 | tee reports/t13-whole-stack.log
+      - name: Phase D1 STS vending with real Lakekeeper, PyIceberg and Trino (no static engine keys)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.profile == 'phase-d1' }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python integration/phase_d1.py 2>&1 | tee reports/t13-phase-d1.log
       - name: Redact diagnostics and remove services
         id: cleanup
         if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
@@ -125,7 +145,7 @@ jobs:
         if: ${{ !cancelled() && steps.cleanup.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: t13-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ inputs.profile == 'phase-d1' && 'phase-d1' || 't13' }}-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             reports/t13/
             reports/builds.json
@@ -136,6 +156,8 @@ jobs:
             reports/docker-version.txt
             reports/podman-version.txt
             reports/t13-whole-stack.log
+            reports/t13-phase-d1.log
+            reports/phase-d1-pins.json
           retention-days: 14
           if-no-files-found: error
   t13:

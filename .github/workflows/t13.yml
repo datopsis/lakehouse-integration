@@ -3,6 +3,12 @@ on:
   schedule:
     - cron: '41 2 * * *'
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Native profile (phase-d1 uses branch-only Phase D pins, docs/evals/phase-d-d1.md)
+        type: choice
+        options: [t13, phase-d1]
+        default: t13
 permissions:
   contents: read
 concurrency:
@@ -15,6 +21,9 @@ jobs:
   t13:
     name: Authenticated whole-stack profile
     uses: $/.github/workflows/t13-native.yml
+    with:
+      # Schedules have no inputs and always run the unchanged T13 profile.
+      profile: ${{ inputs.profile || 't13' }}
   tracking:
     name: Scheduled T13 tracking issue
     needs: [t13]
