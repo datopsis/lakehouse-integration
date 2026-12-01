@@ -31,7 +31,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-key", action="store_true")
     args = parser.parse_args()
-    revision = json.loads((ROOT / "images.lock.json").read_text())["rauthy-ubi"]
+    pins = json.loads((ROOT / "images.lock.json").read_text())
+    if os.environ.get("PROFILE") == "phase-d2":
+        from phase_d_build import apply
+
+        apply(pins, profile="phase-d2")
+    revision = pins["rauthy-ubi"]
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Rauthy source must be pinned by full commit")
     if not SOURCE.exists():

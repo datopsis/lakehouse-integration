@@ -76,7 +76,7 @@ class Placement(unittest.TestCase):
         triggers = workflow.get("on", workflow.get(True))
         self.assertEqual(set(triggers), {"schedule", "workflow_dispatch"})
         profile = triggers["workflow_dispatch"]["inputs"]["profile"]
-        self.assertEqual(profile["options"], ["t13", "phase-d1"])
+        self.assertEqual(profile["options"], ["t13", "phase-d1", "phase-d2"])
         self.assertEqual(profile["default"], "t13")
         self.assertEqual(
             workflow["jobs"]["t13"]["with"], {"profile": "${{ inputs.profile || 't13' }}"}
@@ -91,7 +91,7 @@ class Placement(unittest.TestCase):
         steps = {step.get("name"): step for step in job["steps"]}
         t13 = next(s for s in job["steps"] if "auth_probe.py whole-stack" in s.get("run", ""))
         d1 = next(s for s in job["steps"] if "phase_d1.py" in s.get("run", ""))
-        self.assertIn("inputs.profile != 'phase-d1'", t13["if"])
+        self.assertIn("inputs.profile == 't13'", t13["if"])
         self.assertIn("inputs.profile == 'phase-d1'", d1["if"])
         build = steps["Build exact pinned source with owner scripts"]["run"]
         provenance = steps["Strict image provenance (mandatory gate)"]["run"]

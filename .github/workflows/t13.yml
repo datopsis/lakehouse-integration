@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: Native profile (phase-d1 uses branch-only Phase D pins, docs/evals/phase-d-d1.md)
+        description: Native profile (phase-d1/phase-d2 use branch-only Phase D pins, docs/evals/phase-d-d1.md)
         type: choice
-        options: [t13, phase-d1]
+        options: [t13, phase-d1, phase-d2]
         default: t13
 permissions:
   contents: read

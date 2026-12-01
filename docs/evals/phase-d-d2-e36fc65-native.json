@@ -1,0 +1,817 @@
+{
+  "scope": "STS vending",
+  "source_revision": "e36fc655c221045e1f4a5bda21f3dea7fb692953",
+  "integration_revision": "098d1fcddd181f7879d225ecf8785dc0967bcaff",
+  "run": "https://github.com/datopsis/lakehouse-integration/actions/runs/46595491957",
+  "baseline_run": "https://github.com/datopsis/lakehouse-integration/actions/runs/46404444010",
+  "architectures": {
+    "amd64": {
+      "cases": {
+        "D04_private_catalog_listener": "pass",
+        "D04_all_routes": "pass",
+        "D05_storage_expiry": "pass",
+        "D06_refresh_revocation": "pass",
+        "D06_restrict_first": "pass",
+        "D2_cache_and_contention": "pass",
+        "D2_operator_profile_checks": "pass"
+      },
+      "measurements": [
+        {
+          "cache_enabled": true,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            }
+          ],
+          "issuances_per_s": 8.33449849622247,
+          "p50_ms": 135.66872199999125,
+          "p95_ms": 154.28381700030513,
+          "max_ms": 154.28381700030513,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 237.95,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            }
+          ],
+          "issuances_per_s": 13.549088109108013,
+          "p50_ms": 603.784325000106,
+          "p95_ms": 748.5220079997816,
+          "max_ms": 748.5220079997816,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 296.756,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 64,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            }
+          ],
+          "issuances_per_s": 14.887200945014733,
+          "p50_ms": 2011.099553999884,
+          "p95_ms": 2278.5555000000386,
+          "max_ms": 2348.889074999988,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 240.986,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            }
+          ],
+          "issuances_per_s": 8.18963969814367,
+          "p50_ms": 111.84569899978669,
+          "p95_ms": 171.0008499999276,
+          "max_ms": 171.0008499999276,
+          "sts_calls": 8,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 8.18963969814367,
+          "distinct_sessions": 8,
+          "clock": {
+            "pairwise_bound_ms": 240.924,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            }
+          ],
+          "issuances_per_s": 13.414569000817357,
+          "p50_ms": 541.7846989998907,
+          "p95_ms": 657.7076210000996,
+          "max_ms": 657.7076210000996,
+          "sts_calls": 16,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 13.414569000817357,
+          "distinct_sessions": 16,
+          "clock": {
+            "pairwise_bound_ms": 266.036,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 64,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            }
+          ],
+          "issuances_per_s": 14.391110907968583,
+          "p50_ms": 2093.7568560002546,
+          "p95_ms": 2375.7562159998997,
+          "max_ms": 2484.8125559997243,
+          "sts_calls": 64,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 14.391110907968583,
+          "distinct_sessions": 64,
+          "clock": {
+            "pairwise_bound_ms": 255.004,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        }
+      ],
+      "baseline_measurements": [
+        {
+          "cache_enabled": true,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "issuances_per_s": 8.746166322980125,
+          "p50_ms": 89.39693899998247,
+          "p95_ms": 241.01591799995958,
+          "max_ms": 241.01591799995958,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 167.182,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "issuances_per_s": 12.833553366343589,
+          "p50_ms": 537.7229580000176,
+          "p95_ms": 698.6996379999937,
+          "max_ms": 698.6996379999937,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 200.12,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 59,
+          "refused": 5,
+          "issuances_per_s": 15.122296939850884,
+          "p50_ms": 1702.3332489999916,
+          "p95_ms": 2306.248363000009,
+          "max_ms": 2365.1809229999685,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 191.27,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "issuances_per_s": 8.988018503957138,
+          "p50_ms": 123.55303199996115,
+          "p95_ms": 141.67336399998476,
+          "max_ms": 141.67336399998476,
+          "sts_calls": 8,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 8.988018503957138,
+          "distinct_sessions": 8,
+          "clock": {
+            "pairwise_bound_ms": 168.746,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "issuances_per_s": 15.444794496743134,
+          "p50_ms": 449.93805799998654,
+          "p95_ms": 487.73510600000236,
+          "max_ms": 487.73510600000236,
+          "sts_calls": 16,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 15.444794496743134,
+          "distinct_sessions": 16,
+          "clock": {
+            "pairwise_bound_ms": 151.19,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 64,
+          "refused": 0,
+          "issuances_per_s": 16.974734010473437,
+          "p50_ms": 1783.7421980000272,
+          "p95_ms": 1897.6028229999997,
+          "max_ms": 1937.683112000002,
+          "sts_calls": 64,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 16.974734010473437,
+          "distinct_sessions": 64,
+          "clock": {
+            "pairwise_bound_ms": 208.602,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        }
+      ],
+      "revocation": {
+        "live_group_refusal_s": 0.37813479699980235,
+        "grant_refusal_s": 0.046952135999617894,
+        "old_token_reused": true,
+        "old_credential_expiry_ms": 1796112891000
+      },
+      "expiry": {
+        "residual_s": 905.7658853530884,
+        "expires_at": 1796112938.0,
+        "expired_refused": true,
+        "tampered_token_and_policy_refused": true,
+        "fresh_control": true,
+        "clock": {
+          "pairwise_bound_ms": 183.756,
+          "node_count": 4,
+          "method": "measured realtime clocks on same kernel/time namespace"
+        }
+      },
+      "restrict_first": {
+        "state": "effective",
+        "drain_until": 1796112943,
+        "expired_credential_refused": true
+      },
+      "operator_profile_checks": {
+        "before": {
+          "stage": "before",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "after": {
+          "stage": "after",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "drift_refused": {
+          "stage": "deliberate_live_drift",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "restored": {
+          "stage": "restored",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "gateway_management_credential": false
+      },
+      "baseline_revocation": {
+        "live_group_refusal_s": 0.34901816600000757,
+        "grant_refusal_s": 0.04466069399995831,
+        "old_token_reused": true,
+        "old_credential_expiry_ms": 1796037332000
+      },
+      "baseline_expiry": {
+        "residual_s": 905.6244421005249,
+        "expires_at": 1796037371.0,
+        "expired_refused": true,
+        "tampered_token_and_policy_refused": true,
+        "fresh_control": true,
+        "clock": {
+          "pairwise_bound_ms": 131.11,
+          "node_count": 4,
+          "method": "measured realtime clocks on same kernel/time namespace"
+        }
+      }
+    },
+    "arm64": {
+      "cases": {
+        "D04_private_catalog_listener": "pass",
+        "D04_all_routes": "pass",
+        "D05_storage_expiry": "pass",
+        "D06_refresh_revocation": "pass",
+        "D06_restrict_first": "pass",
+        "D2_cache_and_contention": "pass",
+        "D2_operator_profile_checks": "pass"
+      },
+      "measurements": [
+        {
+          "cache_enabled": true,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            }
+          ],
+          "issuances_per_s": 9.719621327488012,
+          "p50_ms": 100.60525000017151,
+          "p95_ms": 132.3938939999607,
+          "max_ms": 132.3938939999607,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 147.41,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            }
+          ],
+          "issuances_per_s": 18.434200867794715,
+          "p50_ms": 383.8460440001654,
+          "p95_ms": 587.2355899996364,
+          "max_ms": 587.2355899996364,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 183.714,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 64,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            }
+          ],
+          "issuances_per_s": 19.537388417534288,
+          "p50_ms": 1546.9575759998406,
+          "p95_ms": 1676.7420460000722,
+          "max_ms": 1731.5306870000313,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 168.846,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 12
+            }
+          ],
+          "issuances_per_s": 8.656827038593693,
+          "p50_ms": 115.64426299992192,
+          "p95_ms": 141.51556400020127,
+          "max_ms": 141.51556400020127,
+          "sts_calls": 8,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 8.656827038593693,
+          "distinct_sessions": 8,
+          "clock": {
+            "pairwise_bound_ms": 126.986,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 24
+            }
+          ],
+          "issuances_per_s": 19.028382417679435,
+          "p50_ms": 403.9519820003079,
+          "p95_ms": 439.0086070002326,
+          "max_ms": 439.0086070002326,
+          "sts_calls": 16,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 19.028382417679435,
+          "distinct_sessions": 16,
+          "clock": {
+            "pairwise_bound_ms": 173.718,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 64,
+          "refused": 0,
+          "refusal_audit": [
+            {
+              "principal": "oidc~d1-peer",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            },
+            {
+              "principal": "oidc~d1-reader",
+              "refusal_code": null,
+              "reason": "cedar_default_deny",
+              "count": 96
+            }
+          ],
+          "issuances_per_s": 19.049134287192643,
+          "p50_ms": 1595.2957380000043,
+          "p95_ms": 1738.7087020001672,
+          "max_ms": 1792.2984659999202,
+          "sts_calls": 64,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 19.049134287192643,
+          "distinct_sessions": 64,
+          "clock": {
+            "pairwise_bound_ms": 205.352,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        }
+      ],
+      "baseline_measurements": [
+        {
+          "cache_enabled": true,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "issuances_per_s": 9.580456837592987,
+          "p50_ms": 100.28273500006435,
+          "p95_ms": 119.51225900008922,
+          "max_ms": 119.51225900008922,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 159.384,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "issuances_per_s": 14.86757235401496,
+          "p50_ms": 504.11390599992956,
+          "p95_ms": 650.4535349999969,
+          "max_ms": 650.4535349999969,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 151.53,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": true,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 64,
+          "refused": 0,
+          "issuances_per_s": 15.882800749736482,
+          "p50_ms": 1934.8186490000217,
+          "p95_ms": 2073.8565829999516,
+          "max_ms": 2176.2145680000913,
+          "sts_calls": 0,
+          "sts_calls_per_load": 0.0,
+          "sts_calls_per_s": 0.0,
+          "distinct_sessions": 1,
+          "clock": {
+            "pairwise_bound_ms": 162.136,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 1,
+          "attempts": 8,
+          "success": 8,
+          "refused": 0,
+          "issuances_per_s": 8.300447229445178,
+          "p50_ms": 129.32567100006054,
+          "p95_ms": 136.01020199996583,
+          "max_ms": 136.01020199996583,
+          "sts_calls": 8,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 8.300447229445178,
+          "distinct_sessions": 8,
+          "clock": {
+            "pairwise_bound_ms": 148.584,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 8,
+          "attempts": 16,
+          "success": 16,
+          "refused": 0,
+          "issuances_per_s": 15.664641563018925,
+          "p50_ms": 475.0160189998951,
+          "p95_ms": 558.4453959999109,
+          "max_ms": 558.4453959999109,
+          "sts_calls": 16,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 15.664641563018925,
+          "distinct_sessions": 16,
+          "clock": {
+            "pairwise_bound_ms": 145.66,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        },
+        {
+          "cache_enabled": false,
+          "concurrency": 32,
+          "attempts": 64,
+          "success": 64,
+          "refused": 0,
+          "issuances_per_s": 16.106893077799594,
+          "p50_ms": 1889.3874940000615,
+          "p95_ms": 2006.0368819999894,
+          "max_ms": 2076.620066999908,
+          "sts_calls": 64,
+          "sts_calls_per_load": 1.0,
+          "sts_calls_per_s": 16.106893077799594,
+          "distinct_sessions": 64,
+          "clock": {
+            "pairwise_bound_ms": 161.942,
+            "node_count": 4,
+            "method": "measured realtime clocks on same kernel/time namespace"
+          }
+        }
+      ],
+      "revocation": {
+        "live_group_refusal_s": 0.3532762879999609,
+        "grant_refusal_s": 0.04529491999983293,
+        "old_token_reused": true,
+        "old_credential_expiry_ms": 1796112993000
+      },
+      "expiry": {
+        "residual_s": 905.1562917232513,
+        "expires_at": 1796113035.0,
+        "expired_refused": true,
+        "tampered_token_and_policy_refused": true,
+        "fresh_control": true,
+        "clock": {
+          "pairwise_bound_ms": 131.594,
+          "node_count": 4,
+          "method": "measured realtime clocks on same kernel/time namespace"
+        }
+      },
+      "restrict_first": {
+        "state": "effective",
+        "drain_until": 1796113040,
+        "expired_credential_refused": true
+      },
+      "operator_profile_checks": {
+        "before": {
+          "stage": "before",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "after": {
+          "stage": "after",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "drift_refused": {
+          "stage": "deliberate_live_drift",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "restored": {
+          "stage": "restored",
+          "status": "pass",
+          "operator_credential_outside_gateway": true
+        },
+        "gateway_management_credential": false
+      },
+      "baseline_revocation": {
+        "live_group_refusal_s": 0.3518846480000093,
+        "grant_refusal_s": 0.04557410000006712,
+        "old_token_reused": true,
+        "old_credential_expiry_ms": 1796037288000
+      },
+      "baseline_expiry": {
+        "residual_s": 905.5151886940002,
+        "expires_at": 1796037331.0,
+        "expired_refused": true,
+        "tampered_token_and_policy_refused": true,
+        "fresh_control": true,
+        "clock": {
+          "pairwise_bound_ms": 132.64,
+          "node_count": 4,
+          "method": "measured realtime clocks on same kernel/time namespace"
+        }
+      }
+    }
+  },
+  "rauthy_revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+  "audit_interpretation": "refusal_audit contains all negative policy decisions; cedar_default_deny without a gateway refusal reason is not an issuance refusal"
+}
