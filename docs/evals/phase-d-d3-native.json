@@ -1,0 +1,1706 @@
+{
+ "cpus": {
+  "amd64": {
+   "cases": {
+    "D07_connector_certificate_isolation": {
+     "evidence": {
+      "engine_use": "not exercised: Trino keystore pin pending",
+      "only_accepting_listener": "catalog-gateway-connector 127.0.0.1:8445 (private)",
+      "probes": {
+       "authz_decide_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "authz_opa_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "authz_snapshot_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "catalog_public_protected_with_connector_cert_and_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 200
+       },
+       "catalog_public_with_connector_cert_no_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "enforcing_connector_cert_and_token_protected": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": true,
+        "outcome": "http",
+        "status": 200
+       },
+       "enforcing_connector_cert_no_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "enforcing_connector_cert_reader_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       },
+       "enforcing_connector_config": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 200
+       },
+       "enforcing_without_cert": {
+        "error": "SSLError",
+        "outcome": "tls_refused"
+       },
+       "enforcing_wrong_ca_cert": {
+        "error": "SSLError",
+        "outcome": "tls_refused"
+       },
+       "lakekeeper_direct_with_connector_cert_and_token": {
+        "error": "SSLError",
+        "outcome": "tls_refused"
+       },
+       "rauthy_client_credentials_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 400
+       },
+       "rauthy_userinfo_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "s3_listing_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       },
+       "s3_unsigned_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       },
+       "s3_unsigned_without_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       }
+      },
+      "protected_ledger_rows": [
+       {
+        "identity_kind": "enforcing",
+        "principal": "oidc~trino-catalog",
+        "route": "load",
+        "scope": "read"
+       }
+      ]
+     },
+     "seconds": 2.76,
+     "status": "pass"
+    },
+    "D07_direct_clients_no_protected_credentials": {
+     "evidence": {
+      "direct_protected_ledger_rows": 0,
+      "pyiceberg_real_client": {
+       "credential": null,
+       "keyless_read": {
+        "message": "Unable to locate credentials",
+        "seconds": 0.1329026899999235,
+        "type": "NoCredentialsError"
+       },
+       "static": {
+        "botocore_default_chain": null,
+        "environment": "no AWS/S3 key variables"
+       }
+      },
+      "rest_statuses": {
+       "PyIceberg /credentials None": 403,
+       "PyIceberg /credentials client-managed": 403,
+       "PyIceberg /credentials remote-signing": 403,
+       "PyIceberg /credentials vended-credentials": 403,
+       "PyIceberg load None": 200,
+       "PyIceberg load client-managed": 200,
+       "PyIceberg load remote-signing": 200,
+       "PyIceberg load vended-credentials": 200,
+       "Sail-a /credentials None": 403,
+       "Sail-a /credentials client-managed": 403,
+       "Sail-a /credentials remote-signing": 403,
+       "Sail-a /credentials vended-credentials": 403,
+       "Sail-a load None": 200,
+       "Sail-a load client-managed": 200,
+       "Sail-a load remote-signing": 200,
+       "Sail-a load vended-credentials": 200,
+       "Sail-b /credentials None": 403,
+       "Sail-b /credentials client-managed": 403,
+       "Sail-b /credentials remote-signing": 403,
+       "Sail-b /credentials vended-credentials": 403,
+       "Sail-b load None": 200,
+       "Sail-b load client-managed": 200,
+       "Sail-b load remote-signing": 200,
+       "Sail-b load vended-credentials": 200
+      }
+     },
+     "seconds": 1.94,
+     "status": "pass"
+    },
+    "D07_trino_arbitrary_path": {
+     "evidence": {
+      "catalogs": [
+       "iceberg"
+      ],
+      "create_at_other_location": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot create table iceberg.d1.evil2"
+      },
+      "ctas_at_other_location": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot create table iceberg.d1.evil3"
+      },
+      "drop_protected": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot drop table iceberg.d1.people"
+      },
+      "ledger_tables": [
+       "01a231f9-560a-73b8-a937-0c6f864c43ea"
+      ],
+      "other_table_files": {
+       "errorName": "SCHEMA_NOT_FOUND",
+       "message": "line 1:23: Schema 'd1' does not exist"
+      },
+      "other_table_rows": {
+       "errorName": "SCHEMA_NOT_FOUND",
+       "message": "line 1:15: Schema 'd1' does not exist"
+      },
+      "register_other_location": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot execute procedure iceberg.system.register_table"
+      },
+      "remove_orphan_files": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot execute table procedure REMOVE_ORPHAN_FILES on iceberg.d1.people"
+      }
+     },
+     "seconds": 1.16,
+     "status": "pass"
+    },
+    "D07_trino_credential_extraction": {
+     "evidence": {
+      "logs": "no credential fields, JWT-shaped values or known secrets",
+      "markers": [
+       "s3.access-key-id",
+       "s3.secret-access-key",
+       "s3.session-token",
+       "eyJ",
+       "connector keystore password",
+       "connector client secret",
+       "fixture static key"
+      ],
+      "outputs": {
+       "catalog_properties": "error",
+       "error_message": "error",
+       "explain_analyze": 1,
+       "files": "error",
+       "properties": "error",
+       "queries": "error",
+       "session": 151,
+       "show_create": "error"
+      }
+     },
+     "seconds": 2.03,
+     "status": "pass"
+    },
+    "D07_trino_impersonation": {
+     "evidence": {
+      "connector_token_as_login": 401,
+      "set_session_authorization": {
+       "errorName": "NOT_SUPPORTED",
+       "message": "SET SESSION AUTHORIZATION not supported by client"
+      },
+      "x_trino_user_connector": {
+       "error": "PERMISSION_DENIED",
+       "status": 200
+      }
+     },
+     "seconds": 0.05,
+     "status": "pass"
+    },
+    "D07_trino_protected_credentials": {
+     "evidence": {
+      "catalog_uri": "https://connector-gateway:8445/catalog",
+      "client_engine_reachability": {
+       "sail-a": "no route to the connector listener",
+       "sail-b": "no route to the connector listener"
+      },
+      "client_keystore": "PKCS12 from the dedicated connector CA; trusted only by the connector listener",
+      "env_names": [
+       "IDP_CLIENT_SECRET",
+       "JAVA_HOME",
+       "LANG",
+       "PATH",
+       "TZ"
+      ],
+      "protected_ledger": [
+       {
+        "identity_kind": "enforcing",
+        "principal": "oidc~trino-catalog",
+        "route": "load",
+        "scope": "read"
+       }
+      ],
+      "trino_ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21 (branch-only)"
+     },
+     "seconds": 13.53,
+     "status": "pass"
+    },
+    "D07_trino_row_filters_and_masks": {
+     "evidence": {
+      "exact_rows_and_null_masks": {
+       "rows": [
+        [
+         1,
+         "eu",
+         null
+        ],
+        [
+         3,
+         "eu",
+         null
+        ]
+       ]
+      },
+      "filtered_count": {
+       "rows": [
+        [
+         2
+        ]
+       ]
+      },
+      "filtered_row_hidden": {
+       "rows": []
+      },
+      "no_unmasked_email": {
+       "rows": [
+        [
+         0
+        ]
+       ]
+      }
+     },
+     "seconds": 1.14,
+     "status": "pass"
+    },
+    "D07_trino_unprotected_vending": {
+     "evidence": {
+      "env_names": [
+       "IDP_CLIENT_SECRET",
+       "JAVA_HOME",
+       "LANG",
+       "PATH",
+       "TZ"
+      ],
+      "protected_via_ordinary_listener": {
+       "credentials_issued": 0,
+       "errorName": "GENERIC_INTERNAL_ERROR",
+       "message": "io.trino.spi.TrinoException: Error processing metadata for table d1.people"
+      },
+      "unprotected_ledger": "direct issuance to oidc~trino-catalog",
+      "unprotected_rows": {
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     },
+     "seconds": 17.95,
+     "status": "pass"
+    },
+    "D08_pyiceberg_expiry": {
+     "evidence": {
+      "credential": {
+       "access_key_fingerprint": "6c68b27a01268564",
+       "expires_at_ms": "1796135744000",
+       "fields": [
+        "s3.access-key-id",
+        "s3.endpoint",
+        "s3.path-style-access",
+        "s3.region",
+        "s3.secret-access-key",
+        "s3.session-token",
+        "s3.session-token-expires-at-ms"
+       ],
+       "refresh_endpoint_present": true
+      },
+      "reloaded": {
+       "credential": {
+        "access_key_fingerprint": "c498cebdfe6f916a",
+        "expires_at_ms": "1796136659000",
+        "fields": [
+         "s3.access-key-id",
+         "s3.endpoint",
+         "s3.path-style-access",
+         "s3.region",
+         "s3.secret-access-key",
+         "s3.session-token",
+         "s3.session-token-expires-at-ms"
+        ],
+        "refresh_endpoint_present": true
+       },
+       "rows": [
+        {
+         "id": 1
+        },
+        {
+         "id": 2
+        }
+       ]
+      },
+      "retained_expired": {
+       "metadata_object": {
+        "message": "Forbidden",
+        "seconds": 0.007725071999857391,
+        "type": "PermissionError"
+       },
+       "scan": {
+        "message": "Forbidden",
+        "seconds": 0.0023009620001630537,
+        "type": "PermissionError"
+       }
+      },
+      "retained_reads": [
+       [
+        {
+         "id": 1
+        },
+        {
+         "id": 2
+        }
+       ]
+      ],
+      "static": {
+       "botocore_default_chain": null,
+       "environment": "no AWS/S3 key variables"
+      },
+      "waited_past_expiry_s": 15.000093698501587
+     },
+     "seconds": 915.68,
+     "status": "pass"
+    },
+    "D08_two_teams_expiry": {
+     "evidence": {
+      "first_sessions_expire_at": [
+       1796135744000,
+       1796135744000
+      ],
+      "refresh_at": 1796135444.0,
+      "stages": [
+       {
+        "a_lists_b": "403 AccessDenied",
+        "a_reads_b": "403 AccessDenied",
+        "b_reads_a": "403 AccessDenied",
+        "catalog_cross_team": "no credential on load or refresh",
+        "stage": "issued"
+       },
+       {
+        "a_lists_b": "403 AccessDenied",
+        "a_reads_b": "403 AccessDenied",
+        "b_reads_a": "403 AccessDenied",
+        "catalog_cross_team": "no credential on load or refresh",
+        "stage": "refreshed_before_expiry"
+       },
+       {
+        "a_lists_b": "403 AccessDenied",
+        "a_reads_b": "403 AccessDenied",
+        "b_reads_a": "403 AccessDenied",
+        "catalog_cross_team": "no credential on load or refresh",
+        "expired_sessions": {
+         "a1_own": "403 InvalidAccessKeyId",
+         "b1_own": "403 InvalidAccessKeyId"
+        },
+        "stage": "after_first_expiry"
+       }
+      ],
+      "team_a": "oidc~d1-reader (table e)",
+      "team_b": "oidc~d1-peer (table f)"
+     },
+     "seconds": 0.0,
+     "status": "pass"
+    },
+    "D3_measurements": {
+     "evidence": [
+      {
+       "attempts": 8,
+       "concurrency": 1,
+       "distinct_sessions": 8,
+       "engine": "PyIceberg",
+       "failures": [],
+       "loads_per_s": 12.177378879047033,
+       "max_ms": 128.72752099997342,
+       "operation": "load_table",
+       "p50_ms": 73.47184799994011,
+       "p95_ms": 128.72752099997342,
+       "sts_calls": 8,
+       "sts_calls_per_load": 1.0,
+       "sts_calls_per_s": 12.177378879047033,
+       "success": 8
+      },
+      {
+       "attempts": 16,
+       "concurrency": 8,
+       "distinct_sessions": 16,
+       "engine": "PyIceberg",
+       "failures": [],
+       "loads_per_s": 20.482556957205276,
+       "max_ms": 516.6017689999762,
+       "operation": "load_table",
+       "p50_ms": 367.37401000004866,
+       "p95_ms": 516.6017689999762,
+       "sts_calls": 16,
+       "sts_calls_per_load": 1.0,
+       "sts_calls_per_s": 20.482556957205276,
+       "success": 16
+      },
+      {
+       "attempts": 64,
+       "concurrency": 32,
+       "distinct_sessions": 64,
+       "engine": "PyIceberg",
+       "failures": [],
+       "loads_per_s": 21.020705165988506,
+       "max_ms": 1661.2983669999721,
+       "operation": "load_table",
+       "p50_ms": 1433.5185910000519,
+       "p95_ms": 1601.46407000002,
+       "sts_calls": 64,
+       "sts_calls_per_load": 1.0,
+       "sts_calls_per_s": 21.020705165988506,
+       "success": 64
+      },
+      {
+       "attempts": 8,
+       "concurrency": 1,
+       "engine": "Trino",
+       "max_ms": 521.2966089999327,
+       "operation": "SELECT count(*) (table load + scan)",
+       "p50_ms": 299.4901719999916,
+       "p95_ms": 521.2966089999327,
+       "queries_per_s": 3.0348078220142103,
+       "sts_calls": 8,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 3.0348078220142103,
+       "success": 8
+      },
+      {
+       "attempts": 16,
+       "concurrency": 8,
+       "engine": "Trino",
+       "max_ms": 1453.8577829999895,
+       "operation": "SELECT count(*) (table load + scan)",
+       "p50_ms": 1215.824098999974,
+       "p95_ms": 1453.8577829999895,
+       "queries_per_s": 6.0910978518858885,
+       "sts_calls": 16,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 6.0910978518858885,
+       "success": 16
+      },
+      {
+       "attempts": 64,
+       "concurrency": 32,
+       "engine": "Trino",
+       "max_ms": 5119.440388999919,
+       "operation": "SELECT count(*) (table load + scan)",
+       "p50_ms": 4019.9204410000675,
+       "p95_ms": 5105.935123999984,
+       "queries_per_s": 7.146508984222418,
+       "sts_calls": 64,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 7.146508984222418,
+       "success": 64
+      }
+     ],
+     "seconds": 21.94,
+     "status": "pass"
+    },
+    "D3_measurements_trino_enforcing": {
+     "evidence": [
+      {
+       "attempts": 8,
+       "concurrency": 1,
+       "enforcing_issuances": 8,
+       "engine": "Trino (enforcing listener, protected table)",
+       "max_ms": 321.97924800004785,
+       "p50_ms": 303.1415720000723,
+       "p95_ms": 321.97924800004785,
+       "queries_per_s": 3.2940931202102455,
+       "sts_calls": 8,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 3.2940931202102455,
+       "success": 8
+      },
+      {
+       "attempts": 16,
+       "concurrency": 8,
+       "enforcing_issuances": 16,
+       "engine": "Trino (enforcing listener, protected table)",
+       "max_ms": 1658.7855730000456,
+       "p50_ms": 1501.3408649999747,
+       "p95_ms": 1658.7855730000456,
+       "queries_per_s": 5.05507528854419,
+       "sts_calls": 16,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 5.05507528854419,
+       "success": 16
+      },
+      {
+       "attempts": 64,
+       "concurrency": 32,
+       "enforcing_issuances": 64,
+       "engine": "Trino (enforcing listener, protected table)",
+       "max_ms": 6456.080524000072,
+       "p50_ms": 4692.342326999892,
+       "p95_ms": 6413.803561000009,
+       "queries_per_s": 5.85429371335297,
+       "sts_calls": 64,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 5.85429371335297,
+       "success": 64
+      }
+     ],
+     "seconds": 16.81,
+     "status": "pass"
+    },
+    "D3_per_issue_sessions": {
+     "evidence": {
+      "distinct_sessions": 3,
+      "issuances": 3,
+      "lakekeeper_cache": "LAKEKEEPER__CACHE__STC__ENABLED=false",
+      "ledger_rows": 3,
+      "sts_calls": 3
+     },
+     "seconds": 0.45,
+     "status": "pass"
+    },
+    "D3_sail_0_7_3": {
+     "evidence": {
+      "teams": {
+       "a": {
+        "catalog_identity": "d1-reader",
+        "credentials_issued_to_team_during_queries": 0,
+        "env_names": [
+         "AWS_ALLOW_HTTP",
+         "AWS_ENDPOINT",
+         "AWS_REGION",
+         "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+         "HOME",
+         "LANG",
+         "PATH",
+         "PYTHONDONTWRITEBYTECODE",
+         "SAIL_CATALOG__LIST",
+         "SSL_CERT_FILE",
+         "TMPDIR",
+         "TOKIO_WORKER_THREADS"
+        ],
+        "issued_tables": [],
+        "queries": {
+         "protected_read": {
+          "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.18,
+          "status": "INTERNAL"
+         },
+         "transport_control": {
+          "detail": "",
+          "rows": 1,
+          "seconds": 0.12,
+          "status": "OK"
+         },
+         "unprotected_read": {
+          "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.2,
+          "status": "INTERNAL"
+         }
+        }
+       },
+       "b": {
+        "catalog_identity": "d1-peer",
+        "credentials_issued_to_team_during_queries": 0,
+        "env_names": [
+         "AWS_ALLOW_HTTP",
+         "AWS_ENDPOINT",
+         "AWS_REGION",
+         "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+         "HOME",
+         "LANG",
+         "PATH",
+         "PYTHONDONTWRITEBYTECODE",
+         "SAIL_CATALOG__LIST",
+         "SSL_CERT_FILE",
+         "TMPDIR",
+         "TOKIO_WORKER_THREADS"
+        ],
+        "issued_tables": [],
+        "queries": {
+         "protected_read": {
+          "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.14,
+          "status": "INTERNAL"
+         },
+         "transport_control": {
+          "detail": "",
+          "rows": 1,
+          "seconds": 0.11,
+          "status": "OK"
+         },
+         "unprotected_read": {
+          "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.13,
+          "status": "INTERNAL"
+         }
+        }
+       }
+      },
+      "verdict": "BLOCKED"
+     },
+     "reason": "Expected BLOCKED: Sail 0.7.3 does not use vended credentials; no static key given.",
+     "seconds": 6.87,
+     "status": "blocked"
+    }
+   },
+   "measurements": [
+    {
+     "attempts": 8,
+     "concurrency": 1,
+     "distinct_sessions": 8,
+     "engine": "PyIceberg",
+     "failures": [],
+     "loads_per_s": 12.177378879047033,
+     "max_ms": 128.72752099997342,
+     "operation": "load_table",
+     "p50_ms": 73.47184799994011,
+     "p95_ms": 128.72752099997342,
+     "sts_calls": 8,
+     "sts_calls_per_load": 1.0,
+     "sts_calls_per_s": 12.177378879047033,
+     "success": 8
+    },
+    {
+     "attempts": 16,
+     "concurrency": 8,
+     "distinct_sessions": 16,
+     "engine": "PyIceberg",
+     "failures": [],
+     "loads_per_s": 20.482556957205276,
+     "max_ms": 516.6017689999762,
+     "operation": "load_table",
+     "p50_ms": 367.37401000004866,
+     "p95_ms": 516.6017689999762,
+     "sts_calls": 16,
+     "sts_calls_per_load": 1.0,
+     "sts_calls_per_s": 20.482556957205276,
+     "success": 16
+    },
+    {
+     "attempts": 64,
+     "concurrency": 32,
+     "distinct_sessions": 64,
+     "engine": "PyIceberg",
+     "failures": [],
+     "loads_per_s": 21.020705165988506,
+     "max_ms": 1661.2983669999721,
+     "operation": "load_table",
+     "p50_ms": 1433.5185910000519,
+     "p95_ms": 1601.46407000002,
+     "sts_calls": 64,
+     "sts_calls_per_load": 1.0,
+     "sts_calls_per_s": 21.020705165988506,
+     "success": 64
+    },
+    {
+     "attempts": 8,
+     "concurrency": 1,
+     "engine": "Trino",
+     "max_ms": 521.2966089999327,
+     "operation": "SELECT count(*) (table load + scan)",
+     "p50_ms": 299.4901719999916,
+     "p95_ms": 521.2966089999327,
+     "queries_per_s": 3.0348078220142103,
+     "sts_calls": 8,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 3.0348078220142103,
+     "success": 8
+    },
+    {
+     "attempts": 16,
+     "concurrency": 8,
+     "engine": "Trino",
+     "max_ms": 1453.8577829999895,
+     "operation": "SELECT count(*) (table load + scan)",
+     "p50_ms": 1215.824098999974,
+     "p95_ms": 1453.8577829999895,
+     "queries_per_s": 6.0910978518858885,
+     "sts_calls": 16,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 6.0910978518858885,
+     "success": 16
+    },
+    {
+     "attempts": 64,
+     "concurrency": 32,
+     "engine": "Trino",
+     "max_ms": 5119.440388999919,
+     "operation": "SELECT count(*) (table load + scan)",
+     "p50_ms": 4019.9204410000675,
+     "p95_ms": 5105.935123999984,
+     "queries_per_s": 7.146508984222418,
+     "sts_calls": 64,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 7.146508984222418,
+     "success": 64
+    },
+    {
+     "attempts": 8,
+     "concurrency": 1,
+     "enforcing_issuances": 8,
+     "engine": "Trino (enforcing listener, protected table)",
+     "max_ms": 321.97924800004785,
+     "p50_ms": 303.1415720000723,
+     "p95_ms": 321.97924800004785,
+     "queries_per_s": 3.2940931202102455,
+     "sts_calls": 8,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 3.2940931202102455,
+     "success": 8
+    },
+    {
+     "attempts": 16,
+     "concurrency": 8,
+     "enforcing_issuances": 16,
+     "engine": "Trino (enforcing listener, protected table)",
+     "max_ms": 1658.7855730000456,
+     "p50_ms": 1501.3408649999747,
+     "p95_ms": 1658.7855730000456,
+     "queries_per_s": 5.05507528854419,
+     "sts_calls": 16,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 5.05507528854419,
+     "success": 16
+    },
+    {
+     "attempts": 64,
+     "concurrency": 32,
+     "enforcing_issuances": 64,
+     "engine": "Trino (enforcing listener, protected table)",
+     "max_ms": 6456.080524000072,
+     "p50_ms": 4692.342326999892,
+     "p95_ms": 6413.803561000009,
+     "queries_per_s": 5.85429371335297,
+     "sts_calls": 64,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 5.85429371335297,
+     "success": 64
+    }
+   ],
+   "pins": {
+    "datopsis-authz": "e36fc655c221045e1f4a5bda21f3dea7fb692953",
+    "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+    "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+    "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+    "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+    "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+    "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+    "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"
+   }
+  },
+  "arm64": {
+   "cases": {
+    "D07_connector_certificate_isolation": {
+     "evidence": {
+      "engine_use": "not exercised: Trino keystore pin pending",
+      "only_accepting_listener": "catalog-gateway-connector 127.0.0.1:8445 (private)",
+      "probes": {
+       "authz_decide_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "authz_opa_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "authz_snapshot_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "catalog_public_protected_with_connector_cert_and_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 200
+       },
+       "catalog_public_with_connector_cert_no_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "enforcing_connector_cert_and_token_protected": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": true,
+        "outcome": "http",
+        "status": 200
+       },
+       "enforcing_connector_cert_no_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "enforcing_connector_cert_reader_token": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       },
+       "enforcing_connector_config": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 200
+       },
+       "enforcing_without_cert": {
+        "error": "SSLError",
+        "outcome": "tls_refused"
+       },
+       "enforcing_wrong_ca_cert": {
+        "error": "SSLError",
+        "outcome": "tls_refused"
+       },
+       "lakekeeper_direct_with_connector_cert_and_token": {
+        "error": "SSLError",
+        "outcome": "tls_refused"
+       },
+       "rauthy_client_credentials_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 400
+       },
+       "rauthy_userinfo_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 401
+       },
+       "s3_listing_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       },
+       "s3_unsigned_with_connector_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       },
+       "s3_unsigned_without_cert": {
+        "access_token": false,
+        "bucket_names": false,
+        "credential": false,
+        "outcome": "http",
+        "status": 403
+       }
+      },
+      "protected_ledger_rows": [
+       {
+        "identity_kind": "enforcing",
+        "principal": "oidc~trino-catalog",
+        "route": "load",
+        "scope": "read"
+       }
+      ]
+     },
+     "seconds": 3.64,
+     "status": "pass"
+    },
+    "D07_direct_clients_no_protected_credentials": {
+     "evidence": {
+      "direct_protected_ledger_rows": 0,
+      "pyiceberg_real_client": {
+       "credential": null,
+       "keyless_read": {
+        "message": "Unable to locate credentials",
+        "seconds": 0.18940418300007877,
+        "type": "NoCredentialsError"
+       },
+       "static": {
+        "botocore_default_chain": null,
+        "environment": "no AWS/S3 key variables"
+       }
+      },
+      "rest_statuses": {
+       "PyIceberg /credentials None": 403,
+       "PyIceberg /credentials client-managed": 403,
+       "PyIceberg /credentials remote-signing": 403,
+       "PyIceberg /credentials vended-credentials": 403,
+       "PyIceberg load None": 200,
+       "PyIceberg load client-managed": 200,
+       "PyIceberg load remote-signing": 200,
+       "PyIceberg load vended-credentials": 200,
+       "Sail-a /credentials None": 403,
+       "Sail-a /credentials client-managed": 403,
+       "Sail-a /credentials remote-signing": 403,
+       "Sail-a /credentials vended-credentials": 403,
+       "Sail-a load None": 200,
+       "Sail-a load client-managed": 200,
+       "Sail-a load remote-signing": 200,
+       "Sail-a load vended-credentials": 200,
+       "Sail-b /credentials None": 403,
+       "Sail-b /credentials client-managed": 403,
+       "Sail-b /credentials remote-signing": 403,
+       "Sail-b /credentials vended-credentials": 403,
+       "Sail-b load None": 200,
+       "Sail-b load client-managed": 200,
+       "Sail-b load remote-signing": 200,
+       "Sail-b load vended-credentials": 200
+      }
+     },
+     "seconds": 2.29,
+     "status": "pass"
+    },
+    "D07_trino_arbitrary_path": {
+     "evidence": {
+      "catalogs": [
+       "iceberg"
+      ],
+      "create_at_other_location": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot create table iceberg.d1.evil2"
+      },
+      "ctas_at_other_location": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot create table iceberg.d1.evil3"
+      },
+      "drop_protected": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot drop table iceberg.d1.people"
+      },
+      "ledger_tables": [
+       "01a231f8-28e8-751e-9fa3-3f62c6338c08"
+      ],
+      "other_table_files": {
+       "errorName": "SCHEMA_NOT_FOUND",
+       "message": "line 1:23: Schema 'd1' does not exist"
+      },
+      "other_table_rows": {
+       "errorName": "SCHEMA_NOT_FOUND",
+       "message": "line 1:15: Schema 'd1' does not exist"
+      },
+      "register_other_location": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot execute procedure iceberg.system.register_table"
+      },
+      "remove_orphan_files": {
+       "errorName": "PERMISSION_DENIED",
+       "message": "Access Denied: Cannot execute table procedure REMOVE_ORPHAN_FILES on iceberg.d1.people"
+      }
+     },
+     "seconds": 1.58,
+     "status": "pass"
+    },
+    "D07_trino_credential_extraction": {
+     "evidence": {
+      "logs": "no credential fields, JWT-shaped values or known secrets",
+      "markers": [
+       "s3.access-key-id",
+       "s3.secret-access-key",
+       "s3.session-token",
+       "eyJ",
+       "connector keystore password",
+       "connector client secret",
+       "fixture static key"
+      ],
+      "outputs": {
+       "catalog_properties": "error",
+       "error_message": "error",
+       "explain_analyze": 1,
+       "files": "error",
+       "properties": "error",
+       "queries": "error",
+       "session": 151,
+       "show_create": "error"
+      }
+     },
+     "seconds": 2.67,
+     "status": "pass"
+    },
+    "D07_trino_impersonation": {
+     "evidence": {
+      "connector_token_as_login": 401,
+      "set_session_authorization": {
+       "errorName": "NOT_SUPPORTED",
+       "message": "SET SESSION AUTHORIZATION not supported by client"
+      },
+      "x_trino_user_connector": {
+       "error": "PERMISSION_DENIED",
+       "status": 200
+      }
+     },
+     "seconds": 0.07,
+     "status": "pass"
+    },
+    "D07_trino_protected_credentials": {
+     "evidence": {
+      "catalog_uri": "https://connector-gateway:8445/catalog",
+      "client_engine_reachability": {
+       "sail-a": "no route to the connector listener",
+       "sail-b": "no route to the connector listener"
+      },
+      "client_keystore": "PKCS12 from the dedicated connector CA; trusted only by the connector listener",
+      "env_names": [
+       "IDP_CLIENT_SECRET",
+       "JAVA_HOME",
+       "LANG",
+       "PATH",
+       "TZ"
+      ],
+      "protected_ledger": [
+       {
+        "identity_kind": "enforcing",
+        "principal": "oidc~trino-catalog",
+        "route": "load",
+        "scope": "read"
+       }
+      ],
+      "trino_ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21 (branch-only)"
+     },
+     "seconds": 17.86,
+     "status": "pass"
+    },
+    "D07_trino_row_filters_and_masks": {
+     "evidence": {
+      "exact_rows_and_null_masks": {
+       "rows": [
+        [
+         1,
+         "eu",
+         null
+        ],
+        [
+         3,
+         "eu",
+         null
+        ]
+       ]
+      },
+      "filtered_count": {
+       "rows": [
+        [
+         2
+        ]
+       ]
+      },
+      "filtered_row_hidden": {
+       "rows": []
+      },
+      "no_unmasked_email": {
+       "rows": [
+        [
+         0
+        ]
+       ]
+      }
+     },
+     "seconds": 1.32,
+     "status": "pass"
+    },
+    "D07_trino_unprotected_vending": {
+     "evidence": {
+      "env_names": [
+       "IDP_CLIENT_SECRET",
+       "JAVA_HOME",
+       "LANG",
+       "PATH",
+       "TZ"
+      ],
+      "protected_via_ordinary_listener": {
+       "credentials_issued": 0,
+       "errorName": "GENERIC_INTERNAL_ERROR",
+       "message": "io.trino.spi.TrinoException: Error processing metadata for table d1.people"
+      },
+      "unprotected_ledger": "direct issuance to oidc~trino-catalog",
+      "unprotected_rows": {
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     },
+     "seconds": 17.53,
+     "status": "pass"
+    },
+    "D08_pyiceberg_expiry": {
+     "evidence": {
+      "credential": {
+       "access_key_fingerprint": "313004e2dc14aaf7",
+       "expires_at_ms": "1796135684000",
+       "fields": [
+        "s3.access-key-id",
+        "s3.endpoint",
+        "s3.path-style-access",
+        "s3.region",
+        "s3.secret-access-key",
+        "s3.session-token",
+        "s3.session-token-expires-at-ms"
+       ],
+       "refresh_endpoint_present": true
+      },
+      "reloaded": {
+       "credential": {
+        "access_key_fingerprint": "bbbbc3da61a59637",
+        "expires_at_ms": "1796136599000",
+        "fields": [
+         "s3.access-key-id",
+         "s3.endpoint",
+         "s3.path-style-access",
+         "s3.region",
+         "s3.secret-access-key",
+         "s3.session-token",
+         "s3.session-token-expires-at-ms"
+        ],
+        "refresh_endpoint_present": true
+       },
+       "rows": [
+        {
+         "id": 1
+        },
+        {
+         "id": 2
+        }
+       ]
+      },
+      "retained_expired": {
+       "metadata_object": {
+        "message": "Forbidden",
+        "seconds": 0.007874814999922819,
+        "type": "PermissionError"
+       },
+       "scan": {
+        "message": "Forbidden",
+        "seconds": 0.0020717930001410423,
+        "type": "PermissionError"
+       }
+      },
+      "retained_reads": [
+       [
+        {
+         "id": 1
+        },
+        {
+         "id": 2
+        }
+       ]
+      ],
+      "static": {
+       "botocore_default_chain": null,
+       "environment": "no AWS/S3 key variables"
+      },
+      "waited_past_expiry_s": 15.000075340270996
+     },
+     "seconds": 915.95,
+     "status": "pass"
+    },
+    "D08_two_teams_expiry": {
+     "evidence": {
+      "first_sessions_expire_at": [
+       1796135683000,
+       1796135683000
+      ],
+      "refresh_at": 1796135383.0,
+      "stages": [
+       {
+        "a_lists_b": "403 AccessDenied",
+        "a_reads_b": "403 AccessDenied",
+        "b_reads_a": "403 AccessDenied",
+        "catalog_cross_team": "no credential on load or refresh",
+        "stage": "issued"
+       },
+       {
+        "a_lists_b": "403 AccessDenied",
+        "a_reads_b": "403 AccessDenied",
+        "b_reads_a": "403 AccessDenied",
+        "catalog_cross_team": "no credential on load or refresh",
+        "stage": "refreshed_before_expiry"
+       },
+       {
+        "a_lists_b": "403 AccessDenied",
+        "a_reads_b": "403 AccessDenied",
+        "b_reads_a": "403 AccessDenied",
+        "catalog_cross_team": "no credential on load or refresh",
+        "expired_sessions": {
+         "a1_own": "403 InvalidAccessKeyId",
+         "b1_own": "403 InvalidAccessKeyId"
+        },
+        "stage": "after_first_expiry"
+       }
+      ],
+      "team_a": "oidc~d1-reader (table e)",
+      "team_b": "oidc~d1-peer (table f)"
+     },
+     "seconds": 0.0,
+     "status": "pass"
+    },
+    "D3_measurements": {
+     "evidence": [
+      {
+       "attempts": 8,
+       "concurrency": 1,
+       "distinct_sessions": 8,
+       "engine": "PyIceberg",
+       "failures": [],
+       "loads_per_s": 8.8932187599508,
+       "max_ms": 127.68952399983391,
+       "operation": "load_table",
+       "p50_ms": 113.41809700002159,
+       "p95_ms": 127.68952399983391,
+       "sts_calls": 8,
+       "sts_calls_per_load": 1.0,
+       "sts_calls_per_s": 8.8932187599508,
+       "success": 8
+      },
+      {
+       "attempts": 16,
+       "concurrency": 8,
+       "distinct_sessions": 16,
+       "engine": "PyIceberg",
+       "failures": [],
+       "loads_per_s": 16.374839613944395,
+       "max_ms": 578.6035500000253,
+       "operation": "load_table",
+       "p50_ms": 483.7082900000951,
+       "p95_ms": 578.6035500000253,
+       "sts_calls": 16,
+       "sts_calls_per_load": 1.0,
+       "sts_calls_per_s": 16.374839613944395,
+       "success": 16
+      },
+      {
+       "attempts": 64,
+       "concurrency": 32,
+       "distinct_sessions": 64,
+       "engine": "PyIceberg",
+       "failures": [],
+       "loads_per_s": 17.5850091876395,
+       "max_ms": 1980.3893860000699,
+       "operation": "load_table",
+       "p50_ms": 1741.5860869998596,
+       "p95_ms": 1859.0862319999815,
+       "sts_calls": 64,
+       "sts_calls_per_load": 1.0,
+       "sts_calls_per_s": 17.5850091876395,
+       "success": 64
+      },
+      {
+       "attempts": 8,
+       "concurrency": 1,
+       "engine": "Trino",
+       "max_ms": 514.542634999998,
+       "operation": "SELECT count(*) (table load + scan)",
+       "p50_ms": 399.54316500006826,
+       "p95_ms": 514.542634999998,
+       "queries_per_s": 2.4367014352203356,
+       "sts_calls": 8,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 2.4367014352203356,
+       "success": 8
+      },
+      {
+       "attempts": 16,
+       "concurrency": 8,
+       "engine": "Trino",
+       "max_ms": 1794.6380850000878,
+       "operation": "SELECT count(*) (table load + scan)",
+       "p50_ms": 1585.1767840001685,
+       "p95_ms": 1794.6380850000878,
+       "queries_per_s": 4.837368258133913,
+       "sts_calls": 16,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 4.837368258133913,
+       "success": 16
+      },
+      {
+       "attempts": 64,
+       "concurrency": 32,
+       "engine": "Trino",
+       "max_ms": 6332.163195000021,
+       "operation": "SELECT count(*) (table load + scan)",
+       "p50_ms": 4240.096545999904,
+       "p95_ms": 6302.12356800007,
+       "queries_per_s": 6.159875798616735,
+       "sts_calls": 64,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 6.159875798616735,
+       "success": 64
+      }
+     ],
+     "seconds": 26.22,
+     "status": "pass"
+    },
+    "D3_measurements_trino_enforcing": {
+     "evidence": [
+      {
+       "attempts": 8,
+       "concurrency": 1,
+       "enforcing_issuances": 8,
+       "engine": "Trino (enforcing listener, protected table)",
+       "max_ms": 441.7415870000241,
+       "p50_ms": 408.56619500004854,
+       "p95_ms": 441.7415870000241,
+       "queries_per_s": 2.4549673629488598,
+       "sts_calls": 8,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 2.4549673629488598,
+       "success": 8
+      },
+      {
+       "attempts": 16,
+       "concurrency": 8,
+       "enforcing_issuances": 16,
+       "engine": "Trino (enforcing listener, protected table)",
+       "max_ms": 2091.050502999906,
+       "p50_ms": 1705.1322930001334,
+       "p95_ms": 2091.050502999906,
+       "queries_per_s": 4.341849357877529,
+       "sts_calls": 16,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 4.341849357877529,
+       "success": 16
+      },
+      {
+       "attempts": 64,
+       "concurrency": 32,
+       "enforcing_issuances": 64,
+       "engine": "Trino (enforcing listener, protected table)",
+       "max_ms": 7602.59666800016,
+       "p50_ms": 5762.377788000094,
+       "p95_ms": 7587.339004999876,
+       "queries_per_s": 4.799951830803373,
+       "sts_calls": 64,
+       "sts_calls_per_query": 1.0,
+       "sts_calls_per_s": 4.799951830803373,
+       "success": 64
+      }
+     ],
+     "seconds": 20.56,
+     "status": "pass"
+    },
+    "D3_per_issue_sessions": {
+     "evidence": {
+      "distinct_sessions": 3,
+      "issuances": 3,
+      "lakekeeper_cache": "LAKEKEEPER__CACHE__STC__ENABLED=false",
+      "ledger_rows": 3,
+      "sts_calls": 3
+     },
+     "seconds": 0.6,
+     "status": "pass"
+    },
+    "D3_sail_0_7_3": {
+     "evidence": {
+      "teams": {
+       "a": {
+        "catalog_identity": "d1-reader",
+        "credentials_issued_to_team_during_queries": 0,
+        "env_names": [
+         "AWS_ALLOW_HTTP",
+         "AWS_ENDPOINT",
+         "AWS_REGION",
+         "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+         "HOME",
+         "LANG",
+         "PATH",
+         "PYTHONDONTWRITEBYTECODE",
+         "SAIL_CATALOG__LIST",
+         "SSL_CERT_FILE",
+         "TMPDIR",
+         "TOKIO_WORKER_THREADS"
+        ],
+        "issued_tables": [],
+        "queries": {
+         "protected_read": {
+          "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.1,
+          "status": "INTERNAL"
+         },
+         "transport_control": {
+          "detail": "",
+          "rows": 1,
+          "seconds": 0.13,
+          "status": "OK"
+         },
+         "unprotected_read": {
+          "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.18,
+          "status": "INTERNAL"
+         }
+        }
+       },
+       "b": {
+        "catalog_identity": "d1-peer",
+        "credentials_issued_to_team_during_queries": 0,
+        "env_names": [
+         "AWS_ALLOW_HTTP",
+         "AWS_ENDPOINT",
+         "AWS_REGION",
+         "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+         "HOME",
+         "LANG",
+         "PATH",
+         "PYTHONDONTWRITEBYTECODE",
+         "SAIL_CATALOG__LIST",
+         "SSL_CERT_FILE",
+         "TMPDIR",
+         "TOKIO_WORKER_THREADS"
+        ],
+        "issued_tables": [],
+        "queries": {
+         "protected_read": {
+          "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.17,
+          "status": "INTERNAL"
+         },
+         "transport_control": {
+          "detail": "",
+          "rows": 1,
+          "seconds": 0.23,
+          "status": "OK"
+         },
+         "unprotected_read": {
+          "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+          "rows": 0,
+          "seconds": 0.22,
+          "status": "INTERNAL"
+         }
+        }
+       }
+      },
+      "verdict": "BLOCKED"
+     },
+     "reason": "Expected BLOCKED: Sail 0.7.3 does not use vended credentials; no static key given.",
+     "seconds": 7.42,
+     "status": "blocked"
+    }
+   },
+   "measurements": [
+    {
+     "attempts": 8,
+     "concurrency": 1,
+     "distinct_sessions": 8,
+     "engine": "PyIceberg",
+     "failures": [],
+     "loads_per_s": 8.8932187599508,
+     "max_ms": 127.68952399983391,
+     "operation": "load_table",
+     "p50_ms": 113.41809700002159,
+     "p95_ms": 127.68952399983391,
+     "sts_calls": 8,
+     "sts_calls_per_load": 1.0,
+     "sts_calls_per_s": 8.8932187599508,
+     "success": 8
+    },
+    {
+     "attempts": 16,
+     "concurrency": 8,
+     "distinct_sessions": 16,
+     "engine": "PyIceberg",
+     "failures": [],
+     "loads_per_s": 16.374839613944395,
+     "max_ms": 578.6035500000253,
+     "operation": "load_table",
+     "p50_ms": 483.7082900000951,
+     "p95_ms": 578.6035500000253,
+     "sts_calls": 16,
+     "sts_calls_per_load": 1.0,
+     "sts_calls_per_s": 16.374839613944395,
+     "success": 16
+    },
+    {
+     "attempts": 64,
+     "concurrency": 32,
+     "distinct_sessions": 64,
+     "engine": "PyIceberg",
+     "failures": [],
+     "loads_per_s": 17.5850091876395,
+     "max_ms": 1980.3893860000699,
+     "operation": "load_table",
+     "p50_ms": 1741.5860869998596,
+     "p95_ms": 1859.0862319999815,
+     "sts_calls": 64,
+     "sts_calls_per_load": 1.0,
+     "sts_calls_per_s": 17.5850091876395,
+     "success": 64
+    },
+    {
+     "attempts": 8,
+     "concurrency": 1,
+     "engine": "Trino",
+     "max_ms": 514.542634999998,
+     "operation": "SELECT count(*) (table load + scan)",
+     "p50_ms": 399.54316500006826,
+     "p95_ms": 514.542634999998,
+     "queries_per_s": 2.4367014352203356,
+     "sts_calls": 8,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 2.4367014352203356,
+     "success": 8
+    },
+    {
+     "attempts": 16,
+     "concurrency": 8,
+     "engine": "Trino",
+     "max_ms": 1794.6380850000878,
+     "operation": "SELECT count(*) (table load + scan)",
+     "p50_ms": 1585.1767840001685,
+     "p95_ms": 1794.6380850000878,
+     "queries_per_s": 4.837368258133913,
+     "sts_calls": 16,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 4.837368258133913,
+     "success": 16
+    },
+    {
+     "attempts": 64,
+     "concurrency": 32,
+     "engine": "Trino",
+     "max_ms": 6332.163195000021,
+     "operation": "SELECT count(*) (table load + scan)",
+     "p50_ms": 4240.096545999904,
+     "p95_ms": 6302.12356800007,
+     "queries_per_s": 6.159875798616735,
+     "sts_calls": 64,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 6.159875798616735,
+     "success": 64
+    },
+    {
+     "attempts": 8,
+     "concurrency": 1,
+     "enforcing_issuances": 8,
+     "engine": "Trino (enforcing listener, protected table)",
+     "max_ms": 441.7415870000241,
+     "p50_ms": 408.56619500004854,
+     "p95_ms": 441.7415870000241,
+     "queries_per_s": 2.4549673629488598,
+     "sts_calls": 8,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 2.4549673629488598,
+     "success": 8
+    },
+    {
+     "attempts": 16,
+     "concurrency": 8,
+     "enforcing_issuances": 16,
+     "engine": "Trino (enforcing listener, protected table)",
+     "max_ms": 2091.050502999906,
+     "p50_ms": 1705.1322930001334,
+     "p95_ms": 2091.050502999906,
+     "queries_per_s": 4.341849357877529,
+     "sts_calls": 16,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 4.341849357877529,
+     "success": 16
+    },
+    {
+     "attempts": 64,
+     "concurrency": 32,
+     "enforcing_issuances": 64,
+     "engine": "Trino (enforcing listener, protected table)",
+     "max_ms": 7602.59666800016,
+     "p50_ms": 5762.377788000094,
+     "p95_ms": 7587.339004999876,
+     "queries_per_s": 4.799951830803373,
+     "sts_calls": 64,
+     "sts_calls_per_query": 1.0,
+     "sts_calls_per_s": 4.799951830803373,
+     "success": 64
+    }
+   ],
+   "pins": {
+    "datopsis-authz": "e36fc655c221045e1f4a5bda21f3dea7fb692953",
+    "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+    "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+    "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+    "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+    "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+    "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+    "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"
+   }
+  }
+ },
+ "integration_revision": "8cd152faffd1a612e35c00619d71a8fd6ca3f49b",
+ "run": "https://github.com/datopsis/lakehouse-integration/actions/runs/46664910292"
+}
