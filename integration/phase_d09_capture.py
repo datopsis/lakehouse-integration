@@ -20,7 +20,7 @@ class Capture:
         self.thread = None
 
     def start(self):
-        self.path.mkdir(mode=0o755)
+        self.path.mkdir(mode=0o755, parents=True)
         capture = self
 
         class Handler(socketserver.BaseRequestHandler):

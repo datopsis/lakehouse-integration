@@ -76,7 +76,7 @@ class D09Contracts(unittest.TestCase):
 
     def test_fluent_json_stream_split_records_and_secret_field_exclusion(self):
         with tempfile.TemporaryDirectory() as directory:
-            capture = Capture(Path(directory) / "audit")
+            capture = Capture(Path(directory) / "fresh" / "audit")
             capture.start()
             try:
                 config = json.loads((capture.path / "config.json").read_text())
