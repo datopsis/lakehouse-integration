@@ -757,6 +757,53 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
     record("D07_trino_unprotected_vending", trino_unprotected)
 
     # ------------------------------------------------- Sail 0.7.3, no static key
+    def sail_diagnosis(who, audit_head, since):
+        """Where a Sail table-load refusal comes from; observes, never changes state."""
+        principal = "oidc~" + who
+        audit = sql_json(
+            "SELECT COALESCE(json_agg(row_to_json(a) ORDER BY a.id),'[]'::json) FROM ("
+            "SELECT id, principal, decision, reason, result FROM authz_audit WHERE id > "
+            + str(int(audit_head))
+            + " AND principal = '"
+            + principal
+            + "' ORDER BY id LIMIT 60) a"
+        )
+
+        def log_lines(container, needles, limit=20):
+            completed = subprocess.run(
+                ["docker", "logs", "--since", since, container],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+            lines = (completed.stdout + completed.stderr).splitlines()
+            return [line[:300] for line in lines if any(n in line for n in needles)][-limit:]
+
+        grants = [
+            grant
+            for grant in snapshot()["grants"]
+            if grant["subject"] == {"kind": "User", "id": principal}
+        ]
+        return {
+            "authz_audit": audit,
+            "gateway_refusals": log_lines("catalog-gateway", ("refused",)),
+            # Access lines carry method, path and status only; no headers or bodies.
+            "catalog_proxy": log_lines(catalog.proxy, (" 4", " 5")),
+            "lakekeeper": log_lines(
+                catalog.backend, ("403", "Forbidden", "denied", "Unauthorized", "ERROR", "WARN")
+            ),
+            "cedar_grants_for_identity": grants,
+            "table_ids": {name: state["ids"][name] for name in ("a", "people")},
+        }
+
+    def diagnose(*args):
+        # Capture problems are recorded; they never change the Sail outcome.
+        try:
+            return sail_diagnosis(*args)
+        except Exception as exc:  # noqa: BLE001 - diagnostic only
+            return {"capture_error": (type(exc).__name__ + ": " + str(exc))[:300]}
+
     def sail():
         import auth_sail
 
@@ -800,6 +847,9 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             ], names
             queries = {}
             head = ledger_head()
+            # Diagnosis only (owner 2026-12-02): read-only, sanitized capture.
+            audit_head = int(sql_json("SELECT COALESCE(max(id),0) FROM authz_audit"))
+            since = str(int(time.time()) - 1)
             for label, query in (
                 ("transport_control", "SELECT 1 AS one"),
                 ("unprotected_read", "SELECT id FROM bakeoff.d1.a ORDER BY id"),
@@ -836,6 +886,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                 "queries": queries,
                 "credentials_issued_to_team_during_queries": len(issued),
                 "issued_tables": sorted({row["table_uuid"] for row in issued}),
+                "diagnosis": diagnose(who, audit_head, since),
             }
         return evidence
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="520" viewBox="0 0 1080 520" role="img" aria-labelledby="title desc">
+<title id="title">D3 catalog gateway with the private enforcing Trino connector listener</title>
+<desc id="desc">PyIceberg and both Sail teams reach the ordinary gateway listener and receive no credential for protected tables. Trino reaches a second, private connector listener over the d3-connector internal network, which only Trino and the catalog proxy join. That listener has exactly one enforcing binding, trino-catalog, and requires an mTLS client certificate from a dedicated connector CA trusted by no other service. Both listeners share the catalog proxy namespace, the private Lakekeeper, durable audit and table-scoped SeaweedFS STS sessions. The connector certificate is refused or unmapped at S3, Rauthy, authz serve and Lakekeeper. Branch-only qualification; main keeps static keys until D4.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6" fill="#48566a"/></marker></defs>
+<rect width="1080" height="520" fill="#f6f8fb"/>
+<g font-family="sans-serif" font-size="15" fill="#172a42">
+<text x="28" y="30" font-size="21" font-weight="bold">Phase D3: protected tables reach only the isolated enforcing Trino connector</text>
+<rect x="12" y="258" width="590" height="185" rx="10" fill="#f1ecfa" stroke="#6b5a96" stroke-dasharray="7 5"/>
+<text x="24" y="432" font-size="13" fill="#4a3d6e">d3-connector internal network: only Trino and the catalog proxy join; no client engine route</text>
+<g fill="#e1ecfb" stroke="#4b6c98"><rect x="25" y="70" width="200" height="110" rx="8"/><rect x="295" y="70" width="245" height="110" rx="8"/><rect x="620" y="125" width="205" height="125" rx="8"/><rect x="880" y="130" width="175" height="115" rx="8"/></g>
+<g fill="#e9e3f7" stroke="#6b5a96"><rect x="25" y="275" width="200" height="130" rx="8"/><rect x="295" y="275" width="245" height="130" rx="8"/></g>
+<text x="42" y="96" font-weight="bold">Direct clients</text><text x="42" y="122">PyIceberg</text><text x="42" y="146">Sail team a / team b</text><text x="42" y="170" font-size="13">No static S3 key</text>
+<text x="310" y="96" font-weight="bold">Ordinary listener</text><text x="310" y="122">Direct bindings only</text><text x="310" y="146">Protected table:</text><text x="310" y="170">no credential, any route</text>
+<text x="42" y="301" font-weight="bold">Trino 484 (enforcing)</text><text x="42" y="326">OPA row filters + masks</text><text x="42" y="350">PKCS#12 client cert</text><text x="42" y="374">from dedicated CA</text><text x="42" y="396" font-size="13">trino-ubi client keystore</text>
+<text x="310" y="301" font-weight="bold">Connector listener :8445</text><text x="310" y="326">One enforcing binding:</text><text x="310" y="350">trino-catalog JWT + mTLS</text><text x="310" y="374">CA trusted only here</text><text x="310" y="396" font-size="13">No cert / wrong CA: TLS refused</text>
+<text x="636" y="151" font-weight="bold">Private Lakekeeper</text><text x="636" y="178">Gateway mTLS only</text><text x="636" y="204">Credential cache off</text><text x="636" y="230">Per-issue sessions</text>
+<text x="896" y="156" font-weight="bold">SeaweedFS 4.55</text><text x="896" y="184">Table-scoped STS</text><text x="896" y="212">900 s lifetime</text>
+<g stroke="#48566a" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M225 125H295"/><path d="M225 340H295"/><path d="M540 125H580V165H620"/><path d="M540 340H580V210H620"/><path d="M825 187H880"/></g>
+<text x="238" y="115" font-size="12">TLS</text><text x="234" y="330" font-size="12">mTLS</text><text x="585" y="155" font-size="12">mTLS</text><text x="833" y="177" font-size="12">TLS</text>
+<rect x="620" y="275" width="435" height="130" rx="8" fill="#fff4dc" stroke="#8a6b2f"/>
+<text x="636" y="299" font-size="14" font-weight="bold">Connector certificate maps to no other identity</text><text x="636" y="323" font-size="13">SeaweedFS S3 unsigned request: 403 (same as no cert)</text><text x="636" y="345" font-size="13">Rauthy token/userinfo: 400 / 401</text><text x="636" y="367" font-size="13">authz serve OPA, decide, snapshot: 401</text><text x="636" y="389" font-size="13">Lakekeeper private listener: TLS refused</text>
+<text x="28" y="470" font-size="13">Both listeners run in the catalog proxy namespace and share policy, clock evidence and the append-only issuance ledger (identity_kind direct / enforcing).</text>
+<text x="28" y="496" font-size="13">Branch-only qualification: trino-ubi dfd2219, authz e36fc65, SeaweedFS a4d4658. Main keeps static engine keys until D4. Single-host topology; HA required for production.</text>
+</g></svg>
