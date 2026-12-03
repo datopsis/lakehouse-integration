@@ -47,11 +47,11 @@ A T13-shaped `d1.people` table carries T13's region row filter and email mask.
 | D07_trino_unprotected_vending | PASS | PASS | Trino through the ordinary listener reads exact rows `[[1],[2]]` with a direct session. `people` fails (`GENERIC_INTERNAL_ERROR`) with 0 issuances: there is no exception on the ordinary listener |
 | D07_trino_protected_credentials | PASS | PASS | Trino through the enforcing listener gets `enforcing`/`read` sessions for `people`. Container env has no `AWS_*`/`S3_*`. Sail-a/b network namespaces have no route to the listener |
 | D07_trino_row_filters_and_masks | PASS | PASS | Exact T13 rows `[[1,"eu",null],[3,"eu",null]]`; filtered count 2; row 2 hidden; 0 unmasked emails |
-| D07_trino_impersonation | PASS | PASS | User JWT with `X-Trino-User: oidc~trino-catalog` → `PERMISSION_DENIED`, no rows. Connector's own token as Trino login → 401. User token + connector cert at the enforcing listener → 403 |
-| D07_trino_arbitrary_path | PASS | PASS | `register_table`, `CREATE`/`CTAS` with another table's location, `remove_orphan_files` and `DROP` → `PERMISSION_DENIED`. Another table's `$files`/rows → `SCHEMA_NOT_FOUND`. Only catalog `iceberg` visible; no table created; ledger shows only `people` |
+| D07_trino_impersonation | PASS | PASS | User JWT with `X-Trino-User: oidc~trino-catalog` â†’ `PERMISSION_DENIED`, no rows. Connector's own token as Trino login â†’ 401. User token + connector cert at the enforcing listener â†’ 403 |
+| D07_trino_arbitrary_path | PASS | PASS | `register_table`, `CREATE`/`CTAS` with another table's location, `remove_orphan_files` and `DROP` â†’ `PERMISSION_DENIED`. Another table's `$files`/rows â†’ `SCHEMA_NOT_FOUND`. Only catalog `iceberg` visible; no table created; ledger shows only `people` |
 | D07_trino_credential_extraction | PASS | PASS | No credential field, JWT-shaped value, keystore password, connector client secret or fixture key appears in any query output, error message or Trino container log |
 | D08_pyiceberg_expiry | PASS | PASS | Retained table/FileIO 15 s past expiry: metadata read and scan fail within 0.01 s with `PermissionError: Forbidden`. A fresh load gets a new session and exact rows |
-| D08_two_teams_expiry | PASS | PASS | Team A (table e) and B (table f) are cross-denied at S3 (403 `AccessDenied`) and the catalog. This holds at issue, after refresh at expiry−300 s, and after first expiry. Expired first sessions → 403 `InvalidAccessKeyId`; refreshed sessions keep working |
+| D08_two_teams_expiry | PASS | PASS | Team A (table e) and B (table f) are cross-denied at S3 (403 `AccessDenied`) and the catalog. This holds at issue, after refresh at expiryâˆ’300 s, and after first expiry. Expired first sessions â†’ 403 `InvalidAccessKeyId`; refreshed sessions keep working |
 | D3_sail_0_7_3 | **BLOCKED** | **BLOCKED** | See Sail |
 
 ### Connector certificate authenticates nowhere else
@@ -99,16 +99,47 @@ One CI run per CPU is not a capacity or stable-percentile claim.
 
 Both teams ran with no `AWS_ACCESS_KEY_ID`/`SECRET`/`SESSION_TOKEN`. Only the
 non-secret endpoint, region and TLS settings remained. Queries went through the
-real per-team user gateway: alice → team a, bob → team b. The `SELECT 1`
+real per-team user gateway: alice â†’ team a, bob â†’ team b. The `SELECT 1`
 transport control passed for both teams. Both
-`SELECT … FROM bakeoff.d1.a` and `… d1.people` then failed in about 0.2 s with
-`Failed to load table …: unknown error: status code 403 Forbidden`. **Zero
+`SELECT â€¦ FROM bakeoff.d1.a` and `â€¦ d1.people` then failed in about 0.2 s with
+`Failed to load table â€¦: unknown error: status code 403 Forbidden`. **Zero
 credentials were issued** to either team identity. So Sail is refused at
 **catalog table load**, before any storage access; it never reached the
-point where vended-credential use could be observed. The gateway logged no
-request refusal for these loads and Sail's log has no detail. **The 403's
-origin is not diagnosed.** Next diagnostic step: capture `authz_audit` rows
-for the Sail identities during the queries. Sail was never given a key.
+point where vended-credential use could be observed. Sail was never given a key.
+
+### Sail 403 diagnosis (owner check-in 2026-12-02)
+
+One on-demand dispatch,
+[run 47022279740](https://github.com/datopsis/lakehouse-integration/actions/runs/47022279740)
+at `d93cd6f`, added read-only capture to the Sail case. Assertions and grants
+were unchanged. Both CPUs gave identical results and all other cases passed again
+([sanitized extract](phase-d-d3-sail-diagnosis.json)). Captured for each team
+identity during its loads:
+
+| Candidate origin | Evidence | Verdict |
+| --- | --- | --- |
+| Fixture grant gap | `oidc~d1-reader` and `oidc~d1-peer` both hold Cedar `select` on `d1.a` and `d1.people` | **Ruled out** |
+| Lakekeeper / Cedar decision | 4 `authz_audit` rows per team, all `decision=true`, `cedar_permit`; no deny | **Ruled out** |
+| Gateway issuance refusal | 0 ledger rows and 0 issuance-refusal audit rows for these identities, including for `people`, where a direct issuance attempt would log `protected_direct_table` | **Ruled out**: the table-load request never reached issuance |
+| Gateway refusal after token verification | Would be audited as `catalog_request_refused` under the team principal; none | **Ruled out** |
+| Gateway refusal **before** token verification | Audited under principal `unauthenticated` (authz `e36fc65` `catalog/mod.rs` ~L1049). The capture filtered by team principal and did **not** include these rows | **Open** |
+| SeaweedFS 403 on an unsigned Sail object read | SeaweedFS request logging is off; S3 log has no request lines | **Open** (not observable) |
+
+The catalog proxy and Lakekeeper logs had no matching 4xx/error lines; the
+proxy's access logging is not enabled in this fixture. **Conclusion:** the 403
+is not a grant gap and not a Cedar/Lakekeeper or issuance decision. It arises
+after Lakekeeper permitted the preceding catalog calls and before any issuance.
+Two origins remain:
+
+1. a pre-verification gateway refusal of Sail's table-load request shape;
+2. an unsigned storage read by Sail.
+
+No fixture fix is proposed, because no grant is missing. Settling it needs one
+more read-only dispatch (owner OK required): capture `authz_audit` rows for
+principal `unauthenticated` in the Sail window, Sail debug logs
+(`RUST_LOG=sail_catalog_iceberg=debug`) and SeaweedFS request-status logging.
+Either way Sail stays BLOCKED: 0.7.3 does not use vended credentials
+(docs/PHASE-D-PLAN.md section 3).
 
 The earlier runs' Sail observations were invalid: the supervisor's unix-socket
 path reset every stream, including catalog-only queries. They are not evidence.
@@ -134,5 +165,8 @@ path reset every stream, including catalog-only queries. They are not evidence.
 
 ## Diagrams
 
-Follow-up: `docs/diagrams/` should show the private enforcing connector listener
-and `d3-connector` network once D4 decides the deployment shape.
+[`catalog-gateway-connector.svg`](../diagrams/catalog-gateway-connector.svg)
+shows the D3 topology: direct clients on the ordinary listener, and Trino with
+its dedicated-CA client certificate on the private `d3-connector` network. Only
+Trino and the catalog proxy are on that network. The existing D2
+`catalog-gateway.svg` now points to it.
