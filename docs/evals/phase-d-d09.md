@@ -67,9 +67,11 @@ from the initial failure: the old broker token may already be expired then.
   change. A successful broker file replacement alone does not establish that
   Sail reopens that pathname. Spark client sessions here are fresh; the engine
   process is retained.
-- Real group-removal observation currently triggers acquisition by restarting
-  the broker. It does not qualify a real in-flight acquisition race. Upstream
-  native mock evidence remains separate from real-stack acceptance.
+- Renewal-removal instrumentation briefly holds the acquired-token audit event
+  with an operator-created trigger and advisory lock in the disposable fixture
+  database. A genuine Rauthy grant is already acquired before removal; releasing
+  the hold exercises the broker's final live-group check. This changes neither
+  broker code nor audit privileges, and is removed after the case.
 - Atomic concurrent readers, malformed/TLS/JWKS/429/5xx, unsafe paths, wrong
   issuer/client/secret, elevated audit login, audit/clock outages and in-flight
   renewal revocation were qualified in upstream native mocks. Those results

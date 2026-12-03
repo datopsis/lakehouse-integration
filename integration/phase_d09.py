@@ -6,6 +6,7 @@ stops before Sail: supervisor issuance is never an availability fallback here.
 
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -427,34 +428,135 @@ class Brokers:
     def membership(self):
         provider = self.c.catalog.provider
         user = self.renewals["a"]
-        assert user["id"]
+        assert isinstance(user["id"], str) and re.fullmatch(r"[A-Za-z0-9_-]+", user["id"])
+        principal = "oidc~" + user["id"]
         url = provider.base + "/auth/v1/users/" + user["id"]
         original = provider.http.json("GET", url, headers=provider.admin)
-        changed = dict(original, groups=[])
-        provider.http.json("PUT", url, headers=provider.admin, json=changed, statuses=(200, 202))
-        acknowledged = time.monotonic()
         before = self.read("a")
+        head = int(self.sql("SELECT COALESCE(max(id),0) FROM authz_audit;"))
+        # Operator-only instrumentation in this disposable database: hold only
+        # A's acquired audit event, after its genuine Rauthy grant and before its
+        # final live-group check. No identity API or broker code is replaced.
+        self.sql(
+            "CREATE FUNCTION d09_hold_acquired() RETURNS trigger LANGUAGE plpgsql AS $$ "
+            "BEGIN IF NEW.reason='broker_acquired' AND NEW.principal='" + principal + "' THEN "
+            "PERFORM pg_advisory_xact_lock(909010001); END IF; RETURN NEW; END $$; "
+            "CREATE TRIGGER d09_hold_acquired BEFORE INSERT ON authz_audit "
+            "FOR EACH ROW EXECUTE FUNCTION d09_hold_acquired();"
+        )
+        lock = subprocess.Popen(
+            [
+                "docker",
+                "exec",
+                "-i",
+                "fga-postgres",
+                "psql",
+                "-XAt",
+                "-h",
+                "/tmp",
+                "-U",
+                "postgres",
+                "-d",
+                "openfga",
+                "-v",
+                "ON_ERROR_STOP=1",
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        def release():
+            if lock.stdin and not lock.stdin.closed:
+                lock.stdin.close()
+            lock.wait(timeout=5)
+            assert lock.returncode == 0, "audit hold session failed"
+
         try:
-            # Restart triggers a real grant immediately rather than waiting 600 s.
-            # In-flight revocation races are separately qualified in authz native mocks.
+            lock.stdin.write("SELECT pg_advisory_lock(909010001);\n")
+            lock.stdin.flush()
+            wait_for(
+                lambda: (
+                    self.sql(
+                        "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype='advisory' "
+                        "AND objid=909010001 AND granted);"
+                    )
+                    == "t"
+                ),
+                5,
+            )
             self.run("docker", "restart", "--time", "1", "broker-a")
-            wait_for(lambda: self.read("a") is None, 5)
-            refused = time.monotonic() - acknowledged
-            assert refused <= 5
+            wait_for(
+                lambda: (
+                    self.sql(
+                        "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE "
+                        "usename='d09_broker_a' AND wait_event='advisory');"
+                    )
+                    == "t"
+                ),
+                5,
+            )
+            provider.http.json(
+                "PUT",
+                url,
+                headers=provider.admin,
+                json=dict(original, groups=[]),
+                statuses=(200, 202),
+            )
+            acknowledged = time.monotonic()
+            # Let the documented 250 ms live-group cache expire while the grant
+            # is held; stay well inside the broker's five-second operation bound.
+            time.sleep(0.35)
+            release()
+
+            def refused():
+                return (
+                    self.sql(
+                        "SELECT EXISTS (SELECT 1 FROM authz_audit WHERE id > "
+                        + str(head)
+                        + " AND principal='"
+                        + principal
+                        + "' AND reason='broker_membership_refused');"
+                    )
+                    == "t"
+                )
+
+            wait_for(refused, 5)
+            refused_s = time.monotonic() - acknowledged
+            assert refused_s <= 5 and self.read("a") is None
+            assert (
+                self.sql(
+                    "SELECT count(*) FROM authz_audit WHERE id > "
+                    + str(head)
+                    + " AND principal='"
+                    + principal
+                    + "' AND reason IN "
+                    "('broker_publication_intent','broker_replaced');"
+                )
+                == "0"
+            )
             time.sleep(5)
             assert self.read("a") is None and self.read("b")
             assert self.receiver(self.read("b")) == 200
         finally:
+            if lock.poll() is None:
+                release()
             provider.http.json(
                 "PUT", url, headers=provider.admin, json=original, statuses=(200, 202)
             )
-        wait_for(lambda: self.read("a"), 60)
+            self.sql(
+                "DROP TRIGGER d09_hold_acquired ON authz_audit; DROP FUNCTION d09_hold_acquired();"
+            )
+        fresh = wait_for(lambda: self.read("a"), 60)
+        assert self.receiver(fresh) == 200
         return {
-            "refusal_s": refused,
+            "refusal_s": refused_s,
             "unchanged_old_exp": self.claims(before)["exp"],
             "team_b_continues": True,
-            "trigger": "restart after acknowledged group removal",
-            "in_flight": "not measured in real-stack case; upstream mock evidence only",
+            "in_flight": "genuine Rauthy grant acquired; publication refused after live group removal",
+            "publication_intents_after_removal": 0,
+            "restored_control": 200,
         }
 
     def wrong_team(self):
@@ -497,7 +599,27 @@ class Brokers:
             assert not any(
                 m["Source"] == str(self.outputs["b" if team == "a" else "a"]) for m in mounts
             )
-            evidence[team] = {"own": 200, "other": status, "other_team_mount": "absent"}
+            sail_mounts = json.loads(self.run("docker", "inspect", "sail-" + team))[0]["Mounts"]
+            assert not any(
+                m["Source"] == str(self.outputs["b" if team == "a" else "a"]) for m in sail_mounts
+            )
+            self.run(
+                "docker",
+                "exec",
+                "sail-" + team,
+                "/usr/bin/python3.12",
+                "-c",
+                "import os,errno\np='/run/team-token/.d09-read-only-probe'\n"
+                "try: fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)\n"
+                "except OSError as e: assert e.errno==errno.EROFS\n"
+                "else: os.close(fd);os.unlink(p);raise AssertionError('token directory writable')\n",
+            )
+            evidence[team] = {
+                "own": 200,
+                "other": status,
+                "other_team_mount": "absent",
+                "sail_write_attempt": "EROFS",
+            }
         return evidence
 
     def no_secrets(self):
@@ -623,7 +745,8 @@ def main():
 
                 def refused():
                     result = query(c.catalog, users["a"], "SELECT 1 AS one")
-                    return result if result["status"] != "OK" else None
+                    assert result["status"] in ("OK", "PERMISSION_DENIED"), result["status"]
+                    return result if result["status"] == "PERMISSION_DENIED" else None
 
                 result = wait_for(refused, 5)
                 elapsed = time.monotonic() - acknowledged
@@ -635,7 +758,15 @@ def main():
                 )
                 other = query(c.catalog, continuing, "SELECT 1 AS one")
                 assert other["status"] == "OK" and other["rows"] == [{"one": 1}]
-                assert brokers[0].read("a") and brokers[0].receiver(brokers[0].read("a")) == 200
+                old = brokers[0].read("a")
+                common.run("docker", "restart", "--time", "1", "broker-a")
+                fresh = wait_for(
+                    lambda: t if (t := brokers[0].read("a")) and t != old else None, 60
+                )
+                assert brokers[0].receiver(fresh) == 200
+                assert (
+                    query(c.catalog, users["a"], "SELECT 1 AS one")["status"] == "PERMISSION_DENIED"
+                )
             finally:
                 provider.http.json(
                     "PUT", url, headers=provider.admin, json=original, statuses=(200, 202)
