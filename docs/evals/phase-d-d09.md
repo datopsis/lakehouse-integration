@@ -1,5 +1,59 @@
 # D09 token broker integration (on demand)
 
+## Coordinator renewal follow-up (awaiting one combined dispatch)
+
+The next D09 run will set
+`iceberg.rest-catalog.oauth2.token-exchange-enabled=false` on every generated
+Trino Iceberg REST catalog, for both ordinary and enforcing Trino instances.
+This override is installed only through the D09 wrapper; other catalog settings,
+client bindings, TLS/mTLS, grants, expiry checks and the failing measurement
+assertion are retained. The authz pin is still the previously tested SHA until
+the coordinator supplies its diagnostic update. **No follow-up dispatch has
+been started.** The native results below describe the previous code head only.
+
+Two new mandatory observations, `D09_trino_ordinary_renewal` and
+`D09_trino_enforcing_renewal`, query exact counts on the retained Trino instances
+strictly after the original catalog-token TTL. Existing long windows provide
+the elapsed time; no TTL shortening, token rewriting or engine restart is added.
+The separate human ingress fixture JWT is renewed as before, so this measures
+catalog authentication rather than a stale human login.
+
+The supervisor reads the actual `trino-catalog` TTL from Rauthy's verified TLS
+client API and its persisted `TokenIssued` events from the events API. Only the
+fixture supervisor key gains `Clients/read` and `Events/read`; broker and gateway
+credentials are unchanged. Rauthy already generates/persists these events at
+Info by default. Records retain only client ID, grant type, event ID and time;
+no token response, client secret, authorization header or HTTP body tracing.
+Each observation requires a later `client_credentials` issuance after the
+startup/control burst, a successful exact-row query beginning after the initial
+issuance plus TTL, and no Rauthy token-exchange refusal/400 in that instance's
+window. Fresh grant events alone cannot turn a failed query into PASS.
+
+Both Trino measurement helpers now retain sanitized error bodies (including
+nested causes) and unexpected results in `measurement_errors` **before** the
+existing success assertion, including all-failed batches. Renewal observations
+also save their sanitized query response before consulting the event API.
+Credential fields, registered secrets and bearer values are redacted; transport
+exceptions continue to fail the original gate.
+
+### T13/main follow-up (outside this PR)
+
+The shared authenticated T13 builder in `integration/auth_trino.py` omits this
+setting, as do the existing D1/D2/D3 callers. The pinned Trino 484 configuration
+dump in the previous native artifacts shows the effective default is `true`.
+It therefore does **not** already use D09's explicit `false` setting. A separate
+follow-up should review applying this setting and the post-TTL grant evidence
+to the shared authenticated fixture after D09's combined qualification.
+
+The required unauthenticated fixture's
+`integration/trino/catalog/iceberg.properties` also has no explicit setting,
+but uses `iceberg.rest-catalog.security=NONE` and static fixture storage keys;
+it does not exercise this OAuth renewal path. Neither that file, the shared
+T13 builder, `images.lock.json`, nor the required Integration workflow is changed
+by this renewal follow-up. Sail capture and behavior are unchanged.
+
+## Previous inspected native run
+
 **Every D09 broker case passed on native amd64 and arm64. The overall on-demand
 profile is RED:** the preserved D3 ordinary Trino measurement gate failed after
 the long window (0/8 exact-row successes on each CPU). No assertion was weakened

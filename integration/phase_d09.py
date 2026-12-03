@@ -21,6 +21,7 @@ import phase_d1 as d1
 import phase_d2 as d2
 import phase_d3 as d3
 from phase_d09_capture import Capture
+from phase_d09_trino import Renewal, observation_access
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAMS = {"a": ("d1-reader", "lake-readers"), "b": ("d1-peer", "no-access")}
@@ -33,6 +34,8 @@ CASES = (
     "D09_wrong_team",
     "D09_no_secret_disclosure",
     "D09_human_membership",
+    "D09_trino_ordinary_renewal",
+    "D09_trino_enforcing_renewal",
 )
 
 
@@ -68,6 +71,8 @@ def configure(provider, original):
     import common
 
     common.write(path, users)
+    keys = provider.path / "bootstrap/api_keys.json"
+    common.write(keys, observation_access(json.loads(keys.read_text())))
     return value
 
 
@@ -859,10 +864,13 @@ def main():
     import auth_trino
 
     trino_logins = []
+    renewal = Renewal(common)
     original_trino_start = auth_trino.start
 
     def trino_start(catalog, key, tokens, *args, **kwargs):
-        value = original_trino_start(catalog, key, tokens, *args, **kwargs)
+        value = renewal.start(
+            auth_trino, original_trino_start, catalog, key, tokens, *args, **kwargs
+        )
         trino_logins.append(tokens)
         return value
 
@@ -879,6 +887,14 @@ def main():
             assert mounts[0]["Source"] == str(brokers[0].outputs[team])
         return None
 
+    def ordinary_renewal(common, c):
+        c.record("D09_trino_ordinary_renewal", lambda: renewal.check(0, c))
+
+    def enforcing_renewal(common, c):
+        c.record("D09_trino_enforcing_renewal", lambda: renewal.check(1, c))
+
+    d3.AFTER_TRINO_MEASUREMENTS = ordinary_renewal
+    d3.AFTER_ENGINE_EXPIRY = enforcing_renewal
     d3.BEFORE_SAIL = before_sail
     d3.AFTER_SAIL = human_membership
     d3.DIAGNOSTICS = True
