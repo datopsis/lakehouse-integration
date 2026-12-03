@@ -1,7 +1,23 @@
 # D09 token broker integration (on demand)
 
-Qualification pending. Runtime results are not inferred from unit tests or from
-[authz PR #17](https://github.com/datopsis/datopsis-authz/pull/17).
+**Every D09 broker case passed on native amd64 and arm64. The overall on-demand
+profile is RED:** the preserved D3 ordinary Trino measurement gate failed after
+the long window (0/8 exact-row successes on each CPU). No assertion was weakened
+or waived. Sail table loads remain BLOCKED. No authz or engine source was changed.
+
+[Native run 47055361422](https://github.com/datopsis/lakehouse-integration/actions/runs/47055361422)
+tested integration `4f9bd05`, with
+[amd64](https://github.com/datopsis/lakehouse-integration/actions/runs/47055361422/job/144077371720)
+and [arm64](https://github.com/datopsis/lakehouse-integration/actions/runs/47055361422/job/144077371390).
+[Extracted sanitized evidence](phase-d-d09-native.json) preserves per-case results,
+claims, expiry timestamps, audit rows, pins and provenance. All image builds and
+strict provenance passed on both native CPUs; cached images repeated the same
+pin/lock/CPU checks. The unchanged required Integration gate passed on both CPUs
+in [run 47055362473](https://github.com/datopsis/lakehouse-integration/actions/runs/47055362473).
+
+These are independently scoped broker observations, not a green whole-profile
+or image security qualification. Detailed upstream investigation is retained
+only in the owner's private `d09-upstream.md`; nothing was posted upstream.
 
 `phase-d09` is an explicit manual choice in the existing T13 workflow. Schedules
 keep `t13`; pull requests never execute this profile. `images.lock.json` and the
@@ -37,20 +53,34 @@ multi-host clock qualification.
 
 ## Native observations
 
-Every case starts NOT RUN for both CPUs. A result becomes PASS only after its
-native artifact is inspected. Sail consumption remains BLOCKED until measured.
-
 | Case | amd64 | arm64 |
 | --- | --- | --- |
-| Provisioning and genuine Rauthy claims / verified catalog control | NOT RUN | NOT RUN |
-| Replacement before original expiry / modes and UID | NOT RUN | NOT RUN |
-| Real Rauthy outage, receiver expiry, cleanup and recovery | NOT RUN | NOT RUN |
-| Renewal principal group removal | NOT RUN | NOT RUN |
-| Human removal, another team member and broker continue | NOT RUN | NOT RUN |
-| Wrong-team catalog use and mount isolation | NOT RUN | NOT RUN |
-| Actual argv/environment, broker logs and audit secret inspection | NOT RUN | NOT RUN |
-| Sail reopens replaced pathname in retained engine | BLOCKED | BLOCKED |
-| D3 Sail 403 origin (fresh, unexpired broker token) | NOT RUN | NOT RUN |
+| Provisioning, private files, audit-only login, tmpfs | PASS | PASS |
+| Genuine Rauthy `azp` / subject / audience, 900 s lifetime; catalog 200 | PASS | PASS |
+| Replacement at iat+600 s before expiry; whole old/new concurrent reads, UID/mode | PASS | PASS |
+| Real Rauthy outage; old JWT receiver 403, file cleanup, fresh recovery 200 | PASS | PASS |
+| In-flight renewal-principal removal; no publication intent after removal | PASS (0.388 s) | PASS (0.400 s) |
+| Human removal, another same-team human admitted, fresh broker publication continues | PASS (0.525 s) | PASS (0.702 s) |
+| Wrong-team catalog use 404, absent cross-team mounts, Sail write attempt EROFS | PASS | PASS |
+| Actual broker/Sail argv/environment, logs and broker audit secret inspection | PASS | PASS |
+| Sail retained process with fresh Spark sessions, after original JWT expiry | Verified catalog permits observed | Verified catalog permits observed |
+| Retained Spark-session file rereading / full Sail consumption | BLOCKED | BLOCKED |
+| D3 Sail 403 origin with fresh unexpired broker token | Gateway, pre-verification | Gateway, pre-verification |
+| Preserved D3 ordinary Trino measurements after long window | FAIL (0/8) | FAIL (0/8) |
+| Other preserved D3 cases, including protected Trino, PyIceberg/STS expiry | PASS | PASS |
+
+Concurrent readers made 116,220 / 116,226 reads for A/B on amd64 and
+115,179 / 115,171 reads on arm64 (exact counts in the extract). Every observation
+was a complete known old/new token, owned by UID 10001, mode 0400. Renewal was
+before the original expiry. The real outage left no new publication; expired
+copies failed again after recovery while fresh copies succeeded.
+
+The renewal case held a genuinely acquired token before its final live-group
+check. After acknowledged removal it recorded `broker_membership_refused`, zero
+new intent/replacement rows and no token file, then recovered after restoration.
+Human removal separately returned `PERMISSION_DENIED`; another team-A human's
+`SELECT 1` succeeded and broker A published a fresh token while that human stayed
+removed. No individual-human invalidation of the shared machine JWT is claimed.
 
 The retained Sail processes start before replacement. Initial table-load
 observations precede lifecycle injections and use fresh, unexpired tokens.
@@ -60,6 +90,44 @@ A passive Fluent JSON collector uses a local Unix socket and retains only
 status, operation, object path, error code and source address; no HTTP headers,
 query strings, credential IDs or bodies. Later D3 observations are distinguished
 from the initial failure: the old broker token may already be expired then.
+
+## Sail 403 origin and replacement observation
+
+Both initial team windows used unexpired, broker-issued tokens. Each had four
+`cedar_permit` rows for its machine principal and **two denied
+`catalog_request_refused` rows under `unauthenticated`**, one per table load.
+The SeaweedFS audit capture was working (its global nonempty-control assertion
+passed), but recorded **zero S3 requests in those Sail windows**. This settles
+the original D3 ambiguity: the 403 is emitted by the catalog gateway **before
+verified-principal admission**, not by a missing Cedar grant, issuance policy or
+SeaweedFS. The fixed refusal code does not identify the precise rejected request
+field. No request-shape or policy workaround was attempted.
+
+`RUST_LOG=sail_catalog_iceberg=debug` was set on both Sail processes. They emitted
+no debug lines in either measured window; the empty capture is recorded as-is.
+The Sail transport controls passed; table loads returned `INTERNAL` with the
+original `403 Forbidden`, with zero team credential issuances.
+
+After replacement and actual expiry of the original JWT, fresh Spark sessions
+against the **same Sail processes** again produced verified team-principal Cedar
+permits before the separate pre-verification refusal. This is evidence that
+those fresh-session catalog calls consumed a nonexpired replacement. It does
+not qualify a retained Spark session or successful table/storage consumption.
+The runtime's conservative rereading placeholder remains BLOCKED in the raw
+record; this narrower observed authentication behavior is not promoted to full
+Sail acceptance.
+
+## Remaining gate failure
+
+The preserved ordinary Trino measurement control failed with 0/8 successful
+exact-row counts after the long broker window on both CPUs. Its query-result
+error bodies were not retained, so its precise cause is **not verified** here.
+The separate protected-listener Trino instance, exact row filters/masks,
+impersonation, arbitrary-path refusals and credential-extraction checks all
+passed. The failing assertion remains mandatory and keeps this on-demand run
+red. No engine/authz patch, restart workaround for that control, or exemption
+was applied. Code work stopped at the pinned-engine renewal investigation;
+upstream details remain only in the private report.
 
 ## Limits and unverified behavior
 
@@ -74,12 +142,24 @@ from the initial failure: the old broker token may already be expired then.
   database. A genuine Rauthy grant is already acquired before removal; releasing
   the hold exercises the broker's final live-group check. This changes neither
   broker code nor audit privileges, and is removed after the case.
-- Atomic concurrent readers, malformed/TLS/JWKS/429/5xx, unsafe paths, wrong
-  issuer/client/secret, elevated audit login, audit/clock outages and in-flight
-  renewal revocation were qualified in upstream native mocks. Those results
+- Malformed/TLS/JWKS/429/5xx, unsafe paths, wrong
+  issuer/client/secret, elevated audit login and audit/clock outages were
+  qualified in upstream native mocks. Those results
   do not become real-stack PASS claims here.
 - No production deployment, HA, stolen-token immediate invalidation, cancellation
   of admitted work, or erasure of copied data. Existing security gates remain
   independent; no exemption is implied by runtime success.
 
 [Broker topology](../diagrams/token-broker-integration.svg).
+
+## Validation history
+
+Local lint, formatting, workflow security lint, unit tests, YAML safe loading,
+SVG XML and LF checks passed. No image build, runtime probe, artifact acquisition
+or architecture test was reproduced locally; reports were read from Actions.
+The first dispatch was cancelled after review found the missing D09 cache-key
+selector. Run 47045886011 passed image provenance on both CPUs, then failed on a
+fresh-workspace capture-directory bug; it provides no broker runtime evidence.
+The superseded 47052660720 run was cancelled for the human-fixture timing
+correction. None is substituted for the final native run above. No unchanged
+expensive workflow was manually rerun.
