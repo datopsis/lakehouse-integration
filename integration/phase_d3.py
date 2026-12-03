@@ -27,6 +27,16 @@ import phase_d2 as d2
 
 ROOT = Path(__file__).resolve().parents[1]
 SAIL_CASE = "D3_sail_0_7_3"
+BEFORE_SAIL = None
+DIAGNOSTICS = False
+DIAG_EXTRA = None
+AFTER_SAIL = None
+
+
+def TEAM_TOKENS(c):
+    return {"a": c.secret(c.tok("d1-reader")), "b": c.secret(c.tok("d1-peer"))}
+
+
 CASES = (
     "D3_per_issue_sessions",
     "D07_direct_clients_no_protected_credentials",
@@ -756,6 +766,9 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
 
     record("D07_trino_unprotected_vending", trino_unprotected)
 
+    if BEFORE_SAIL is not None:
+        BEFORE_SAIL(common, c)
+
     # ------------------------------------------------- Sail 0.7.3, no static key
     def sail_diagnosis(who, audit_head, since):
         """Where a Sail table-load refusal comes from; observes, never changes state."""
@@ -764,9 +777,10 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             "SELECT COALESCE(json_agg(row_to_json(a) ORDER BY a.id),'[]'::json) FROM ("
             "SELECT id, principal, decision, reason, result FROM authz_audit WHERE id > "
             + str(int(audit_head))
-            + " AND principal = '"
+            + " AND principal IN ('"
             + principal
-            + "' ORDER BY id LIMIT 60) a"
+            + ("','unauthenticated" if DIAGNOSTICS else "")
+            + "') ORDER BY id LIMIT 60) a"
         )
 
         def log_lines(container, needles, limit=20):
@@ -787,6 +801,18 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         ]
         return {
             "authz_audit": audit,
+            **(
+                {
+                    "sail_debug": log_lines(
+                        "sail-" + ("a" if who == "d1-reader" else "b"),
+                        ("sail_catalog_iceberg", "403", "Forbidden"),
+                        limit=60,
+                    ),
+                    "s3_request_status": DIAG_EXTRA(since) if DIAG_EXTRA else [],
+                }
+                if DIAGNOSTICS
+                else {}
+            ),
             "gateway_refusals": log_lines("catalog-gateway", ("refused",)),
             # Access lines carry method, path and status only; no headers or bodies.
             "catalog_proxy": log_lines(catalog.proxy, (" 4", " 5")),
@@ -824,9 +850,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             return original_container(name, image, *args, **kwargs)
 
         with patch.object(auth_sail, "container", sail_container):
-            auth_sail.launch(
-                catalog, {"a": secret(c.tok("d1-reader")), "b": secret(c.tok("d1-peer"))}
-            )
+            auth_sail.launch(catalog, TEAM_TOKENS(c))
         evidence = {"verdict": "BLOCKED", "teams": {}}
         provider = catalog.provider
         # Real users through the per-team Sail gateway, as in T13: alice is in
@@ -888,6 +912,8 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                 "issued_tables": sorted({row["table_uuid"] for row in issued}),
                 "diagnosis": diagnose(who, audit_head, since),
             }
+        if AFTER_SAIL is not None:
+            AFTER_SAIL(common, c, users, evidence)
         return evidence
 
     record(SAIL_CASE, sail)
