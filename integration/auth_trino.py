@@ -98,6 +98,7 @@ def start(catalog, key, tokens, mode="batch"):
         + "\n"
     )
     config += "iceberg.rest-catalog.oauth2.credential=trino-catalog:${ENV:IDP_CLIENT_SECRET}\niceberg.rest-catalog.oauth2.scope=openid profile\n"
+    config += "iceberg.rest-catalog.oauth2.token-exchange-enabled=false\n"
     write(path, config)
     for path in directory.rglob("*"):
         if path.is_file():
