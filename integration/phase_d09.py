@@ -349,22 +349,46 @@ class Brokers:
         return evidence
 
     def replacements(self):
-        evidence = {}
-        for team in TEAMS:
-            old = self.initial[team]
-            new = wait_for(lambda: t if (t := self.read(team)) and t != old else None, 650)
-            observed = time.time()
-            assert observed < self.claims(old)["exp"]
-            assert self.receiver(new) == 200
-            mode = self.run("sudo", "stat", "-c", "%u %a", self.outputs[team] / "catalog.jwt")
-            assert mode == "10001 400", mode
-            evidence[team] = {
-                "old_exp": self.claims(old)["exp"],
-                "new_exp": self.claims(new)["exp"],
-                "observed_at": observed,
-                "mode_uid": mode,
-                "catalog_status": 200,
-            }
+        evidence, expected = {}, {}
+        process = subprocess.Popen(
+            [
+                "sudo",
+                "--preserve-env=GITHUB_ACTIONS",
+                ROOT / ".venv/bin/python",
+                "-I",
+                ROOT / "integration/phase_d09_readers.py",
+                self.outputs["a"],
+                self.outputs["b"],
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        try:
+            for team in TEAMS:
+                old = self.initial[team]
+                new = wait_for(lambda: t if (t := self.read(team)) and t != old else None, 650)
+                observed = time.time()
+                assert observed < self.claims(old)["exp"]
+                assert self.receiver(new) == 200
+                expected[team] = [old, new]
+                mode = self.run("sudo", "stat", "-c", "%u %a", self.outputs[team] / "catalog.jwt")
+                assert mode == "10001 400", mode
+                evidence[team] = {
+                    "old_exp": self.claims(old)["exp"],
+                    "new_exp": self.claims(new)["exp"],
+                    "observed_at": observed,
+                    "mode_uid": mode,
+                    "catalog_status": 200,
+                }
+            output, error = process.communicate(json.dumps(expected) + "\n", timeout=10)
+            assert process.returncode == 0, self.common.clean(error)[-1000:]
+            evidence["concurrent_readers"] = json.loads(output)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
         return evidence
 
     def outage_expiry(self):
@@ -483,8 +507,7 @@ class Brokers:
         )
         values = list(self.common.SECRETS)
         checked = []
-        for team in TEAMS:
-            name = "broker-" + team
+        for name in [*("broker-" + t for t in TEAMS), *("sail-" + t for t in TEAMS)]:
             obj = json.loads(self.run("docker", "inspect", name))[0]
             pid = str(obj["State"]["Pid"])
             metadata = self.run(
@@ -510,6 +533,10 @@ class Brokers:
         if self.thread:
             self.thread.join(timeout=10)
         for team in self.outputs:
+            log = subprocess.run(
+                ["docker", "logs", "broker-" + team], capture_output=True, text=True, check=False
+            )
+            self.common.save("broker-" + team + ".log.json", {"log": log.stdout + log.stderr})
             subprocess.run(
                 ["docker", "rm", "-fv", "broker-" + team], capture_output=True, check=False
             )

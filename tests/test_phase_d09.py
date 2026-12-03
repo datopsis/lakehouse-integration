@@ -1,12 +1,16 @@
 """D09 admission, client binding and the passive S3 audit protocol."""
 
+import contextlib
+import io
 import json
+import runpy
 import socket
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 
@@ -40,6 +44,20 @@ class D09Contracts(unittest.TestCase):
             path.write_text(json.dumps({"sail-ubi": "a" * 40}))
             with self.assertRaises(AssertionError):
                 phase_d_build.overrides(path, profile="phase-d09")
+
+    def test_cache_keys_use_the_effective_broker_pin(self):
+        import build
+
+        pins = json.loads((ROOT / "images.lock.json").read_text())
+        output = io.StringIO()
+        with (
+            patch.object(build, "PINS", pins),
+            patch.object(build, "native_architecture", return_value="amd64"),
+            patch.dict("os.environ", {"PROFILE": "phase-d09"}),
+            contextlib.redirect_stdout(output),
+        ):
+            runpy.run_path(str(ROOT / "integration/image_cache.py"), run_name="__main__")
+        self.assertIn("datopsis-authz-f8abc6b1a78e2b88c840c52705dcab2c1aadd0ae-", output.getvalue())
 
     def test_binding_requires_explicit_consistent_client_claims(self):
         claims = {"sub": "team-a", "aud": "team-a", "azp": "team-a", "iat": 100, "exp": 1000}
