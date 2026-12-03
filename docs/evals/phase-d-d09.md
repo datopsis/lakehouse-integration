@@ -1,60 +1,96 @@
 # D09 token broker integration (on demand)
 
-## Coordinator renewal follow-up (repinned for one combined dispatch)
+## Combined dispatch: exact refusal code and post-refresh Trino results
 
-The next D09 run will set
+**One combined dispatch completed. The enforcing Trino renewal control passes
+on both native CPUs; the ordinary instance after the real Rauthy outage still
+fails. The overall on-demand profile remains RED.** All eight broker cases and
+strict image provenance passed again. No assertion was weakened, no authz/engine
+source was changed, and there was no second dispatch or runtime rerun.
+
+[Run 47070818390](https://github.com/datopsis/lakehouse-integration/actions/runs/47070818390)
+tested integration `62d9b1b82de01c15acb110109fbe1b55abd0c990` with coordinator-approved
+authz PR #19 `46ddafe3e13ecf9b9a2f384818b0bee13f899832`.
+Native [amd64](https://github.com/datopsis/lakehouse-integration/actions/runs/47070818390/job/144129480328)
+and [arm64](https://github.com/datopsis/lakehouse-integration/actions/runs/47070818390/job/144129480728)
+used the same complete profile. [Sanitized combined evidence](phase-d-d09-combined-native.json)
+retains the exact audit results, full post-TTL query responses, Rauthy issuance
+events, all case statuses and effective pins/provenance. Subsequent commits only
+record evidence; they do not change the tested runtime.
+
+| Observation | amd64 | arm64 |
+| --- | --- | --- |
+| Sail pre-admission refusal, both teams / both tables | `path_encoding_ambiguous` | `path_encoding_ambiguous` |
+| Ordinary retained Trino after outage, actual TTL 900 s | FAIL at age 1561.164 s | FAIL at age 1562.660 s |
+| Ordinary post-TTL query response | `ICEBERG_CATALOG_ERROR`, OAuth credential fetch HTTP 400 | Same |
+| Ordinary later Rauthy CC issuance | None observed; gate FAIL | None observed; gate FAIL |
+| Enforcing retained Trino, actual TTL 900 s | PASS, count `[[2]]` at age 939.824 s | PASS, count `[[2]]` at age 944.219 s |
+| Enforcing Rauthy `client_credentials` renewal | Age 809.741 s | Age 809.795 s |
+| Enforcing automatic token-exchange refusal/400 check | PASS, none | PASS, none |
+| Ordinary D3 measurements | FAIL, 0/8; all 8 sanitized bodies retained | Same |
+| All eight broker cases | PASS | PASS |
+
+Sail's exact `result.refusal_code` is `path_encoding_ambiguous` for `d1.a` and
+`d1.people`, team A and B, both with fresh unexpired tokens and in the later
+replacement window. The audit rows remain `principal=unauthenticated`,
+`reason=catalog_request_refused`, `decision=false`. This identifies the path
+encoding check at the gateway before verified-principal admission. It does not
+identify the precise escaped request bytes; no request-path normalization or
+other workaround was attempted. SeaweedFS audit shows no requests in those
+windows. `RUST_LOG=sail_catalog_iceberg=debug` remained set and emitted no debug
+lines. Sail table/storage consumption remains BLOCKED.
+
+Both Trino instances had
 `iceberg.rest-catalog.oauth2.token-exchange-enabled=false` on every generated
-Trino Iceberg REST catalog, for both ordinary and enforcing Trino instances.
-This override is installed only through the D09 wrapper; other catalog settings,
-client bindings, TLS/mTLS, grants, expiry checks and the failing measurement
-assertion are retained. The coordinator supplied authz PR #19 at
-`46ddafe3e13ecf9b9a2f384818b0bee13f899832`, now pinned only in
-`phase-d09.pins.json`. It retains the broker and decisions while adding fixed
-pre-admission `result.refusal_code` values; the existing read-only Sail capture
-already retains that result field. One combined native dispatch follows this
-repin. The native results below describe the previous code head only and do not
-qualify this new authz pin or the Trino renewal changes.
+Iceberg REST catalog. The enforcing instance retained its engine process and
+catalog session, successfully renewed via Rauthy's `client_credentials` flow,
+and returned exact rows strictly after the original token's 900 s lifetime.
+Its checked server-log window had no token-exchange refusal/400.
 
-Two new mandatory observations, `D09_trino_ordinary_renewal` and
-`D09_trino_enforcing_renewal`, query exact counts on the retained Trino instances
-strictly after the original catalog-token TTL. Existing long windows provide
-the elapsed time; no TTL shortening, token rewriting or engine restart is added.
-The separate human ingress fixture JWT is renewed as before, so this measures
-catalog authentication rather than a stale human login.
+The ordinary instance remained alive across the real Rauthy outage. Its
+post-TTL query failed with `ICEBERG_CATALOG_ERROR` / `Failed to load view 'a'`;
+the retained nested cause is HTTP 400 from `OAuth2Util.fetchToken` through
+`AuthSession.fromCredential` / `newSessionFromCredential`. The event API shows
+only its initial `trino-catalog (client_credentials)` issuance, so the renewal
+gate also fails its bounded read-only event poll. The SQL error response was
+saved before that poll and is available in `trino_renewal["0"].query_response`.
+No ordinary-engine restart was used to turn this control green.
 
-The supervisor reads the actual `trino-catalog` TTL from Rauthy's verified TLS
-client API and its persisted `TokenIssued` events from the events API. Only the
-fixture supervisor key gains `Clients/read` and `Events/read`; broker and gateway
-credentials are unchanged. Rauthy already generates/persists these events at
-Info by default. Records retain only client ID, grant type, event ID and time;
-no token response, client secret, authorization header or HTTP body tracing.
-Each observation requires a later `client_credentials` issuance after the
-startup/control burst, a successful exact-row query beginning after the initial
-issuance plus TTL, and no Rauthy token-exchange refusal/400 in that instance's
-window. Fresh grant events alone cannot turn a failed query into PASS.
+All eight failed ordinary measurement responses are retained under
+`measurement_errors` in the native artifact's `results.json`; their sanitized
+nested causes are no longer discarded. Artifact inspection found no Rauthy
+token-exchange flow-refusal lines across the run on either CPU. That inspection
+is distinguished from the ordinary automatic log check, which was not reached
+after the missing-renewal timeout. Further upstream investigation is stored only
+in the owner's private `d09-upstream.md`; no upstream post or fix was made.
 
-Both Trino measurement helpers now retain sanitized error bodies (including
-nested causes) and unexpected results in `measurement_errors` **before** the
-existing success assertion, including all-failed batches. Renewal observations
-also save their sanitized query response before consulting the event API.
-Credential fields, registered secrets and bearer values are redacted; transport
-exceptions continue to fail the original gate.
+The new renewal observations read actual TTL and persisted `TokenIssued` events
+from Rauthy's verified TLS client/events APIs. Only the fixture supervisor key
+has the additional `Clients/read` and `Events/read` access. Broker and gateway
+credentials, TLS/mTLS, grants, expiry assertions and the failing measurement gate
+remain unchanged. No token-body/header tracing or supervisor catalog-token
+issuance was added. The separate human ingress fixture JWT is refreshed for the
+short query, so the control isolates catalog renewal from stale human login.
 
 ### T13/main follow-up (outside this PR)
 
 The shared authenticated T13 builder in `integration/auth_trino.py` omits this
 setting, as do the existing D1/D2/D3 callers. The pinned Trino 484 configuration
-dump in the previous native artifacts shows the effective default is `true`.
-It therefore does **not** already use D09's explicit `false` setting. A separate
-follow-up should review applying this setting and the post-TTL grant evidence
-to the shared authenticated fixture after D09's combined qualification.
+dump shows the effective default is `true`. It does not already use D09's
+explicit `false` setting. A separate follow-up should review applying this
+setting and the post-TTL grant evidence to that shared authenticated fixture;
+the remaining ordinary post-outage failure is not waived by the healthy-instance
+renewal success.
 
 The required unauthenticated fixture's
 `integration/trino/catalog/iceberg.properties` also has no explicit setting,
 but uses `iceberg.rest-catalog.security=NONE` and static fixture storage keys;
 it does not exercise this OAuth renewal path. Neither that file, the shared
-T13 builder, `images.lock.json`, nor the required Integration workflow is changed
-by this renewal follow-up. Sail capture and behavior are unchanged.
+T13 builder, `images.lock.json`, nor the required Integration workflow changed.
+[Required Integration at the tested code head](https://github.com/datopsis/lakehouse-integration/actions/runs/47070830631)
+passed both native CPUs. Local validation passed 87 unit tests, lint, formatting,
+workflow security lint, YAML safe loading and LF checks. No runtime, image or
+scanner work ran locally.
 
 ## Previous inspected native run
 

@@ -1,0 +1,2036 @@
+{
+  "run": "https://github.com/datopsis/lakehouse-integration/actions/runs/47070818390",
+  "integration_head": "62d9b1b82de01c15acb110109fbe1b55abd0c990",
+  "authz_pin": "46ddafe3e13ecf9b9a2f384818b0bee13f899832",
+  "dispatch_count": 1,
+  "overall": "FAIL: ordinary Trino after outage; enforcing renewal PASS; Sail BLOCKED",
+  "cpus": {
+    "amd64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47070818390/job/144129480328",
+      "uname": "x86_64",
+      "pins": {
+        "main": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "80bba407ba534f9d2e6ec6401c071d827dcf4a03",
+          "trino-ubi": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "42276dd6ad2b6518960acf96a52d1e4f204f958a"
+        },
+        "override": {
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "datopsis-authz": "46ddafe3e13ecf9b9a2f384818b0bee13f899832",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"
+        },
+        "effective": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "46ddafe3e13ecf9b9a2f384818b0bee13f899832"
+        }
+      },
+      "cases": {
+        "D09_provisioning": {
+          "status": "pass",
+          "evidence": {
+            "uid": 10001,
+            "tmpfs": "per team, 64 KiB, broker rw; Sail directory ro",
+            "audit": "separate SELECT/INSERT-only login per broker",
+            "secrets": "private 0400 files",
+            "renewal_principals": {
+              "a": "oidc~Cn0i6LUPBfuciZxIVOQlS2zN",
+              "b": "oidc~cV56hfF9jZE0TXKuqiyg8NS4"
+            },
+            "clock": "measured shared-kernel clocks, fresh signed observations; not production NTP qualification"
+          },
+          "seconds": 1.29
+        },
+        "D09_real_machine_claims": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-reader",
+                "aud": "d1-reader",
+                "azp": "d1-reader",
+                "iat": 1796289590,
+                "exp": 1796290490
+              },
+              "verified_catalog_control": 200
+            },
+            "b": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-peer",
+                "aud": "d1-peer",
+                "azp": "d1-peer",
+                "iat": 1796289590,
+                "exp": 1796290490
+              },
+              "verified_catalog_control": 200
+            }
+          },
+          "seconds": 0.14
+        },
+        "D09_replacement_before_expiry": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "old_exp": 1796290490,
+              "new_exp": 1796291090,
+              "observed_at": 1796290190.2329144,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "b": {
+              "old_exp": 1796290490,
+              "new_exp": 1796291090,
+              "observed_at": 1796290190.734471,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "concurrent_readers": {
+              "samples": {
+                "a": 116083,
+                "b": 116074
+              },
+              "whole_old_and_new_only": true,
+              "readers_per_team": 2
+            }
+          },
+          "seconds": 592.32
+        },
+        "D09_receiver_expiry_outage_recovery": {
+          "status": "pass",
+          "evidence": {
+            "expired_status": {
+              "a": 403,
+              "b": 403
+            },
+            "fresh_control": 200,
+            "old_exp": {
+              "a": 1796291090,
+              "b": 1796291090
+            },
+            "new_exp": {
+              "a": 1796291997,
+              "b": 1796291998
+            },
+            "outage": "real Rauthy container stopped; no publication or extension"
+          },
+          "seconds": 907.86
+        },
+        "D09_renewal_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.39524473500023305,
+            "unchanged_old_exp": 1796291997,
+            "team_b_continues": true,
+            "in_flight": "genuine Rauthy grant acquired; publication refused after live group removal",
+            "publication_intents_after_removal": 0,
+            "restored_control": 200
+          },
+          "seconds": 31.46
+        },
+        "D09_wrong_team": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            },
+            "b": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            }
+          },
+          "seconds": 0.5
+        },
+        "D09_no_secret_disclosure": {
+          "status": "pass",
+          "evidence": {
+            "inspected": [
+              "broker-a",
+              "broker-b",
+              "sail-a",
+              "sail-b"
+            ],
+            "surfaces": [
+              "actual argv",
+              "actual environment",
+              "logs",
+              "audit"
+            ],
+            "artifacts": "final redaction/validation remains mandatory; no metadata dumps uploaded"
+          },
+          "seconds": 0.19
+        },
+        "D09_human_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.5011585450001803,
+            "human_status": "PERMISSION_DENIED",
+            "another_team_a_human_admission": "OK",
+            "team_a_broker_continues": true
+          },
+          "seconds": 2.27
+        },
+        "D09_trino_ordinary_renewal": {
+          "status": "fail",
+          "error": "Readiness timeout (10s): None",
+          "seconds": 10.9
+        },
+        "D09_trino_enforcing_renewal": {
+          "status": "pass",
+          "seconds": 0.88
+        }
+      },
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "pass",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "trino_renewal": {
+        "0": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796291148006,
+          "query_finished_ms": 1796291148026,
+          "query_response": {
+            "error": {
+              "message": "Failed to load view 'a'",
+              "errorCode": 84148237,
+              "errorName": "ICEBERG_CATALOG_ERROR",
+              "errorType": "EXTERNAL",
+              "failureInfo": {
+                "type": "io.trino.spi.TrinoException",
+                "message": "Failed to load view 'a'",
+                "cause": {
+                  "type": "org.apache.iceberg.exceptions.RESTException",
+                  "message": "Unable to process (code: 400, type: BadRequest): null",
+                  "suppressed": [],
+                  "stack": [
+                    "org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:390)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:361)",
+                    "org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:242)",
+                    "org.apache.iceberg.rest.HTTPClient.handleResponse(HTTPClient.java:367)",
+                    "org.apache.iceberg.rest.HTTPClient.lambda$execute$1(HTTPClient.java:325)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:247)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:188)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:321)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:299)",
+                    "org.apache.iceberg.rest.BaseHTTPClient.postForm(BaseHTTPClient.java:148)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.fromCredential(OAuth2Util.java:661)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.newSessionFromCredential(OAuth2Manager.java:265)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.lambda$maybeCreateChildSession$4(OAuth2Manager.java:239)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$0(BoundedLocalCache.java:2906)",
+                    "java.base/java.util.concurrent.ConcurrentHashMap.compute(Unknown Source)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2904)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2896)",
+                    "com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:145)",
+                    "com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:63)",
+                    "org.apache.iceberg.rest.auth.AuthSessionCache.cachedSession(AuthSessionCache.java:88)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.maybeCreateChildSession(OAuth2Manager.java:237)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.contextualSession(OAuth2Manager.java:143)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:58)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:38)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1613)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1597)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:858)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                    "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                    "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                    "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                    "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                    "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                    "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                    "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Table.accept(Table.java:70)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Query.accept(Query.java:130)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                    "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                    "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                    "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                    "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                    "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                    "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                    "java.base/java.lang.Thread.run(Unknown Source)"
+                  ],
+                  "errorInfo": {
+                    "code": 65536,
+                    "name": "GENERIC_INTERNAL_ERROR",
+                    "type": "INTERNAL_ERROR"
+                  }
+                },
+                "suppressed": [],
+                "stack": [
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:864)",
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                  "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                  "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                  "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                  "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                  "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                  "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                  "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Table.accept(Table.java:70)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Query.accept(Query.java:130)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                  "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                  "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                  "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                  "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                  "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                  "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                  "java.base/java.lang.Thread.run(Unknown Source)"
+                ],
+                "errorInfo": {
+                  "code": 84148237,
+                  "name": "ICEBERG_CATALOG_ERROR",
+                  "type": "EXTERNAL"
+                }
+              }
+            }
+          },
+          "rauthy_events": [
+            {
+              "id": "b3Bm6sFC",
+              "timestamp_ms": 1796289586842,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ]
+        },
+        "1": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796292109131,
+          "query_finished_ms": 1796292109648,
+          "query_response": {
+            "rows": [
+              [
+                2
+              ]
+            ]
+          },
+          "rauthy_events": [
+            {
+              "id": "NttfranA",
+              "timestamp_ms": 1796291169307,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "4j9ZTE5e",
+              "timestamp_ms": 1796291172701,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "gpbX1s0J",
+              "timestamp_ms": 1796291979048,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ],
+          "token_exchange_400": [],
+          "first_token_expires_at_ms": 1796292069307
+        }
+      },
+      "derived_query_timing": {
+        "0": {
+          "query_age_s": 1561.164,
+          "query_began_after_first_ttl": true
+        },
+        "1": {
+          "query_age_s": 939.824,
+          "query_began_after_first_ttl": true
+        }
+      },
+      "measurement_error_count": 8,
+      "measurement_error_summaries": [
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 0,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 1,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 2,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 3,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 4,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 5,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 6,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 7,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        }
+      ],
+      "full_measurement_bodies": "reports/t13/phase-d09/results.json: measurement_errors (native artifact)",
+      "artifact_log_inspection": {
+        "rauthy_token_exchange_refusal_lines": 0,
+        "note": "artifact inspection; ordinary automatic log check was not reached after missing-renewal timeout"
+      },
+      "sail_initial": {
+        "a": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.20925923599997986
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.20924766699999964
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.21729375600011736
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 331,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 332,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 333,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 335,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 336,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 337,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796290490,
+          "captured_at": 1796289595.5274103
+        },
+        "b": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.17488318000005165
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.16486890900000617
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.05705051700010699
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 340,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 341,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 342,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 344,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 345,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 346,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796290490,
+          "captured_at": 1796289598.4659564
+        }
+      },
+      "sail_after_replacement": {
+        "status": "blocked",
+        "evidence": {
+          "verdict": "BLOCKED",
+          "teams": {
+            "a": {
+              "catalog_identity": "d1-reader",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.18,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.11,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.19,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 443,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 444,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 445,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  },
+                  {
+                    "id": 447,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 448,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 449,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-89c3-749c-9492-51890646c42a"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-87fb-7566-9aa2-e2a50da373c7"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-8966-735f-aa77-cfe98259ab68"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-8dd9-74f3-9e55-0fc96aca5f6c"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23b33-87fb-7566-9aa2-e2a50da373c7",
+                  "people": "01a23b33-8dd9-74f3-9e55-0fc96aca5f6c"
+                }
+              }
+            },
+            "b": {
+              "catalog_identity": "d1-peer",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.18,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.1,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.09,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 452,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 453,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 454,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  },
+                  {
+                    "id": 456,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 457,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 458,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-87fb-7566-9aa2-e2a50da373c7"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-8966-735f-aa77-cfe98259ab68"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-8dd9-74f3-9e55-0fc96aca5f6c"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b33-8a20-73ac-a28c-994a31477040"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23b33-87fb-7566-9aa2-e2a50da373c7",
+                  "people": "01a23b33-8dd9-74f3-9e55-0fc96aca5f6c"
+                }
+              }
+            }
+          }
+        },
+        "seconds": 8.4,
+        "reason": "Expected BLOCKED: Sail 0.7.3 does not use vended credentials; no static key given."
+      },
+      "provenance": {
+        "postgresql-lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "seaweedfs-ubi": {
+          "status": "pass",
+          "revision": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "trino-ubi": {
+          "status": "pass",
+          "revision": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "sail-ubi": {
+          "status": "pass",
+          "revision": "e96e068f926b8fecb3939e953389685ee4780032",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "nginx-ubi": {
+          "status": "pass",
+          "revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "rauthy-ubi": {
+          "status": "pass",
+          "revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "architecture": "amd64",
+          "cache_hit": true
+        },
+        "datopsis-authz": {
+          "status": "pass",
+          "revision": "46ddafe3e13ecf9b9a2f384818b0bee13f899832",
+          "architecture": "amd64",
+          "cache_hit": false
+        }
+      },
+      "enforcing_effective_configuration": [
+        "2026-12-03T09:46:07.194Z\tINFO\tmain\tio.trino.bootstrap.catalog.iceberg\ticeberg.rest-catalog.oauth2.token-exchange-enabled                            true              false                                            Controls whether to use the token exchange flow to acquire new tokens"
+      ]
+    },
+    "arm64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47070818390/job/144129480728",
+      "uname": "aarch64",
+      "pins": {
+        "main": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "80bba407ba534f9d2e6ec6401c071d827dcf4a03",
+          "trino-ubi": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "42276dd6ad2b6518960acf96a52d1e4f204f958a"
+        },
+        "override": {
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "datopsis-authz": "46ddafe3e13ecf9b9a2f384818b0bee13f899832",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"
+        },
+        "effective": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "46ddafe3e13ecf9b9a2f384818b0bee13f899832"
+        }
+      },
+      "cases": {
+        "D09_provisioning": {
+          "status": "pass",
+          "evidence": {
+            "uid": 10001,
+            "tmpfs": "per team, 64 KiB, broker rw; Sail directory ro",
+            "audit": "separate SELECT/INSERT-only login per broker",
+            "secrets": "private 0400 files",
+            "renewal_principals": {
+              "a": "oidc~ODSrLE06aY7sZ4YcBQJtz3uy",
+              "b": "oidc~cv8IX3oOtmrk3Rryu8LB2yrI"
+            },
+            "clock": "measured shared-kernel clocks, fresh signed observations; not production NTP qualification"
+          },
+          "seconds": 1.22
+        },
+        "D09_real_machine_claims": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-reader",
+                "aud": "d1-reader",
+                "azp": "d1-reader",
+                "iat": 1796289882,
+                "exp": 1796290782
+              },
+              "verified_catalog_control": 200
+            },
+            "b": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-peer",
+                "aud": "d1-peer",
+                "azp": "d1-peer",
+                "iat": 1796289883,
+                "exp": 1796290783
+              },
+              "verified_catalog_control": 200
+            }
+          },
+          "seconds": 0.18
+        },
+        "D09_replacement_before_expiry": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "old_exp": 1796290782,
+              "new_exp": 1796291382,
+              "observed_at": 1796290482.7398038,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "b": {
+              "old_exp": 1796290783,
+              "new_exp": 1796291383,
+              "observed_at": 1796290483.2341397,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "concurrent_readers": {
+              "samples": {
+                "a": 115922,
+                "b": 115918
+              },
+              "whole_old_and_new_only": true,
+              "readers_per_team": 2
+            }
+          },
+          "seconds": 591.83
+        },
+        "D09_receiver_expiry_outage_recovery": {
+          "status": "pass",
+          "evidence": {
+            "expired_status": {
+              "a": 403,
+              "b": 403
+            },
+            "fresh_control": 200,
+            "old_exp": {
+              "a": 1796291382,
+              "b": 1796291383
+            },
+            "new_exp": {
+              "a": 1796292290,
+              "b": 1796292290
+            },
+            "outage": "real Rauthy container stopped; no publication or extension"
+          },
+          "seconds": 907.68
+        },
+        "D09_renewal_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.3970582439997088,
+            "unchanged_old_exp": 1796292290,
+            "team_b_continues": true,
+            "in_flight": "genuine Rauthy grant acquired; publication refused after live group removal",
+            "publication_intents_after_removal": 0,
+            "restored_control": 200
+          },
+          "seconds": 31.24
+        },
+        "D09_wrong_team": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            },
+            "b": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            }
+          },
+          "seconds": 0.54
+        },
+        "D09_no_secret_disclosure": {
+          "status": "pass",
+          "evidence": {
+            "inspected": [
+              "broker-a",
+              "broker-b",
+              "sail-a",
+              "sail-b"
+            ],
+            "surfaces": [
+              "actual argv",
+              "actual environment",
+              "logs",
+              "audit"
+            ],
+            "artifacts": "final redaction/validation remains mandatory; no metadata dumps uploaded"
+          },
+          "seconds": 0.17
+        },
+        "D09_human_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.583462739999959,
+            "human_status": "PERMISSION_DENIED",
+            "another_team_a_human_admission": "OK",
+            "team_a_broker_continues": true
+          },
+          "seconds": 3.1
+        },
+        "D09_trino_ordinary_renewal": {
+          "status": "fail",
+          "error": "Readiness timeout (10s): None",
+          "seconds": 10.59
+        },
+        "D09_trino_enforcing_renewal": {
+          "status": "pass",
+          "seconds": 1.26
+        }
+      },
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "pass",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "trino_renewal": {
+        "0": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796291441588,
+          "query_finished_ms": 1796291441611,
+          "query_response": {
+            "error": {
+              "message": "Failed to load view 'a'",
+              "errorCode": 84148237,
+              "errorName": "ICEBERG_CATALOG_ERROR",
+              "errorType": "EXTERNAL",
+              "failureInfo": {
+                "type": "io.trino.spi.TrinoException",
+                "message": "Failed to load view 'a'",
+                "cause": {
+                  "type": "org.apache.iceberg.exceptions.RESTException",
+                  "message": "Unable to process (code: 400, type: BadRequest): null",
+                  "suppressed": [],
+                  "stack": [
+                    "org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:390)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:361)",
+                    "org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:242)",
+                    "org.apache.iceberg.rest.HTTPClient.handleResponse(HTTPClient.java:367)",
+                    "org.apache.iceberg.rest.HTTPClient.lambda$execute$1(HTTPClient.java:325)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:247)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:188)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:321)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:299)",
+                    "org.apache.iceberg.rest.BaseHTTPClient.postForm(BaseHTTPClient.java:148)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.fromCredential(OAuth2Util.java:661)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.newSessionFromCredential(OAuth2Manager.java:265)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.lambda$maybeCreateChildSession$4(OAuth2Manager.java:239)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$0(BoundedLocalCache.java:2906)",
+                    "java.base/java.util.concurrent.ConcurrentHashMap.compute(Unknown Source)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2904)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2896)",
+                    "com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:145)",
+                    "com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:63)",
+                    "org.apache.iceberg.rest.auth.AuthSessionCache.cachedSession(AuthSessionCache.java:88)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.maybeCreateChildSession(OAuth2Manager.java:237)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.contextualSession(OAuth2Manager.java:143)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:58)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:38)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1613)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1597)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:858)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                    "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                    "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                    "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                    "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                    "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                    "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                    "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Table.accept(Table.java:70)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Query.accept(Query.java:130)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                    "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                    "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                    "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                    "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                    "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                    "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                    "java.base/java.lang.Thread.run(Unknown Source)"
+                  ],
+                  "errorInfo": {
+                    "code": 65536,
+                    "name": "GENERIC_INTERNAL_ERROR",
+                    "type": "INTERNAL_ERROR"
+                  }
+                },
+                "suppressed": [],
+                "stack": [
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:864)",
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                  "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                  "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                  "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                  "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                  "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                  "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                  "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Table.accept(Table.java:70)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Query.accept(Query.java:130)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                  "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                  "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                  "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                  "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                  "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                  "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                  "java.base/java.lang.Thread.run(Unknown Source)"
+                ],
+                "errorInfo": {
+                  "code": 84148237,
+                  "name": "ICEBERG_CATALOG_ERROR",
+                  "type": "EXTERNAL"
+                }
+              }
+            }
+          },
+          "rauthy_events": [
+            {
+              "id": "EmKwUjZi",
+              "timestamp_ms": 1796289878928,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ]
+        },
+        "1": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796292409470,
+          "query_finished_ms": 1796292409991,
+          "query_response": {
+            "rows": [
+              [
+                2
+              ]
+            ]
+          },
+          "rauthy_events": [
+            {
+              "id": "I8xlsFFg",
+              "timestamp_ms": 1796291465251,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "PSGPu9j0",
+              "timestamp_ms": 1796291469326,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "FflYKhbN",
+              "timestamp_ms": 1796292275046,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ],
+          "token_exchange_400": [],
+          "first_token_expires_at_ms": 1796292365251
+        }
+      },
+      "derived_query_timing": {
+        "0": {
+          "query_age_s": 1562.66,
+          "query_began_after_first_ttl": true
+        },
+        "1": {
+          "query_age_s": 944.219,
+          "query_began_after_first_ttl": true
+        }
+      },
+      "measurement_error_count": 8,
+      "measurement_error_summaries": [
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 0,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 1,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 2,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 3,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 4,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 5,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 6,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        },
+        {
+          "engine": "Trino",
+          "concurrency": 1,
+          "attempt": 7,
+          "errorName": "ICEBERG_CATALOG_ERROR",
+          "message": "Failed to load view 'a'",
+          "cause": "Unable to process (code: 400, type: BadRequest): null"
+        }
+      ],
+      "full_measurement_bodies": "reports/t13/phase-d09/results.json: measurement_errors (native artifact)",
+      "artifact_log_inspection": {
+        "rauthy_token_exchange_refusal_lines": 0,
+        "note": "artifact inspection; ordinary automatic log check was not reached after missing-renewal timeout"
+      },
+      "sail_initial": {
+        "a": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.08957172099985655
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.22488210200003778
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.1509330050000699
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 331,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 332,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 333,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 335,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 336,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 337,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796290782,
+          "captured_at": 1796289888.1562629
+        },
+        "b": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.17322760100000778
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.21827728600010232
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.14275404299996808
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 340,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 341,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 342,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 344,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 345,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 346,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796290783,
+          "captured_at": 1796289891.4558146
+        }
+      },
+      "sail_after_replacement": {
+        "status": "blocked",
+        "evidence": {
+          "verdict": "BLOCKED",
+          "teams": {
+            "a": {
+              "catalog_identity": "d1-reader",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.17,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.18,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.15,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 443,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 444,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 445,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  },
+                  {
+                    "id": 447,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 448,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 449,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [
+                  {
+                    "captured_at": 1796291422.3633478,
+                    "status": 200,
+                    "operation": "REST.POST.BUCKET",
+                    "bucket": "",
+                    "key": "",
+                    "error_code": "",
+                    "remote_ip": "172.18.0.1"
+                  },
+                  {
+                    "captured_at": 1796291422.6156654,
+                    "status": 200,
+                    "operation": "REST.POST.BUCKET",
+                    "bucket": "",
+                    "key": "",
+                    "error_code": "",
+                    "remote_ip": "172.18.0.1"
+                  }
+                ],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f333-75c6-a3fa-23c45a80c7b6"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f141-7591-92e8-2dfe1937e8cd"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f2d2-75e3-95f3-8f046d380f14"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f7f1-72c6-b57a-0acab5330378"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23b37-f141-7591-92e8-2dfe1937e8cd",
+                  "people": "01a23b37-f7f1-72c6-b57a-0acab5330378"
+                }
+              }
+            },
+            "b": {
+              "catalog_identity": "d1-peer",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.1,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.18,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.23,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 452,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 453,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 454,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  },
+                  {
+                    "id": 456,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 457,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 458,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": {
+                      "refusal_code": "path_encoding_ambiguous"
+                    }
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f141-7591-92e8-2dfe1937e8cd"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f2d2-75e3-95f3-8f046d380f14"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f7f1-72c6-b57a-0acab5330378"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23b37-f394-76e0-bdbb-6a449a096fea"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23b37-f141-7591-92e8-2dfe1937e8cd",
+                  "people": "01a23b37-f7f1-72c6-b57a-0acab5330378"
+                }
+              }
+            }
+          }
+        },
+        "seconds": 8.98,
+        "reason": "Expected BLOCKED: Sail 0.7.3 does not use vended credentials; no static key given."
+      },
+      "provenance": {
+        "postgresql-lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "seaweedfs-ubi": {
+          "status": "pass",
+          "revision": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "trino-ubi": {
+          "status": "pass",
+          "revision": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "sail-ubi": {
+          "status": "pass",
+          "revision": "e96e068f926b8fecb3939e953389685ee4780032",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "nginx-ubi": {
+          "status": "pass",
+          "revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "rauthy-ubi": {
+          "status": "pass",
+          "revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "architecture": "arm64",
+          "cache_hit": true
+        },
+        "datopsis-authz": {
+          "status": "pass",
+          "revision": "46ddafe3e13ecf9b9a2f384818b0bee13f899832",
+          "architecture": "arm64",
+          "cache_hit": false
+        }
+      },
+      "enforcing_effective_configuration": [
+        "2026-12-03T09:51:02.676Z\tINFO\tmain\tio.trino.bootstrap.catalog.iceberg\ticeberg.rest-catalog.oauth2.token-exchange-enabled                            true              false                                            Controls whether to use the token exchange flow to acquire new tokens"
+      ]
+    }
+  }
+}
