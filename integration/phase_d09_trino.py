@@ -101,9 +101,10 @@ def verify_renewal(events, ttl_s, query_at_ms, query_finished_ms, response, exch
 
 
 class Renewal:
-    def __init__(self, common):
+    def __init__(self, common, diagnostics=None):
         self.common = common
         self.instances = []
+        self.diagnostics = diagnostics
 
     def start(self, module, original, catalog, key, tokens, *args, **kwargs):
         provider = catalog.provider
@@ -114,6 +115,9 @@ class Renewal:
         assert type(ttl) is int and 0 < ttl <= 900, "invalid Rauthy catalog-client TTL"
         started_ms = time.time_ns() // 1_000_000
         previous_write = module.write
+        endpoint = (
+            self.diagnostics.endpoint(provider, len(self.instances)) if self.diagnostics else None
+        )
 
         def write(path, data):
             if (
@@ -122,6 +126,14 @@ class Renewal:
                 and isinstance(data, str)
             ):
                 data = client_credentials_only(data)
+                if endpoint and rest_catalog(data):
+                    key = "iceberg.rest-catalog.oauth2.server-uri="
+                    assert data.count(key) == 1
+                    data = re.sub(re.escape(key) + r"[^\n]+", key + endpoint, data)
+            if self.diagnostics and path.name == "node.properties":
+                from phase_d09_diagnostics import OAUTH_LOG
+
+                previous_write(path.parent / "log.properties", OAUTH_LOG)
             return previous_write(path, data)
 
         with patch.object(module, "write", write):

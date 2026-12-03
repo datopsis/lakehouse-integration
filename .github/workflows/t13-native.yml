@@ -150,6 +150,8 @@ jobs:
         run: |
           set -euo pipefail
           .venv/bin/python integration/phase_d09.py 2>&1 | tee reports/t13-phase-d09.log
+        env:
+          D09_DIAGNOSTIC: ${{ github.event.inputs.d09_diagnostic || 'false' }}
       - name: Redact diagnostics and remove services
         id: cleanup
         if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}

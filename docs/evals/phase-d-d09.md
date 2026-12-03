@@ -1,5 +1,29 @@
 # D09 token broker integration (on demand)
 
+## Coordinator diagnostic follow-up (pending one dispatch)
+
+The manual `d09_diagnostic` boolean defaults to false. Only the requested
+`phase-d09` diagnostic dispatch enables raw catalog proxy request logging, an
+allowlisted Trino token-endpoint observer, and recovery probes after the existing
+ordinary measurement and renewal gates. No assertion, owner source or required
+path changes. Prior evidence below remains evidence of the original direct hop.
+
+Catalog nginx logs only method, `$request_uri` (including still-encoded path and
+query), and status. Token nginx logs only time, instance port, allowlisted grant
+type and downstream/upstream status; it forwards the Authorization/body unchanged
+and verifies Rauthy's TLS certificate/name. Issuer and JWKS URLs remain direct.
+The extra token hop changes the outage error surface: nginx 502 during a stopped
+Rauthy is a proxy transport failure, not a Rauthy HTTP response. This dispatch is
+diagnostic evidence, not replacement qualification. Only audited OAuth2Util and
+OAuth2Manager logger categories are enabled; no HTTP wire/header/body tracing.
+
+The ordinary failed gate is saved before diagnostic queries using the retained
+identity, a new human identity/session, and a restarted ordinary process. None of
+those observations can replace a gate result. D3 subsequently removes that
+ordinary process and starts its separate enforcing instance as before. Both
+native CPUs run the same complete profile. Detailed upstream analysis and
+proposed fixes will be saved only in the owner's private report.
+
 ## Combined dispatch: exact refusal code and post-refresh Trino results
 
 **One combined dispatch completed. The enforcing Trino renewal control passes

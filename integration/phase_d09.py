@@ -21,6 +21,7 @@ import phase_d1 as d1
 import phase_d2 as d2
 import phase_d3 as d3
 from phase_d09_capture import Capture
+from phase_d09_diagnostics import Diagnostics
 from phase_d09_trino import Renewal, observation_access
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -686,6 +687,7 @@ def main():
     }
     d1.BLOCKED = d3.BLOCKED
     common, s1 = auth_fixture.load("phase-d09")
+    diagnostics = Diagnostics(common) if os.environ.get("D09_DIAGNOSTIC") == "true" else None
     brokers = []
     original_config = s1.Rauthy.config_rauthy
     original_profile = d1.storage_profile
@@ -851,6 +853,11 @@ def main():
                 "s3_request_status": capture.since(since),
                 "broker_token_exp": broker.claims(broker.read(team))["exp"],
                 "captured_at": time.time(),
+                "catalog_raw_requests": diagnostics.logs(
+                    c.catalog.proxy, lambda s: '"request_uri":' in s, since=since
+                )
+                if diagnostics
+                else [],
             }
         c.results["d09_sail_initial"] = initial
         c.save()
@@ -864,7 +871,7 @@ def main():
     import auth_trino
 
     trino_logins = []
-    renewal = Renewal(common)
+    renewal = Renewal(common, diagnostics)
     original_trino_start = auth_trino.start
 
     def trino_start(catalog, key, tokens, *args, **kwargs):
@@ -888,10 +895,27 @@ def main():
         return None
 
     def ordinary_renewal(common, c):
+        head = (
+            int(brokers[0].sql("SELECT COALESCE(max(id),0) FROM authz_audit;"))
+            if diagnostics
+            else 0
+        )
         c.record("D09_trino_ordinary_renewal", lambda: renewal.check(0, c))
+        if not diagnostics:
+            return
+        # Acceptance results above are immutable. Recovery observations are
+        # diagnostic only, immediately before D3 removes the ordinary engine.
+        try:
+            diagnostics.snapshot(c, "ordinary_post_gate", brokers[0], head)
+            diagnostics.recovery(renewal, c, brokers[0])
+        except Exception as exc:
+            c.results.setdefault("d09_diagnostic", {})["capture_error"] = common.clean(str(exc))
+            c.save()
 
     def enforcing_renewal(common, c):
         c.record("D09_trino_enforcing_renewal", lambda: renewal.check(1, c))
+        if diagnostics:
+            diagnostics.snapshot(c, "enforcing_post_gate", brokers[0])
 
     d3.AFTER_TRINO_MEASUREMENTS = ordinary_renewal
     d3.AFTER_ENGINE_EXPIRY = enforcing_renewal
@@ -900,6 +924,9 @@ def main():
     d3.DIAGNOSTICS = True
     d3.DIAG_EXTRA = capture.since
     d3.TEAM_TOKENS = lambda c: {}
+    import catalog as catalog_module
+
+    catalog_run = catalog_module.run
     try:
         with (
             patch.object(s1.Rauthy, "config_rauthy", lambda p: configure(p, original_config)),
@@ -908,6 +935,15 @@ def main():
             patch.object(auth_sail, "container", debug_container),
             patch.object(auth_trino, "start", trino_start),
             patch.object(fixture, "container", captured_container),
+            patch.object(
+                catalog_module,
+                "run",
+                lambda *args, **kwargs: (
+                    diagnostics.catalog_run(catalog_run, *args, **kwargs)
+                    if diagnostics
+                    else catalog_run(*args, **kwargs)
+                ),
+            ),
         ):
             d1.run_d1(
                 common, s1, extension=d3.extension, storage_hook=d2.METER.start, suite="phase-d09"

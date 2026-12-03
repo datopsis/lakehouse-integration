@@ -9,6 +9,10 @@ on:
         type: choice
         options: [t13, phase-d1, phase-d2, phase-d3, phase-d09]
         default: t13
+      d09_diagnostic:
+        description: D09 metadata-only capture and post-gate recovery probes (no qualification)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
