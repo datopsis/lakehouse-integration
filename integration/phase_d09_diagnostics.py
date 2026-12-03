@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import time
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 CATALOG_LOG = """    log_format d09_raw escape=json
@@ -63,6 +64,9 @@ events { worker_connections 128; }
 http {
     client_body_temp_path /tmp/body;
     proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/nginx-fastcgi;
+    uwsgi_temp_path /tmp/nginx-uwsgi;
+    scgi_temp_path /tmp/nginx-scgi;
     client_body_buffer_size 16k;
     client_max_body_size 16k;
     map $request_body $grant {
@@ -83,6 +87,7 @@ class Diagnostics:
         self.common = common
         self.started = False
         self.ports = []
+        self.startup_failure = None
 
     def catalog_run(self, original, *args, **kwargs):
         # CedarCatalog has already copied the pin's profile into a writable
@@ -99,25 +104,63 @@ class Diagnostics:
         return original(*args, **kwargs)
 
     def endpoint(self, provider, index):
+        if self.startup_failure:
+            raise RuntimeError(self.startup_failure)
         if not self.started:
-            from fixture import container, leaf
+            import fixture
 
             directory = self.common.WORK / "d09-token-observer"
             directory.mkdir()
             config = directory / "nginx.conf"
             config.write_text(token_config(provider.discovery["token_endpoint"]))
             config.chmod(0o444)
-            container(
-                "d09-token-observer",
-                "localhost/nginx-ubi:integration",
-                ["-c", "/config/nginx.conf", "-g", "daemon off;"],
-                network=self.common.NETWORK,
-                mounts=[
-                    (directory, "/config"),
-                    (leaf("d09-token"), "/tls"),
-                    (provider.ca, "/ca/ca.pem"),
-                ],
-                extra=["--network-alias", "d09-token"],
+            try:
+                # The shared launcher registers its name automatically. Defer
+                # runner hostname registration until the process/config check;
+                # Docker's network aliases are still created normally.
+                with patch.object(fixture, "host"):
+                    fixture.container(
+                        "d09-token-observer",
+                        "localhost/nginx-ubi:integration",
+                        ["-c", "/config/nginx.conf", "-g", "daemon off;"],
+                        network=self.common.NETWORK,
+                        mounts=[
+                            (directory, "/config"),
+                            (fixture.leaf("d09-token"), "/tls"),
+                            (provider.ca, "/ca/ca.pem"),
+                        ],
+                        extra=["--network-alias", "d09-token"],
+                    )
+                state = json.loads(
+                    self.common.run(
+                        "docker", "inspect", "--format", "{{json .State}}", "d09-token-observer"
+                    )
+                )
+                if state.get("Running") is not True:
+                    raise RuntimeError("token observer exited before hostname registration")
+                self.common.run(
+                    "docker",
+                    "exec",
+                    "d09-token-observer",
+                    "nginx",
+                    "-t",
+                    "-c",
+                    "/config/nginx.conf",
+                )
+            except Exception as exc:
+                from phase_d3 import sanitized_measurement_response
+
+                self.startup_failure = sanitized_measurement_response(str(exc), self.common.clean)
+                self.common.save(
+                    "d09-token-observer-startup.json",
+                    {
+                        "error": self.startup_failure,
+                        "logs": self.logs("d09-token-observer", lambda _: True),
+                    },
+                )
+                raise RuntimeError(self.startup_failure) from exc
+            self.common.save(
+                "d09-token-observer-startup.json", {"running": True, "nginx_config_test": "pass"}
             )
             self.common.host("d09-token-observer", "d09-token")
             self.common.wait(

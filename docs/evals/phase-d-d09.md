@@ -1,5 +1,29 @@
 # D09 token broker integration (on demand)
 
+## Approved observer correction; awaiting the coordinator's authz SHA
+
+The coordinator approved restoring the diagnostic observer's private nginx temp
+paths and checking startup before hostname registration. FastCGI, uWSGI and SCGI
+temporary paths now use the existing private `/tmp` tmpfs, alongside client-body
+and proxy temporary paths. Read-only root, verified TLS, header/body forwarding
+and the metadata-only log format remain unchanged.
+
+The shared launcher's automatic runner hostname registration is deferred for
+this observer. The fixture checks that the container is running and runs
+`nginx -t -c /config/nginx.conf` inside it before registering the TLS hostname.
+Startup failures retain sanitized logs and the original error; a later setup
+attempt reports that failure instead of a misleading directory-exists error.
+Mocked unit checks cover exited processes, invalid nginx configuration, startup
+ordering and all five temp-path families under the writable private tmpfs.
+No runtime qualification is claimed for this correction yet.
+
+No new authz pin or dispatch is included. The next coordinator-supplied SHA will
+be repinned before ONE combined diagnostic dispatch, observing where Sail stops
+after the gateway and the ordinary Trino post-outage timeline/recovery. Existing
+acceptance assertions, engine/authz source, main/required configuration and
+`images.lock.json` remain unchanged. The earlier failed diagnostic below remains
+historical evidence, including its unverified Trino observations.
+
 ## Coordinator diagnostic dispatch: partial result, observer startup failure
 
 [The one requested diagnostic dispatch 47090116276](https://github.com/datopsis/lakehouse-integration/actions/runs/47090116276)
