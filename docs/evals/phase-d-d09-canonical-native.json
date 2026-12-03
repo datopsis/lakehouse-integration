@@ -1,0 +1,3165 @@
+{
+  "run": "https://github.com/datopsis/lakehouse-integration/actions/runs/47110686445",
+  "integration_head": "37e6221c3e04b5e43b95fa92027eab76aa94022d",
+  "authz_pin": "05a45e2c67de62605cf53aa6bf13625aa824c783",
+  "combined_diagnostic_dispatch_count": 1,
+  "overall": "FAIL",
+  "cpus": {
+    "amd64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47110686445/job/144268349441",
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "pass",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "reported_summary": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "pass",
+        "D09_sail_token_file_reread": "blocked"
+      },
+      "broker_cases": {
+        "D09_provisioning": {
+          "status": "pass",
+          "evidence": {
+            "uid": 10001,
+            "tmpfs": "per team, 64 KiB, broker rw; Sail directory ro",
+            "audit": "separate SELECT/INSERT-only login per broker",
+            "secrets": "private 0400 files",
+            "renewal_principals": {
+              "a": "oidc~1HrJ63tV5iMISlxIv6dYqELA",
+              "b": "oidc~QOtqOoTRAj2iacLgzwKzKj0u"
+            },
+            "clock": "measured shared-kernel clocks, fresh signed observations; not production NTP qualification"
+          },
+          "seconds": 1.48
+        },
+        "D09_real_machine_claims": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-reader",
+                "aud": "d1-reader",
+                "azp": "d1-reader",
+                "iat": 1796304227,
+                "exp": 1796305127
+              },
+              "verified_catalog_control": 200
+            },
+            "b": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-peer",
+                "aud": "d1-peer",
+                "azp": "d1-peer",
+                "iat": 1796304227,
+                "exp": 1796305127
+              },
+              "verified_catalog_control": 200
+            }
+          },
+          "seconds": 0.19
+        },
+        "D09_replacement_before_expiry": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "old_exp": 1796305127,
+              "new_exp": 1796305727,
+              "observed_at": 1796304827.2327745,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "b": {
+              "old_exp": 1796305127,
+              "new_exp": 1796305727,
+              "observed_at": 1796304827.8412778,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "concurrent_readers": {
+              "samples": {
+                "a": 115389,
+                "b": 115400
+              },
+              "whole_old_and_new_only": true,
+              "readers_per_team": 2
+            }
+          },
+          "seconds": 590.05
+        },
+        "D09_receiver_expiry_outage_recovery": {
+          "status": "pass",
+          "evidence": {
+            "expired_status": {
+              "a": 403,
+              "b": 403
+            },
+            "fresh_control": 200,
+            "old_exp": {
+              "a": 1796305727,
+              "b": 1796305727
+            },
+            "new_exp": {
+              "a": 1796306635,
+              "b": 1796306635
+            },
+            "outage": "real Rauthy container stopped; no publication or extension"
+          },
+          "seconds": 907.91
+        },
+        "D09_renewal_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.42417693700008385,
+            "unchanged_old_exp": 1796306635,
+            "team_b_continues": true,
+            "in_flight": "genuine Rauthy grant acquired; publication refused after live group removal",
+            "publication_intents_after_removal": 0,
+            "restored_control": 200
+          },
+          "seconds": 31.3
+        },
+        "D09_wrong_team": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            },
+            "b": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            }
+          },
+          "seconds": 0.52
+        },
+        "D09_no_secret_disclosure": {
+          "status": "pass",
+          "evidence": {
+            "inspected": [
+              "broker-a",
+              "broker-b",
+              "sail-a",
+              "sail-b"
+            ],
+            "surfaces": [
+              "actual argv",
+              "actual environment",
+              "logs",
+              "audit"
+            ],
+            "artifacts": "final redaction/validation remains mandatory; no metadata dumps uploaded"
+          },
+          "seconds": 0.26
+        },
+        "D09_human_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.5418123370000103,
+            "human_status": "PERMISSION_DENIED",
+            "another_team_a_human_admission": "OK",
+            "team_a_broker_continues": true
+          },
+          "seconds": 3.24
+        }
+      },
+      "observer_startup": {
+        "running": true,
+        "nginx_config_test": "pass"
+      },
+      "sail": {
+        "a": {
+          "initial": {
+            "queries": {
+              "transport": {
+                "status": "OK",
+                "detail": "",
+                "seconds": 0.16823762199987868
+              },
+              "unprotected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.5078793269999551
+              },
+              "protected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.23463702400022157
+              }
+            },
+            "catalog_raw_requests": [
+              "2026-12-03T13:23:52.762822891Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:23:52.898484207Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:23:53.007179309Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:23:53.089547869Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:23:53.727756340Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:23:53.769756449Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:23:53.811758515Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:23:53.856245249Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people\",\"status\":200}"
+            ],
+            "audit": {
+              "principals": [
+                "oidc~d1-reader"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 342,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305132,
+                    "correlation_id": "1796304232808330416-1-6",
+                    "clock_evidence_id": "33c40092-5603-4176-82bc-5913172ce16d",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "5b97b691-3562-44b6-bbae-fb2bd5b3a369"
+                  }
+                },
+                {
+                  "id": 352,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305132,
+                    "correlation_id": "1796304232930756661-1-7",
+                    "clock_evidence_id": "33c40092-5603-4176-82bc-5913172ce16d",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "33c40092-5603-4176-82bc-5913172ce16d"
+                  }
+                },
+                {
+                  "id": 362,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305133,
+                    "correlation_id": "1796304233040343210-1-8",
+                    "clock_evidence_id": "33c40092-5603-4176-82bc-5913172ce16d",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "33c40092-5603-4176-82bc-5913172ce16d"
+                  }
+                },
+                {
+                  "id": 369,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 373,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 377,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "broker_token_exp": 1796305127,
+            "s3_request_status": [
+              {
+                "captured_at": 1796304232.8616583,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304232.958192,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304233.062534,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              }
+            ]
+          },
+          "late": {
+            "queries": {
+              "transport_control": {
+                "status": "OK",
+                "seconds": 0.23,
+                "detail": "",
+                "rows": 1
+              },
+              "unprotected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.42,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              },
+              "protected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.27,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              }
+            },
+            "audit": {
+              "principals": [
+                "oidc~d1-reader"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 534,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306670,
+                    "correlation_id": "1796305770428673837-1-14",
+                    "clock_evidence_id": "1c033b8c-2e09-4bef-b6d2-9696ae2bafa8",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "aa4a82ee-83d6-476d-99a8-942419d4da24"
+                  }
+                },
+                {
+                  "id": 544,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306670,
+                    "correlation_id": "1796305770505898563-1-15",
+                    "clock_evidence_id": "1c033b8c-2e09-4bef-b6d2-9696ae2bafa8",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "1c033b8c-2e09-4bef-b6d2-9696ae2bafa8"
+                  }
+                },
+                {
+                  "id": 554,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306670,
+                    "correlation_id": "1796305770580414692-1-16",
+                    "clock_evidence_id": "1c033b8c-2e09-4bef-b6d2-9696ae2bafa8",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "1c033b8c-2e09-4bef-b6d2-9696ae2bafa8"
+                  }
+                },
+                {
+                  "id": 561,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 565,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 569,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "credentials_issued_to_team": 3
+          }
+        },
+        "b": {
+          "initial": {
+            "queries": {
+              "transport": {
+                "status": "OK",
+                "detail": "",
+                "seconds": 0.20983825300004355
+              },
+              "unprotected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.4407812809999996
+              },
+              "protected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.23810204999995221
+              }
+            },
+            "catalog_raw_requests": [
+              "2026-12-03T13:23:56.561742655Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:23:56.663949194Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:23:56.793091557Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:23:56.867024805Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:23:57.520791524Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:23:57.564843410Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:23:57.607754943Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:23:57.649719082Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people\",\"status\":200}"
+            ],
+            "audit": {
+              "principals": [
+                "oidc~d1-peer"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 391,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305136,
+                    "correlation_id": "1796304236601865645-1-9",
+                    "clock_evidence_id": "445999e1-1f24-448a-bfcb-2bbebe849034",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "445999e1-1f24-448a-bfcb-2bbebe849034"
+                  }
+                },
+                {
+                  "id": 401,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305136,
+                    "correlation_id": "1796304236726098022-1-10",
+                    "clock_evidence_id": "09efb293-2a27-4f69-a957-50db3767c08f",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "445999e1-1f24-448a-bfcb-2bbebe849034"
+                  }
+                },
+                {
+                  "id": 411,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305136,
+                    "correlation_id": "1796304236819181606-1-11",
+                    "clock_evidence_id": "09efb293-2a27-4f69-a957-50db3767c08f",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "09efb293-2a27-4f69-a957-50db3767c08f"
+                  }
+                },
+                {
+                  "id": 418,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 422,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 426,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "broker_token_exp": 1796305127,
+            "s3_request_status": [
+              {
+                "captured_at": 1796304236.63135,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304236.765656,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304236.8405411,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              }
+            ]
+          },
+          "late": {
+            "queries": {
+              "transport_control": {
+                "status": "OK",
+                "seconds": 0.09,
+                "detail": "",
+                "rows": 1
+              },
+              "unprotected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.41,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              },
+              "protected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.28,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              }
+            },
+            "audit": {
+              "principals": [
+                "oidc~d1-peer"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 583,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306673,
+                    "correlation_id": "1796305773095559231-1-17",
+                    "clock_evidence_id": "9380211a-cef5-40ba-aab5-a5b5b956763c",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "9380211a-cef5-40ba-aab5-a5b5b956763c"
+                  }
+                },
+                {
+                  "id": 593,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306673,
+                    "correlation_id": "1796305773170152586-1-18",
+                    "clock_evidence_id": "9380211a-cef5-40ba-aab5-a5b5b956763c",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "9380211a-cef5-40ba-aab5-a5b5b956763c"
+                  }
+                },
+                {
+                  "id": 603,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306673,
+                    "correlation_id": "1796305773326759078-1-19",
+                    "clock_evidence_id": "88329bbe-1f63-4146-960e-922e24621e9e",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "9380211a-cef5-40ba-aab5-a5b5b956763c"
+                  }
+                },
+                {
+                  "id": 610,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 614,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 618,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c12-dc7f-7702-aa6b-3da9f46b2283",
+                      "warehouse": "b331f4fe-ef1c-11f1-8074-4f4127e5624d",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "credentials_issued_to_team": 3
+          }
+        }
+      },
+      "sail_late_encoded_metadata_requests_after_initial_token_expiry": [
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:30.479601435Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:30.554266278Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:30.641537035Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:31.347770305Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:31.389722054Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:31.432141930Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:33.144359825Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:33.292587768Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:33.374824455Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:34.078065557Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:34.114335637Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/b331f4fe%2Def1c%2D11f1%2D8074%2D4f4127e5624d/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:49:34.155720989Z"
+        }
+      ],
+      "sail_scope": "retained Sail processes with fresh Spark clients; no successful object reads or retained SparkSession reread qualification",
+      "token_endpoint_timeline": [
+        {
+          "at_s": 1796304223.569,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        },
+        {
+          "at_s": 1796305038.081,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 504,
+          "upstream_status": "504"
+        },
+        {
+          "at_s": 1796305043.194,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 504,
+          "upstream_status": "504"
+        },
+        {
+          "at_s": 1796305044.353,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305047.873,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305051.777,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305056.449,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305059.522,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305787.9,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305787.926,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305787.947,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305788.01,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305788.076,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305788.109,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305788.178,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305788.263,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305788.994,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305799.565,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796305811.833,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        },
+        {
+          "at_s": 1796305828.166,
+          "port": 8444,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        },
+        {
+          "at_s": 1796306638.078,
+          "port": 8444,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        }
+      ],
+      "ordinary_timeline_summary": {
+        "initial_200_utc": "2026-12-03T13:23:43.569+00:00",
+        "first_proxy_5xx_utc": "2026-12-03T13:37:18.081+00:00",
+        "last_proxy_5xx_utc": "2026-12-03T13:37:39.522+00:00",
+        "proxy_5xx_counts": {
+          "504": 2,
+          "502": 5
+        },
+        "first_rauthy_400_utc": "2026-12-03T13:49:47.900+00:00",
+        "last_rauthy_400_utc": "2026-12-03T13:49:59.565+00:00",
+        "rauthy_400_count": 10,
+        "observed_gap_until_query_requests_s": 728.378,
+        "post_restart_200_utc": "2026-12-03T13:50:11.833+00:00"
+      },
+      "trino_refresh_log_lines": [
+        "2026-12-03T13:23:40.756525103Z \u001b[90m2026-12-03T13:23:40.756Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.credential                                        [REDACTED]        [REDACTED]                                    The credential to exchange for a token in the OAuth2 client credentials flow with the server",
+        "2026-12-03T13:23:40.756528608Z \u001b[90m2026-12-03T13:23:40.756Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.scope                                             ----              openid profile                                The scope which will be used for interactions with the server",
+        "2026-12-03T13:23:40.756531933Z \u001b[90m2026-12-03T13:23:40.756Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.server-uri                                        ----              https://d09-token:8443/auth/v1/oidc/token     The endpoint to retrieve access token from OAuth2 Server",
+        "2026-12-03T13:23:40.756608409Z \u001b[90m2026-12-03T13:23:40.756Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.token                                             [REDACTED]        [REDACTED]                                    The Bearer [REDACTED] which will be used for interactions with the server",
+        "2026-12-03T13:23:40.756613467Z \u001b[90m2026-12-03T13:23:40.756Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.token-exchange-enabled                            true              false                                         Controls whether to use the token exchange flow to acquire new tokens",
+        "2026-12-03T13:23:40.756616451Z \u001b[90m2026-12-03T13:23:40.756Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.token-refresh-enabled                             true              true                                          Controls whether a token should be refreshed if information about its expiration time is available",
+        "2026-12-03T13:23:43.455418506Z \u001b[90m2026-12-03T13:23:43.455Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mQuery-20261203_132343_00000_wgw8t-157\u001b[0m\t\u001b[35morg.apache.iceberg.rest.auth.AuthManagers\u001b[0m\tLoading AuthManager implementation: io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager",
+        "2026-12-03T13:37:18.087395028Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:18.087398874Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:18.087403041Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:18.087406866Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:18.087437483Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:18.087440377Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:18.087479176Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:37:18.088124016Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 504, type: null): <html>\u001b[0m",
+        "2026-12-03T13:37:18.088139430Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:37:18.088166000Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:18.088167883Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:18.088169786Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:18.088171989Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:18.088181233Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:18.088183086Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:23.195958634Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:23.195960347Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:23.195962941Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:23.195968049Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:23.195982391Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:23.195984804Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:23.196006818Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:37:23.196780004Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 504, type: null): <html>\u001b[0m",
+        "2026-12-03T13:37:23.196800696Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:37:23.196820677Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:23.196822399Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:23.196824122Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:23.196826366Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:23.196838344Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:23.196840097Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:24.359298331Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:24.359300955Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:24.359305732Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:24.359308657Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:24.359386945Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:24.359389409Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:24.359407046Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:37:24.360699642Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:37:24.360719783Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:37:24.360752142Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:24.360754685Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:24.360757069Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:24.360760244Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:24.360772432Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:24.360774836Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:27.875367750Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:27.875370294Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:27.875372727Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:27.875375211Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:27.875396263Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:27.875398757Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:27.875416113Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:37:27.875491607Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:37:27.875511387Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:37:27.875541933Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:27.875544527Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:27.875547011Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:27.875549855Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:27.875562314Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:27.875564908Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:31.779130511Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:31.779132904Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:31.779135328Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:31.779137731Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:31.779151212Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:31.779153666Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:31.779178974Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:37:31.779363503Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:37:31.779394219Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:37:31.779423684Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:31.779426368Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:31.779428962Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:31.779431746Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:31.779449863Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:31.779452457Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:36.452837882Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:36.452840385Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:37:36.452842939Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:37:36.452845483Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:36.452863100Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:36.452866194Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:36.452886756Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:37:39.524235537Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:39.524256058Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshExpiredToken(OAuth2Util.java:566)\u001b[0m",
+        "2026-12-03T13:37:39.524259112Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$0(OAuth2Util.java:510)\u001b[0m",
+        "2026-12-03T13:37:39.524276749Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:39.524281286Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:37:39.524301747Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:37:39.525770570Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:37:39.525793344Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:37:39.525826204Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:37:39.525835929Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshExpiredToken(OAuth2Util.java:566)\u001b[0m",
+        "2026-12-03T13:37:39.525838783Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$0(OAuth2Util.java:510)\u001b[0m",
+        "2026-12-03T13:37:39.525851733Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:37:39.525854226Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:38:36.357817483Z \u001b[31mCaused by: java.io.UncheckedIOException: Failed communicating with server: https://rauthy.idp.test:8443/auth/v1/oidc/certs\u001b[0m",
+        "2026-12-03T13:38:36.357832566Z \u001b[31mCaused by: java.net.UnknownHostException: rauthy.idp.test: System error\u001b[0m"
+      ],
+      "scoped_gateway_refusals_at_ordinary_gate": [],
+      "ordinary_recovery_probes": [
+        {
+          "label": "retained_engine_original_identity",
+          "started_at_s": 1796305799.4187043,
+          "finished_at_s": 1796305799.572195,
+          "gateway_refusals": [],
+          "response_summary": {
+            "errorName": "ICEBERG_CATALOG_ERROR",
+            "message": "Failed to load view 'a'",
+            "cause_type": "org.apache.iceberg.exceptions.RESTException",
+            "cause_message": "Unable to process (code: 400, type: BadRequest): null"
+          },
+          "full_response": "native artifact t13/phase-d09/results.json -> d09_diagnostic.ordinary_recovery_probes"
+        },
+        {
+          "label": "retained_engine_fresh_identity_session",
+          "started_at_s": 1796305800.1977825,
+          "finished_at_s": 1796305800.2429628,
+          "gateway_refusals": [],
+          "response_summary": {
+            "errorName": "PERMISSION_DENIED",
+            "message": "Access Denied: Cannot execute query",
+            "cause_type": null,
+            "cause_message": null
+          },
+          "full_response": "native artifact t13/phase-d09/results.json -> d09_diagnostic.ordinary_recovery_probes"
+        },
+        {
+          "label": "restarted_engine_original_identity",
+          "started_at_s": 1796305811.270263,
+          "finished_at_s": 1796305813.71201,
+          "gateway_refusals": [],
+          "response_summary": {
+            "rows": [
+              [
+                2
+              ]
+            ]
+          },
+          "full_response": "native artifact t13/phase-d09/results.json -> d09_diagnostic.ordinary_recovery_probes"
+        }
+      ],
+      "all_history_gateway_refusals_not_attributed_to_credential_fetch": [
+        {
+          "id": 87,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "authorization_missing"
+        },
+        {
+          "id": 246,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "authorization_missing"
+        },
+        {
+          "id": 253,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "authorization_missing"
+        },
+        {
+          "id": 254,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "client_binding_unrecognized"
+        },
+        {
+          "id": 465,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "jwks_unavailable"
+        },
+        {
+          "id": 466,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "token_refresh_throttled"
+        },
+        {
+          "id": 477,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "token_expired"
+        },
+        {
+          "id": 478,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "token_expired"
+        }
+      ],
+      "trino_renewal": {
+        "0": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796305788977,
+          "query_finished_ms": 1796305788996,
+          "query_response": {
+            "error": {
+              "message": "Failed to load view 'a'",
+              "errorCode": 84148237,
+              "errorName": "ICEBERG_CATALOG_ERROR",
+              "errorType": "EXTERNAL",
+              "failureInfo": {
+                "type": "io.trino.spi.TrinoException",
+                "message": "Failed to load view 'a'",
+                "cause": {
+                  "type": "org.apache.iceberg.exceptions.RESTException",
+                  "message": "Unable to process (code: 400, type: BadRequest): null",
+                  "suppressed": [],
+                  "stack": [
+                    "org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:390)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:361)",
+                    "org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:242)",
+                    "org.apache.iceberg.rest.HTTPClient.handleResponse(HTTPClient.java:367)",
+                    "org.apache.iceberg.rest.HTTPClient.lambda$execute$1(HTTPClient.java:325)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:247)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:188)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:321)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:299)",
+                    "org.apache.iceberg.rest.BaseHTTPClient.postForm(BaseHTTPClient.java:148)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.fromCredential(OAuth2Util.java:661)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.newSessionFromCredential(OAuth2Manager.java:265)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.lambda$maybeCreateChildSession$4(OAuth2Manager.java:239)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$0(BoundedLocalCache.java:2906)",
+                    "java.base/java.util.concurrent.ConcurrentHashMap.compute(Unknown Source)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2904)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2896)",
+                    "com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:145)",
+                    "com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:63)",
+                    "org.apache.iceberg.rest.auth.AuthSessionCache.cachedSession(AuthSessionCache.java:88)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.maybeCreateChildSession(OAuth2Manager.java:237)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.contextualSession(OAuth2Manager.java:143)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:58)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:38)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1613)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1597)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:858)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                    "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                    "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                    "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                    "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                    "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                    "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                    "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Table.accept(Table.java:70)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Query.accept(Query.java:130)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                    "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                    "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                    "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                    "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                    "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                    "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                    "java.base/java.lang.Thread.run(Unknown Source)"
+                  ],
+                  "errorInfo": {
+                    "code": 65536,
+                    "name": "GENERIC_INTERNAL_ERROR",
+                    "type": "INTERNAL_ERROR"
+                  }
+                },
+                "suppressed": [],
+                "stack": [
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:864)",
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                  "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                  "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                  "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                  "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                  "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                  "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                  "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Table.accept(Table.java:70)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Query.accept(Query.java:130)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                  "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                  "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                  "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                  "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                  "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                  "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                  "java.base/java.lang.Thread.run(Unknown Source)"
+                ],
+                "errorInfo": {
+                  "code": 84148237,
+                  "name": "ICEBERG_CATALOG_ERROR",
+                  "type": "EXTERNAL"
+                }
+              }
+            }
+          },
+          "rauthy_events": [
+            {
+              "id": "AoQwb1IZ",
+              "timestamp_ms": 1796304223532,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ]
+        },
+        "1": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796306773569,
+          "query_finished_ms": 1796306774132,
+          "query_response": {
+            "rows": [
+              [
+                2
+              ]
+            ]
+          },
+          "rauthy_events": [
+            {
+              "id": "uI3vl7uC",
+              "timestamp_ms": 1796305828127,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "jEgjLdkG",
+              "timestamp_ms": 1796305832198,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "VK7NRrUQ",
+              "timestamp_ms": 1796306638040,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ],
+          "token_exchange_400": [],
+          "first_token_expires_at_ms": 1796306728127
+        }
+      },
+      "measurement_error_count": 8,
+      "full_measurement_bodies": "native artifact t13/phase-d09/results.json -> measurement_errors",
+      "provenance": {
+        "postgresql-lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "architecture": "amd64",
+          "lock_sha256": "fe8ffbabd791386fb4003e3b41621c914fdbb0841d6fbff863467461f4fa75d1",
+          "provenance_errors": []
+        },
+        "lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "architecture": "amd64",
+          "lock_sha256": "ca842ef545b7e380a199d163205b0541f1877b616888cd56c8044e782d5055b3",
+          "provenance_errors": []
+        },
+        "seaweedfs-ubi": {
+          "status": "pass",
+          "revision": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "architecture": "amd64",
+          "lock_sha256": "c581e7c6342adab63916bb9496de81879dc1ceb1c08a98cdb14ea637d8891a7e",
+          "provenance_errors": []
+        },
+        "trino-ubi": {
+          "status": "pass",
+          "revision": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "architecture": "amd64",
+          "lock_sha256": "f881ac53191d5c96a0a973a7035ce97cd21273b29ade1e4d784ebe7d4ed6d3f0",
+          "provenance_errors": []
+        },
+        "sail-ubi": {
+          "status": "pass",
+          "revision": "e96e068f926b8fecb3939e953389685ee4780032",
+          "architecture": "amd64",
+          "lock_sha256": "7b66571efcca5f6e856b5922090ddc9c728489d300f20a12ca93b577ab4b4c38",
+          "provenance_errors": []
+        },
+        "nginx-ubi": {
+          "status": "pass",
+          "revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "architecture": "amd64",
+          "lock_sha256": "5eda00936d279befa19bce2dff5592dbcff3bf6d5067899025dbd431d8a54216",
+          "provenance_errors": []
+        },
+        "rauthy-ubi": {
+          "status": "pass",
+          "revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "architecture": "amd64",
+          "lock_sha256": "5a22e246a95b48dfad27abdf16b0bd8114173c0bd9437ebd1aba8285285c8927",
+          "provenance_errors": []
+        },
+        "datopsis-authz": {
+          "status": "pass",
+          "revision": "05a45e2c67de62605cf53aa6bf13625aa824c783",
+          "architecture": "amd64",
+          "lock_sha256": "00fa6b0b1c181425efeaa210e858ba9badc3351b0c11631fb58e1e1b3890949c",
+          "provenance_errors": []
+        }
+      }
+    },
+    "arm64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47110686445/job/144268348709",
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "pass",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "reported_summary": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "pass",
+        "D09_sail_token_file_reread": "blocked"
+      },
+      "broker_cases": {
+        "D09_provisioning": {
+          "status": "pass",
+          "evidence": {
+            "uid": 10001,
+            "tmpfs": "per team, 64 KiB, broker rw; Sail directory ro",
+            "audit": "separate SELECT/INSERT-only login per broker",
+            "secrets": "private 0400 files",
+            "renewal_principals": {
+              "a": "oidc~6Tq0Nmcs2x3UbTdO2S8K2QNS",
+              "b": "oidc~2QgCpOMIn0sWfzDY7DHJCxUm"
+            },
+            "clock": "measured shared-kernel clocks, fresh signed observations; not production NTP qualification"
+          },
+          "seconds": 1.65
+        },
+        "D09_real_machine_claims": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-reader",
+                "aud": "d1-reader",
+                "azp": "d1-reader",
+                "iat": 1796304507,
+                "exp": 1796305407
+              },
+              "verified_catalog_control": 200
+            },
+            "b": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-peer",
+                "aud": "d1-peer",
+                "azp": "d1-peer",
+                "iat": 1796304508,
+                "exp": 1796305408
+              },
+              "verified_catalog_control": 200
+            }
+          },
+          "seconds": 0.18
+        },
+        "D09_replacement_before_expiry": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "old_exp": 1796305407,
+              "new_exp": 1796306007,
+              "observed_at": 1796305107.6696396,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "b": {
+              "old_exp": 1796305408,
+              "new_exp": 1796306008,
+              "observed_at": 1796305108.1996193,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "concurrent_readers": {
+              "samples": {
+                "a": 115169,
+                "b": 115182
+              },
+              "whole_old_and_new_only": true,
+              "readers_per_team": 2
+            }
+          },
+          "seconds": 589.99
+        },
+        "D09_receiver_expiry_outage_recovery": {
+          "status": "pass",
+          "evidence": {
+            "expired_status": {
+              "a": 403,
+              "b": 403
+            },
+            "fresh_control": 200,
+            "old_exp": {
+              "a": 1796306007,
+              "b": 1796306008
+            },
+            "new_exp": {
+              "a": 1796306915,
+              "b": 1796306915
+            },
+            "outage": "real Rauthy container stopped; no publication or extension"
+          },
+          "seconds": 907.77
+        },
+        "D09_renewal_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.4004376120001325,
+            "unchanged_old_exp": 1796306915,
+            "team_b_continues": true,
+            "in_flight": "genuine Rauthy grant acquired; publication refused after live group removal",
+            "publication_intents_after_removal": 0,
+            "restored_control": 200
+          },
+          "seconds": 31.38
+        },
+        "D09_wrong_team": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            },
+            "b": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            }
+          },
+          "seconds": 0.6
+        },
+        "D09_no_secret_disclosure": {
+          "status": "pass",
+          "evidence": {
+            "inspected": [
+              "broker-a",
+              "broker-b",
+              "sail-a",
+              "sail-b"
+            ],
+            "surfaces": [
+              "actual argv",
+              "actual environment",
+              "logs",
+              "audit"
+            ],
+            "artifacts": "final redaction/validation remains mandatory; no metadata dumps uploaded"
+          },
+          "seconds": 0.24
+        },
+        "D09_human_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.6682366499999262,
+            "human_status": "PERMISSION_DENIED",
+            "another_team_a_human_admission": "OK",
+            "team_a_broker_continues": true
+          },
+          "seconds": 2.78
+        }
+      },
+      "observer_startup": {
+        "running": true,
+        "nginx_config_test": "pass"
+      },
+      "sail": {
+        "a": {
+          "initial": {
+            "queries": {
+              "transport": {
+                "status": "OK",
+                "detail": "",
+                "seconds": 0.2302619740000864
+              },
+              "unprotected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.47343560699982845
+              },
+              "protected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.2605387060000339
+              }
+            },
+            "catalog_raw_requests": [
+              "2026-12-03T13:28:32.875880111Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:28:32.978232846Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:28:33.088386802Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:28:33.222811722Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:28:33.906864459Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:28:33.949132654Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:28:33.980937462Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:28:34.022840593Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people\",\"status\":200}"
+            ],
+            "audit": {
+              "principals": [
+                "oidc~d1-reader"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 342,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305412,
+                    "correlation_id": "1796304512915177988-1-6",
+                    "clock_evidence_id": "0cc8cd08-53e8-439b-9cce-221d65b93615",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "0cc8cd08-53e8-439b-9cce-221d65b93615"
+                  }
+                },
+                {
+                  "id": 352,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305413,
+                    "correlation_id": "1796304513011610714-1-7",
+                    "clock_evidence_id": "0cc8cd08-53e8-439b-9cce-221d65b93615",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "0cc8cd08-53e8-439b-9cce-221d65b93615"
+                  }
+                },
+                {
+                  "id": 362,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305413,
+                    "correlation_id": "1796304513127797386-1-8",
+                    "clock_evidence_id": "c5f7d3c8-1240-4a0f-8569-6a3c2214baf9",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "0cc8cd08-53e8-439b-9cce-221d65b93615"
+                  }
+                },
+                {
+                  "id": 369,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 373,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 377,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "broker_token_exp": 1796305407,
+            "s3_request_status": [
+              {
+                "captured_at": 1796304512.9436765,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304513.04552,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304513.1874895,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              }
+            ]
+          },
+          "late": {
+            "queries": {
+              "transport_control": {
+                "status": "OK",
+                "seconds": 0.2,
+                "detail": "",
+                "rows": 1
+              },
+              "unprotected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.48,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              },
+              "protected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.32,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              }
+            },
+            "audit": {
+              "principals": [
+                "oidc~d1-reader"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 534,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306951,
+                    "correlation_id": "1796306051634551478-1-14",
+                    "clock_evidence_id": "40056282-4028-4a6d-a90d-98e8877514a0",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "40056282-4028-4a6d-a90d-98e8877514a0"
+                  }
+                },
+                {
+                  "id": 544,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306951,
+                    "correlation_id": "1796306051764343705-1-15",
+                    "clock_evidence_id": "531b1bac-86cc-4c78-8ab1-13952f8d6011",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "40056282-4028-4a6d-a90d-98e8877514a0"
+                  }
+                },
+                {
+                  "id": 554,
+                  "principal": "oidc~d1-reader",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306951,
+                    "correlation_id": "1796306051865534388-1-16",
+                    "clock_evidence_id": "531b1bac-86cc-4c78-8ab1-13952f8d6011",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "531b1bac-86cc-4c78-8ab1-13952f8d6011"
+                  }
+                },
+                {
+                  "id": 561,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 565,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 569,
+                  "principal": "oidc~d1-reader",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "credentials_issued_to_team": 3
+          }
+        },
+        "b": {
+          "initial": {
+            "queries": {
+              "transport": {
+                "status": "OK",
+                "detail": "",
+                "seconds": 0.2156287580000935
+              },
+              "unprotected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.5461325549999856
+              },
+              "protected": {
+                "status": "INTERNAL",
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "seconds": 0.32653828999991674
+              }
+            },
+            "catalog_raw_requests": [
+              "2026-12-03T13:28:36.822103807Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:28:36.945840331Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:28:37.046787370Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:28:37.142915123Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a\",\"status\":200}",
+              "2026-12-03T13:28:37.875978129Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+              "2026-12-03T13:28:37.958663230Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:28:38.001857297Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people\",\"status\":200}",
+              "2026-12-03T13:28:38.043880289Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people\",\"status\":200}"
+            ],
+            "audit": {
+              "principals": [
+                "oidc~d1-peer"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 391,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305416,
+                    "correlation_id": "1796304516875056557-1-9",
+                    "clock_evidence_id": "bb238394-de51-47da-bab6-aa59f95f834b",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "6e0c924f-15c0-4697-858b-eee4f0c29bd1"
+                  }
+                },
+                {
+                  "id": 401,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305417,
+                    "correlation_id": "1796304516979870243-1-10",
+                    "clock_evidence_id": "bb238394-de51-47da-bab6-aa59f95f834b",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "bb238394-de51-47da-bab6-aa59f95f834b"
+                  }
+                },
+                {
+                  "id": 411,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 43,
+                    "expires_at": 1796305417,
+                    "correlation_id": "1796304517080529774-1-11",
+                    "clock_evidence_id": "bb238394-de51-47da-bab6-aa59f95f834b",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "bb238394-de51-47da-bab6-aa59f95f834b"
+                  }
+                },
+                {
+                  "id": 418,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 422,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 426,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 43,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 43,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "broker_token_exp": 1796305408,
+            "s3_request_status": [
+              {
+                "captured_at": 1796304516.9111004,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304517.0082278,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              },
+              {
+                "captured_at": 1796304517.1086557,
+                "status": 200,
+                "operation": "REST.POST.BUCKET",
+                "bucket": "",
+                "key": "",
+                "error_code": "",
+                "remote_ip": "172.18.0.1"
+              }
+            ]
+          },
+          "late": {
+            "queries": {
+              "transport_control": {
+                "status": "OK",
+                "seconds": 0.15,
+                "detail": "",
+                "rows": 1
+              },
+              "unprotected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.47,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              },
+              "protected_read": {
+                "status": "INTERNAL",
+                "seconds": 0.26,
+                "detail": "no credentials found in chain. Attempted:\n  Environment: the credential provider was not enabled: environment variable not set\n  Profile: the credential provider was not enabled\n  WebIdentityToken: the credential provider was not enabled: $AWS_WEB_IDENTITY_TOKEN_FILE was not set\n  EcsContainer: the credential provider was not enabled: ECS provider not configured\n  Ec2InstanceMetadata: the credential provider was not enabled: could not communicate with IMDS: dispatch failure: io error: client error (Connect): tcp connect error: Network is unreachable (os error 101)",
+                "rows": 0
+              }
+            },
+            "audit": {
+              "principals": [
+                "oidc~d1-peer"
+              ],
+              "reason_counts": {
+                "cedar_permit": 28,
+                "cedar_default_deny": 12,
+                "catalog_credential_issued": 3,
+                "catalog_issuance_refused": 3
+              },
+              "issuances_or_refusals": [
+                {
+                  "id": 583,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306954,
+                    "correlation_id": "1796306054590207516-1-17",
+                    "clock_evidence_id": "90e03847-0eb3-4ea6-ad64-9a16d1f2c120",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "0fb38276-abf1-4a77-8712-ad843e7dbcbe"
+                  }
+                },
+                {
+                  "id": 593,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306954,
+                    "correlation_id": "1796306054688349314-1-18",
+                    "clock_evidence_id": "90e03847-0eb3-4ea6-ad64-9a16d1f2c120",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "90e03847-0eb3-4ea6-ad64-9a16d1f2c120"
+                  }
+                },
+                {
+                  "id": 603,
+                  "principal": "oidc~d1-peer",
+                  "decision": true,
+                  "reason": "catalog_credential_issued",
+                  "result": {
+                    "revision": 46,
+                    "expires_at": 1796306954,
+                    "correlation_id": "1796306054786008356-1-19",
+                    "clock_evidence_id": "90e03847-0eb3-4ea6-ad64-9a16d1f2c120",
+                    "requested_duration": 900,
+                    "live_profile_checked": false,
+                    "requested_duration_basis": "reviewed_profile_operator_check",
+                    "acquisition_clock_evidence_id": "90e03847-0eb3-4ea6-ad64-9a16d1f2c120"
+                  }
+                },
+                {
+                  "id": 610,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 614,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                },
+                {
+                  "id": 618,
+                  "principal": "oidc~d1-peer",
+                  "decision": false,
+                  "reason": "catalog_issuance_refused",
+                  "result": {
+                    "table": {
+                      "root": "s3://d1-lake/phase-d/01a23c17-125b-765b-b084-2eafefcd5754",
+                      "warehouse": "579c8586-ef1d-11f1-b677-93a5ee270751",
+                      "rule_state": "pending",
+                      "drain_until": 5,
+                      "classification": "enforcing_engine_only",
+                      "policy_revision": 46,
+                      "latest_direct_expiry": 0
+                    },
+                    "refusal_code": "protected_direct_table",
+                    "policy_revision": 46,
+                    "classification_known": true
+                  }
+                }
+              ]
+            },
+            "credentials_issued_to_team": 3
+          }
+        }
+      },
+      "sail_late_encoded_metadata_requests_after_initial_token_expiry": [
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:11.707859838Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:11.830161258Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:11.930269202Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:12.758779342Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:12.811407652Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:12.853868332Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:14.653987735Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:14.751996354Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/a",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:14.867257816Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:15.604359923Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:15.645897689Z"
+        },
+        {
+          "method": "GET",
+          "request_uri": "/catalog/v1/579c8586%2Def1d%2D11f1%2Db677%2D93a5ee270751/namespaces/d1/tables/people",
+          "status": 200,
+          "observed_at": "2026-12-03T13:54:15.687900148Z"
+        }
+      ],
+      "sail_scope": "retained Sail processes with fresh Spark clients; no successful object reads or retained SparkSession reread qualification",
+      "token_endpoint_timeline": [
+        {
+          "at_s": 1796304503.423,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        },
+        {
+          "at_s": 1796305318.079,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 504,
+          "upstream_status": "504"
+        },
+        {
+          "at_s": 1796305323.2,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 504,
+          "upstream_status": "504"
+        },
+        {
+          "at_s": 1796305325.348,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305328.868,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305332.773,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305337.572,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796305340.644,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 502,
+          "upstream_status": "502"
+        },
+        {
+          "at_s": 1796306069.819,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306069.92,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306069.988,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306070.055,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306070.124,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306070.237,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306070.304,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306070.372,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306071.184,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306081.7,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 400,
+          "upstream_status": "400"
+        },
+        {
+          "at_s": 1796306095.904,
+          "port": 8443,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        },
+        {
+          "at_s": 1796306113.851,
+          "port": 8444,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        },
+        {
+          "at_s": 1796306923.146,
+          "port": 8444,
+          "grant": "client_credentials",
+          "status": 200,
+          "upstream_status": "200"
+        }
+      ],
+      "ordinary_timeline_summary": {
+        "initial_200_utc": "2026-12-03T13:28:23.423+00:00",
+        "first_proxy_5xx_utc": "2026-12-03T13:41:58.079+00:00",
+        "last_proxy_5xx_utc": "2026-12-03T13:42:20.644+00:00",
+        "proxy_5xx_counts": {
+          "504": 2,
+          "502": 5
+        },
+        "first_rauthy_400_utc": "2026-12-03T13:54:29.819+00:00",
+        "last_rauthy_400_utc": "2026-12-03T13:54:41.700+00:00",
+        "rauthy_400_count": 10,
+        "observed_gap_until_query_requests_s": 729.175,
+        "post_restart_200_utc": "2026-12-03T13:54:55.904+00:00"
+      },
+      "trino_refresh_log_lines": [
+        "2026-12-03T13:28:20.070799764Z \u001b[90m2026-12-03T13:28:20.069Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.credential                                        [REDACTED]        [REDACTED]                                    The credential to exchange for a token in the OAuth2 client credentials flow with the server",
+        "2026-12-03T13:28:20.070801868Z \u001b[90m2026-12-03T13:28:20.069Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.scope                                             ----              openid profile                                The scope which will be used for interactions with the server",
+        "2026-12-03T13:28:20.070803772Z \u001b[90m2026-12-03T13:28:20.069Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.server-uri                                        ----              https://d09-token:8443/auth/v1/oidc/token     The endpoint to retrieve access token from OAuth2 Server",
+        "2026-12-03T13:28:20.070805660Z \u001b[90m2026-12-03T13:28:20.069Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.token                                             [REDACTED]        [REDACTED]                                    The Bearer [REDACTED] which will be used for interactions with the server",
+        "2026-12-03T13:28:20.070807580Z \u001b[90m2026-12-03T13:28:20.069Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.token-exchange-enabled                            true              false                                         Controls whether to use the token exchange flow to acquire new tokens",
+        "2026-12-03T13:28:20.070809549Z \u001b[90m2026-12-03T13:28:20.069Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mmain\u001b[0m\t\u001b[35mio.trino.bootstrap.catalog.iceberg\u001b[0m\ticeberg.rest-catalog.oauth2.token-refresh-enabled                             true              true                                          Controls whether a token should be refreshed if information about its expiration time is available",
+        "2026-12-03T13:28:23.257124479Z \u001b[90m2026-12-03T13:28:23.256Z\u001b[0m\t\u001b[32mINFO\u001b[0m\t\u001b[36mQuery-20261203_132822_00000_ue5a9-156\u001b[0m\t\u001b[35morg.apache.iceberg.rest.auth.AuthManagers\u001b[0m\tLoading AuthManager implementation: io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager",
+        "2026-12-03T13:41:58.092180502Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:41:58.092182342Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:41:58.092184214Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:41:58.092186182Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:41:58.092209383Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:41:58.092210887Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:41:58.092224335Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:41:58.092259937Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 504, type: null): <html>\u001b[0m",
+        "2026-12-03T13:41:58.092271593Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:41:58.092289546Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:41:58.092291034Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:41:58.092292458Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:41:58.092294162Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:41:58.092301682Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:41:58.092303138Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:03.204705996Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:03.204708404Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:03.204710172Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:03.204711748Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:03.204720397Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:03.204721901Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:03.204741853Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:42:03.204775886Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 504, type: null): <html>\u001b[0m",
+        "2026-12-03T13:42:03.204791270Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:42:03.204815814Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:03.204817278Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:03.204818742Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:03.204820494Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:03.204830199Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:03.204831743Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:05.350089119Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:05.350090615Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:05.350093319Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:05.350095239Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:05.350103496Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:05.350105000Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:05.350115888Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:42:05.350353940Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:42:05.350366780Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:42:05.350400733Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:05.350402197Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:05.350403717Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:05.350405925Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:05.350413301Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:05.350414789Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:08.869944395Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:08.869945923Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:08.869947771Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:08.869949379Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:08.869977188Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:08.869978796Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:08.869989477Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:42:08.870642154Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:42:08.870655274Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:42:08.870674843Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:08.870676427Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:08.870677939Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:08.870680179Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:08.870690459Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:08.870692051Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:12.776986574Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:12.776988014Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:12.776989550Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:12.776991078Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:12.776999534Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:12.777001070Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:12.777417624Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:42:12.779055677Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:42:12.779078974Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:42:12.779095814Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:12.779097278Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:12.779098774Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:12.779100934Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:12.779108487Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:12.779112271Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:17.573934079Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:17.573935975Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.refreshToken(OAuth2Util.java:187)\u001b[0m",
+        "2026-12-03T13:42:17.573937471Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshCurrentToken(OAuth2Util.java:551)\u001b[0m",
+        "2026-12-03T13:42:17.573939103Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$1(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:17.573947399Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:17.573948879Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:17.573959392Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:42:20.645965152Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:20.645990513Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshExpiredToken(OAuth2Util.java:566)\u001b[0m",
+        "2026-12-03T13:42:20.645992241Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$0(OAuth2Util.java:510)\u001b[0m",
+        "2026-12-03T13:42:20.646000633Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:20.646002105Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:42:20.646012602Z \u001b[31mCaused by: com.fasterxml.jackson.core.JsonParseException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\u001b[0m",
+        "2026-12-03T13:42:20.646225040Z \u001b[31morg.apache.iceberg.exceptions.RESTException: Unable to process (code: 502, type: null): <html>\u001b[0m",
+        "2026-12-03T13:42:20.646239529Z \u001b[31m\tat org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)\u001b[0m",
+        "2026-12-03T13:42:20.646256505Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)\u001b[0m",
+        "2026-12-03T13:42:20.646270577Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refreshExpiredToken(OAuth2Util.java:566)\u001b[0m",
+        "2026-12-03T13:42:20.646272249Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$refresh$0(OAuth2Util.java:510)\u001b[0m",
+        "2026-12-03T13:42:20.646280338Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.refresh(OAuth2Util.java:520)\u001b[0m",
+        "2026-12-03T13:42:20.646281810Z \u001b[31m\tat org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.lambda$scheduleTokenRefresh$2(OAuth2Util.java:596)\u001b[0m",
+        "2026-12-03T13:43:14.724166305Z \u001b[31mCaused by: java.io.UncheckedIOException: Failed communicating with server: https://rauthy.idp.test:8443/auth/v1/oidc/certs\u001b[0m",
+        "2026-12-03T13:43:14.724181396Z \u001b[31mCaused by: java.net.UnknownHostException: rauthy.idp.test: System error\u001b[0m"
+      ],
+      "scoped_gateway_refusals_at_ordinary_gate": [],
+      "ordinary_recovery_probes": [
+        {
+          "label": "retained_engine_original_identity",
+          "started_at_s": 1796306081.5859592,
+          "finished_at_s": 1796306081.7229612,
+          "gateway_refusals": [],
+          "response_summary": {
+            "errorName": "ICEBERG_CATALOG_ERROR",
+            "message": "Failed to load view 'a'",
+            "cause_type": "org.apache.iceberg.exceptions.RESTException",
+            "cause_message": "Unable to process (code: 400, type: BadRequest): null"
+          },
+          "full_response": "native artifact t13/phase-d09/results.json -> d09_diagnostic.ordinary_recovery_probes"
+        },
+        {
+          "label": "retained_engine_fresh_identity_session",
+          "started_at_s": 1796306082.4871206,
+          "finished_at_s": 1796306082.5692399,
+          "gateway_refusals": [],
+          "response_summary": {
+            "errorName": "PERMISSION_DENIED",
+            "message": "Access Denied: Cannot execute query",
+            "cause_type": null,
+            "cause_message": null
+          },
+          "full_response": "native artifact t13/phase-d09/results.json -> d09_diagnostic.ordinary_recovery_probes"
+        },
+        {
+          "label": "restarted_engine_original_identity",
+          "started_at_s": 1796306095.2487924,
+          "finished_at_s": 1796306098.2506225,
+          "gateway_refusals": [],
+          "response_summary": {
+            "rows": [
+              [
+                2
+              ]
+            ]
+          },
+          "full_response": "native artifact t13/phase-d09/results.json -> d09_diagnostic.ordinary_recovery_probes"
+        }
+      ],
+      "all_history_gateway_refusals_not_attributed_to_credential_fetch": [
+        {
+          "id": 87,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "authorization_missing"
+        },
+        {
+          "id": 246,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "authorization_missing"
+        },
+        {
+          "id": 253,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "authorization_missing"
+        },
+        {
+          "id": 254,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "client_binding_unrecognized"
+        },
+        {
+          "id": 465,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "jwks_unavailable"
+        },
+        {
+          "id": 466,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "token_refresh_throttled"
+        },
+        {
+          "id": 477,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "token_expired"
+        },
+        {
+          "id": 478,
+          "principal": "unauthenticated",
+          "reason": "catalog_request_refused",
+          "decision": false,
+          "refusal_code": "token_expired"
+        }
+      ],
+      "trino_renewal": {
+        "0": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796306071123,
+          "query_finished_ms": 1796306071188,
+          "query_response": {
+            "error": {
+              "message": "Failed to load view 'a'",
+              "errorCode": 84148237,
+              "errorName": "ICEBERG_CATALOG_ERROR",
+              "errorType": "EXTERNAL",
+              "failureInfo": {
+                "type": "io.trino.spi.TrinoException",
+                "message": "Failed to load view 'a'",
+                "cause": {
+                  "type": "org.apache.iceberg.exceptions.RESTException",
+                  "message": "Unable to process (code: 400, type: BadRequest): null",
+                  "suppressed": [],
+                  "stack": [
+                    "org.apache.iceberg.rest.ErrorHandlers.createRESTException(ErrorHandlers.java:115)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:390)",
+                    "org.apache.iceberg.rest.ErrorHandlers$OAuthErrorHandler.accept(ErrorHandlers.java:361)",
+                    "org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:242)",
+                    "org.apache.iceberg.rest.HTTPClient.handleResponse(HTTPClient.java:367)",
+                    "org.apache.iceberg.rest.HTTPClient.lambda$execute$1(HTTPClient.java:325)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:247)",
+                    "org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:188)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:321)",
+                    "org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:299)",
+                    "org.apache.iceberg.rest.BaseHTTPClient.postForm(BaseHTTPClient.java:148)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util.fetchToken(OAuth2Util.java:242)",
+                    "org.apache.iceberg.rest.auth.OAuth2Util$AuthSession.fromCredential(OAuth2Util.java:661)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.newSessionFromCredential(OAuth2Manager.java:265)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.lambda$maybeCreateChildSession$4(OAuth2Manager.java:239)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$0(BoundedLocalCache.java:2906)",
+                    "java.base/java.util.concurrent.ConcurrentHashMap.compute(Unknown Source)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2904)",
+                    "com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2896)",
+                    "com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:145)",
+                    "com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:63)",
+                    "org.apache.iceberg.rest.auth.AuthSessionCache.cachedSession(AuthSessionCache.java:88)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.maybeCreateChildSession(OAuth2Manager.java:237)",
+                    "org.apache.iceberg.rest.auth.OAuth2Manager.contextualSession(OAuth2Manager.java:143)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:58)",
+                    "io.trino.plugin.iceberg.catalog.rest.SharedSessionOAuth2Manager.contextualSession(SharedSessionOAuth2Manager.java:38)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1613)",
+                    "org.apache.iceberg.rest.RESTSessionCatalog.loadView(RESTSessionCatalog.java:1597)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:858)",
+                    "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                    "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                    "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                    "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                    "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                    "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                    "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                    "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Table.accept(Table.java:70)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                    "io.trino.sql.tree.Query.accept(Query.java:130)",
+                    "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                    "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                    "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                    "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                    "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                    "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                    "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                    "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                    "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                    "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                    "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                    "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                    "java.base/java.lang.Thread.run(Unknown Source)"
+                  ],
+                  "errorInfo": {
+                    "code": 65536,
+                    "name": "GENERIC_INTERNAL_ERROR",
+                    "type": "INTERNAL_ERROR"
+                  }
+                },
+                "suppressed": [],
+                "stack": [
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getIcebergView(TrinoRestCatalog.java:864)",
+                  "io.trino.plugin.iceberg.catalog.rest.TrinoRestCatalog.getView(TrinoRestCatalog.java:820)",
+                  "io.trino.plugin.iceberg.IcebergMetadata.getView(IcebergMetadata.java:3706)",
+                  "io.trino.plugin.base.classloader.ClassLoaderSafeConnectorMetadata.getView(ClassLoaderSafeConnectorMetadata.java:759)",
+                  "io.trino.tracing.TracingConnectorMetadata.getView(TracingConnectorMetadata.java:900)",
+                  "io.trino.metadata.MetadataManager.getViewInternal(MetadataManager.java:1706)",
+                  "io.trino.metadata.MetadataManager.getView(MetadataManager.java:1644)",
+                  "io.trino.metadata.MetadataManager.getRedirectionAwareView(MetadataManager.java:2110)",
+                  "io.trino.tracing.TracingMetadata.getRedirectionAwareView(TracingMetadata.java:1672)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:2427)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitTable(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Table.accept(Table.java:70)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.analyzeFrom(StatementAnalyzer.java:5665)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:3553)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuerySpecification(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.QuerySpecification.accept(QuerySpecification.java:155)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:577)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:1653)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.visitQuery(StatementAnalyzer.java:550)",
+                  "io.trino.sql.tree.Query.accept(Query.java:130)",
+                  "io.trino.sql.tree.AstVisitor.process(AstVisitor.java:27)",
+                  "io.trino.sql.analyzer.StatementAnalyzer$Visitor.process(StatementAnalyzer.java:569)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:529)",
+                  "io.trino.sql.analyzer.StatementAnalyzer.analyze(StatementAnalyzer.java:518)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:98)",
+                  "io.trino.sql.analyzer.Analyzer.analyze(Analyzer.java:87)",
+                  "io.trino.execution.SqlQueryExecution.analyze(SqlQueryExecution.java:288)",
+                  "io.trino.execution.SqlQueryExecution.<init>(SqlQueryExecution.java:222)",
+                  "io.trino.execution.SqlQueryExecution$SqlQueryExecutionFactory.createQueryExecution(SqlQueryExecution.java:893)",
+                  "io.trino.dispatcher.LocalDispatchQueryFactory.lambda$createDispatchQuery$0(LocalDispatchQueryFactory.java:163)",
+                  "io.trino.$gen.Trino_484___Callable.call(Unknown Source)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleTask.runInterruptibly(TrustedListenableFutureTask.java:128)",
+                  "com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:72)",
+                  "com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)",
+                  "java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)",
+                  "java.base/java.lang.Thread.run(Unknown Source)"
+                ],
+                "errorInfo": {
+                  "code": 84148237,
+                  "name": "ICEBERG_CATALOG_ERROR",
+                  "type": "EXTERNAL"
+                }
+              }
+            }
+          },
+          "rauthy_events": [
+            {
+              "id": "ynmsp4Fs",
+              "timestamp_ms": 1796304503384,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ]
+        },
+        "1": {
+          "catalogs": [
+            "iceberg.properties"
+          ],
+          "token_exchange_enabled": false,
+          "actual_rauthy_ttl_s": 900,
+          "query_started_ms": 1796307061915,
+          "query_finished_ms": 1796307062521,
+          "query_response": {
+            "rows": [
+              [
+                2
+              ]
+            ]
+          },
+          "rauthy_events": [
+            {
+              "id": "65WLJx3j",
+              "timestamp_ms": 1796306113814,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "eLsKDcAq",
+              "timestamp_ms": 1796306118565,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            },
+            {
+              "id": "0UBuerBm",
+              "timestamp_ms": 1796306923108,
+              "client": "trino-catalog",
+              "grant_type": "client_credentials"
+            }
+          ],
+          "token_exchange_400": [],
+          "first_token_expires_at_ms": 1796307013814
+        }
+      },
+      "measurement_error_count": 8,
+      "full_measurement_bodies": "native artifact t13/phase-d09/results.json -> measurement_errors",
+      "provenance": {
+        "postgresql-lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "architecture": "arm64",
+          "lock_sha256": "5ba71ef2dd66f68970b8d77b777ed8a62cc69f97eb9c34b3e052140a5d1777e2",
+          "provenance_errors": []
+        },
+        "lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "architecture": "arm64",
+          "lock_sha256": "ca842ef545b7e380a199d163205b0541f1877b616888cd56c8044e782d5055b3",
+          "provenance_errors": []
+        },
+        "seaweedfs-ubi": {
+          "status": "pass",
+          "revision": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "architecture": "arm64",
+          "lock_sha256": "c581e7c6342adab63916bb9496de81879dc1ceb1c08a98cdb14ea637d8891a7e",
+          "provenance_errors": []
+        },
+        "trino-ubi": {
+          "status": "pass",
+          "revision": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "architecture": "arm64",
+          "lock_sha256": "f881ac53191d5c96a0a973a7035ce97cd21273b29ade1e4d784ebe7d4ed6d3f0",
+          "provenance_errors": []
+        },
+        "sail-ubi": {
+          "status": "pass",
+          "revision": "e96e068f926b8fecb3939e953389685ee4780032",
+          "architecture": "arm64",
+          "lock_sha256": "7b66571efcca5f6e856b5922090ddc9c728489d300f20a12ca93b577ab4b4c38",
+          "provenance_errors": []
+        },
+        "nginx-ubi": {
+          "status": "pass",
+          "revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "architecture": "arm64",
+          "lock_sha256": "733d912e914cd94eeefa48da08671f768ee49ea26bcd2762370bc8b5a107552a",
+          "provenance_errors": []
+        },
+        "rauthy-ubi": {
+          "status": "pass",
+          "revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "architecture": "arm64",
+          "lock_sha256": "b5e3b60a546ac7b6f66ff9504f5c6c2eb9f76aebc01e61f542510e6fe46ebd41",
+          "provenance_errors": []
+        },
+        "datopsis-authz": {
+          "status": "pass",
+          "revision": "05a45e2c67de62605cf53aa6bf13625aa824c783",
+          "architecture": "arm64",
+          "lock_sha256": "00fa6b0b1c181425efeaa210e858ba9badc3351b0c11631fb58e1e1b3890949c",
+          "provenance_errors": []
+        }
+      }
+    }
+  }
+}

@@ -1,31 +1,94 @@
 # D09 token broker integration (on demand)
 
-## Approved observer correction and authz PR #20 repin
+## Combined diagnostic with authz PR #20: completed on both native CPUs
 
-The coordinator approved restoring the diagnostic observer's private nginx temp
-paths and checking startup before hostname registration. FastCGI, uWSGI and SCGI
-temporary paths now use the existing private `/tmp` tmpfs, alongside client-body
-and proxy temporary paths. Read-only root, verified TLS, header/body forwarding
-and the metadata-only log format remain unchanged.
+[The ONE combined diagnostic dispatch 47110686445](https://github.com/datopsis/lakehouse-integration/actions/runs/47110686445)
+tested integration `37e6221c3e04b5e43b95fa92027eab76aa94022d` with approved authz
+`05a45e2c67de62605cf53aa6bf13625aa824c783` and observer fix `487a09d`.
+Native [amd64](https://github.com/datopsis/lakehouse-integration/actions/runs/47110686445/job/144268349441)
+and [arm64](https://github.com/datopsis/lakehouse-integration/actions/runs/47110686445/job/144268348709)
+completed the same full profile. [Sanitized evidence](phase-d-d09-canonical-native.json)
+retains raw request metadata, scoped audits, grant/status timelines, refresh log
+lines, post-TTL error responses, recovery summaries and all case statuses.
+Full sanitized measurement/recovery error bodies remain in the native artifact.
 
-The shared launcher's automatic runner hostname registration is deferred for
-this observer. The fixture checks that the container is running and runs
-`nginx -t -c /config/nginx.conf` inside it before registering the TLS hostname.
-Startup failures retain sanitized logs and the original error; a later setup
-attempt reports that failure instead of a misleading directory-exists error.
-Mocked unit checks cover exited processes, invalid nginx configuration, startup
-ordering and all five temp-path families under the writable private tmpfs.
-No runtime qualification is claimed for this correction yet.
+**The overall profile remains RED.** All eight broker cases and strict image
+provenance passed both CPUs. Ordinary post-outage Trino still fails its preserved
+measurement/renewal gates. Sail data consumption remains BLOCKED. No assertion
+was changed, no authz/engine code was edited, and no further dispatch was made.
 
-The coordinator supplied authz PR #20
-`05a45e2c67de62605cf53aa6bf13625aa824c783`, stacked on PR #19, to canonicalize
-unreserved percent-escapes once while preserving dangerous-encoding refusals.
-Only the D09 pin and its exact pin/cache expectations are updated. ONE combined
-diagnostic dispatch will observe where Sail stops after the gateway and the
-ordinary Trino post-outage timeline/recovery; results are pending inspection. Existing
-acceptance assertions, engine/authz source, main/required configuration and
-`images.lock.json` remain unchanged. The earlier failed diagnostic below remains
-historical evidence, including its unverified Trino observations.
+| Observation | amd64 | arm64 |
+| --- | --- | --- |
+| Observer running and `nginx -t` before hostname registration | PASS | PASS |
+| Sail encoded table metadata, both teams/tables | HTTP 200 | HTTP 200 |
+| Sail next engine error | `no credentials found in chain` | Same |
+| Unprotected credential issuance per team, initial / late window | 3 / 3 | 3 / 3 |
+| Protected credential refusal | `protected_direct_table` | Same |
+| Ordinary post-outage measurements | 0/8, error bodies retained | Same |
+| Later query-triggered token endpoint response | Rauthy HTTP 400, client credentials | Same |
+| Fresh human-identity query | OPA `PERMISSION_DENIED`, before catalog | Same |
+| Ordinary process restart recovery | PASS, exact `[[2]]` | PASS, exact `[[2]]` |
+| Separate enforcing Trino post-TTL query (TTL 900 s) | PASS at age 945.442 s | PASS at age 948.101 s |
+| Enforcing later Rauthy CC renewal | Age 809.913 s | Age 809.294 s |
+| Enforcing token-exchange refusal/400 | None | None |
+
+Sail now crosses the gateway with the original `%2D`-encoded warehouse prefix;
+the proxy performs no path rewrite. Both `d1.a` and `d1.people` metadata loads
+return 200 and audits identify `oidc~d1-reader` / `oidc~d1-peer`. There is no
+`path_encoding_ambiguous` refusal in these Sail windows. The next reported engine
+failure is the AWS credential-provider chain (environment/profile/web identity/
+ECS providers unavailable; EC2 IMDS connection fails). Unprotected sessions are
+issued, but successful metadata access does not become an object read. Initial
+S3 audit windows contain only `REST.POST.BUCKET` entries, no object GETs.
+Protected metadata also returns 200; its credential issuance separately remains
+refused with `protected_direct_table`. That policy refusal is preserved.
+
+Late Sail metadata requests also authenticate after the original file token's
+expiry, using retained Sail processes and fresh Spark clients. The evidence
+records those timestamps and original expiries. This supports replacement-file
+use for that request flow; it does not qualify a retained SparkSession or data
+consumption. The existing token-file-reread BLOCKED oracle is unchanged.
+
+All observed Trino token grants are `client_credentials`. During the real IdP
+outage the observer produces two 504s and five 502s per CPU; those are proxy
+connectivity failures, not responses from stopped Rauthy. Trino logs retain
+`refreshCurrentToken`, `refreshExpiredToken` and `scheduleTokenRefresh` frames,
+with exceptions parsing nginx's HTML failure responses. No further observer
+requests appear until the later SQL probes; this is a bounded observation.
+The extra proxy changes the direct-hop outage error surface, so it remains
+diagnostic evidence rather than replacement availability qualification.
+
+| Ordinary token timeline (UTC, response completion) | amd64 | arm64 |
+| --- | --- | --- |
+| Initial CC / 200 | 13:23:43.569 | 13:28:23.423 |
+| First / last outage proxy failure | 13:37:18.081 / 13:37:39.522 | 13:41:58.079 / 13:42:20.644 |
+| Next request, query-triggered CC / 400 | 13:49:47.900 | 13:54:29.819 |
+| Observed request gap | 728.378 s | 729.175 s |
+| Last of ten query-triggered CC / 400 | 13:49:59.565 | 13:54:41.700 |
+| Restarted ordinary engine CC / 200 | 13:50:11.833 | 13:54:55.904 |
+
+The ten HTTP 400 responses per CPU come from the observer's verified TLS Rauthy
+upstream. The SQL cause remains `OAuth2Util.fetchToken` through
+`AuthSession.fromCredential`. No catalog gateway refusal code applies to that
+token-endpoint response; scoped ordinary/recovery audit windows contain no
+catalog request refusal. All-history audit snapshots contain expected negative
+control refusals such as `token_expired`; they must not be attributed to this
+credential-fetch 400.
+
+The ordinary original-identity query remains failed before restart. The
+fresh-human-identity probe gets `Access Denied: Cannot execute query` from OPA
+before reaching the catalog, so fresh catalog-session recovery is **not
+verified**. Restarting the ordinary engine, without changing its configuration,
+restores a successful client-credentials grant and exact query rows. These
+recovery probes occur after the original gates and do not replace their failures.
+Further source analysis and proposed fixes are stored only in the owner's
+private `d09-upstream.md`; no upstream message or corrective code was made.
+
+[Required Integration at the tested runtime head](https://github.com/datopsis/lakehouse-integration/actions/runs/47110668331)
+passed both native CPUs. Local validation passed 92 unit tests, lint, formatting,
+workflow security lint and YAML/JSON/LF checks. Main/T13's omitted Trino setting
+remains the separate follow-up recorded below; required configuration and
+`images.lock.json` remain unchanged. No image/runtime/scanner work ran locally.
 
 ## Coordinator diagnostic dispatch: partial result, observer startup failure
 
