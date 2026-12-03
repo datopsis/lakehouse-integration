@@ -15,5 +15,5 @@
 <path d="M950 240V220H745V205" stroke="#8a6b2f" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
 <rect x="850" y="240" width="205" height="95" rx="8" fill="#fff4dc" stroke="#8a6b2f"/>
 <text x="862" y="261" font-size="13" font-weight="bold">Operator check-profile</text><text x="862" y="283" font-size="12">Own token; outside gateway</text><text x="862" y="304" font-size="12">Deploy + schedule / alerts</text><text x="862" y="325" font-size="12">Requested 900 / live profile</text>
-<text x="28" y="400" font-size="13">Gateway outage = catalog outage; HA required for production. Isolated enforcing Trino needs D3 proof. B and token broker remain future work.</text>
+<text x="28" y="400" font-size="13">Gateway outage = catalog outage; HA required for production. Isolated enforcing Trino: D3 connector listener diagram. B and token broker remain future work.</text>
 </g></svg>

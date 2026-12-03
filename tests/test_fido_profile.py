@@ -17,7 +17,7 @@ import phase_d_build  # noqa: E402
 
 class FidoProfileSelection(unittest.TestCase):
     def test_precheck_and_build_keep_the_main_rauthy_pin_without_acquiring_artifacts(self):
-        for profile in (None, "t13", "phase-d1", "phase-d2"):
+        for profile in (None, "t13", "phase-d1", "phase-d2", "phase-d3"):
             with self.subTest(profile=profile), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 source = root / "verifier"
@@ -29,9 +29,10 @@ class FidoProfileSelection(unittest.TestCase):
                 pins = {"rauthy-ubi": "a" * 40, "datopsis-authz": "c" * 40}
                 (root / "images.lock.json").write_text(json.dumps(pins))
                 (root / "phase-d2.pins.json").write_text(json.dumps({"datopsis-authz": "b" * 40}))
+                (root / "phase-d3.pins.json").write_text(json.dumps({"datopsis-authz": "e" * 40}))
                 with patch.object(phase_d_build, "ROOT", root):
                     build_pins = dict(pins)
-                    if profile == "phase-d2":
+                    if profile in ("phase-d2", "phase-d3"):
                         phase_d_build.apply(build_pins, profile=profile)
                 expected = build_pins["rauthy-ubi"]
                 env = {} if profile is None else {"PROFILE": profile}

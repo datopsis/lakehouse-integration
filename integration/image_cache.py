@@ -158,9 +158,9 @@ if __name__ == "__main__":
 
     assert __debug__
     architecture = native_architecture()
-    if os.environ.get("PROFILE") == "phase-d2":
+    if os.environ.get("PROFILE") in ("phase-d2", "phase-d3"):
         from phase_d_build import apply
 
-        apply(PINS, profile="phase-d2")
+        apply(PINS, profile=os.environ["PROFILE"])
     for output_name, repo in (("rauthy", "rauthy-ubi"), ("authz", "datopsis-authz")):
         print(f"{output_name}=native-image-v1-{architecture}-{repo}-{PINS[repo]}-{recipe_hash()}")
