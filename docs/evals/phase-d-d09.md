@@ -1,28 +1,55 @@
 # D09 token broker integration (on demand)
 
-## Coordinator diagnostic follow-up (pending one dispatch)
+## Coordinator diagnostic dispatch: partial result, observer startup failure
 
-The manual `d09_diagnostic` boolean defaults to false. Only the requested
-`phase-d09` diagnostic dispatch enables raw catalog proxy request logging, an
-allowlisted Trino token-endpoint observer, and recovery probes after the existing
-ordinary measurement and renewal gates. No assertion, owner source or required
-path changes. Prior evidence below remains evidence of the original direct hop.
+[The one requested diagnostic dispatch 47090116276](https://github.com/datopsis/lakehouse-integration/actions/runs/47090116276)
+completed on native amd64 and arm64 at integration
+`49145c42c5b6a1575fde282a07c54a7c303e4d0e`. Both jobs are RED. The
+[extracted evidence](phase-d-d09-diagnostic-native.json) distinguishes the working
+Sail raw-request capture from the failed Trino diagnostic setup. All eight broker
+cases passed again. No second diagnostic dispatch or retry was made.
 
-Catalog nginx logs only method, `$request_uri` (including still-encoded path and
-query), and status. Token nginx logs only time, instance port, allowlisted grant
-type and downstream/upstream status; it forwards the Authorization/body unchanged
-and verifies Rauthy's TLS certificate/name. Issuer and JWKS URLs remain direct.
-The extra token hop changes the outage error surface: nginx 502 during a stopped
-Rauthy is a proxy transport failure, not a Rauthy HTTP response. This dispatch is
-diagnostic evidence, not replacement qualification. Only audited OAuth2Util and
-OAuth2Manager logger categories are enabled; no HTTP wire/header/body tracing.
+Sail's initial team A/B loads were captured with only method, raw `$request_uri`
+and HTTP status in the nginx access format. Table requests have no query string:
 
-The ordinary failed gate is saved before diagnostic queries using the retained
-identity, a new human identity/session, and a restarted ordinary process. None of
-those observations can replace a gate result. D3 subsequently removes that
-ordinary process and starts its separate enforcing instance as before. Both
-native CPUs run the same complete profile. Detailed upstream analysis and
-proposed fixes will be saved only in the owner's private report.
+```text
+amd64:
+GET /catalog/v1/073a69b0%2Def08%2D11f1%2D94fd%2Dc73bd8f0ee13/namespaces/d1/tables/a -> 403
+GET /catalog/v1/073a69b0%2Def08%2D11f1%2D94fd%2Dc73bd8f0ee13/namespaces/d1/tables/people -> 403
+arm64:
+GET /catalog/v1/221c4bc2%2Def08%2D11f1%2D8c0b%2D8bbbdd59dcf8/namespaces/d1/tables/a -> 403
+GET /catalog/v1/221c4bc2%2Def08%2D11f1%2D8c0b%2D8bbbdd59dcf8/namespaces/d1/tables/people -> 403
+```
+
+Both teams produced those exact requests on each CPU. The initial and later
+authz rows again report `path_encoding_ambiguous` before principal admission.
+Detailed upstream interpretation, specification citations and proposed changes
+are stored only in the owner's private `d09-upstream.md`.
+
+The diagnostic token observer exited before hostname registration on both CPUs:
+`mkdir() "/var/cache/nginx/fastcgi_temp" failed (2: No such file or directory)`.
+Consequently `d09-token` readiness failed name resolution, ordinary Trino never
+started, and the enforcing setup later failed because the observer directory
+already existed. Renewal observations and recovery capture then had no retained
+Trino instances. **No token-endpoint timeline, Trino refresh behavior, credential-
+fetch refusal code, fresh-session recovery or restart recovery was verified by
+this dispatch.** Empty observer/refusal lists are not evidence of no refusals.
+This fixture failure does not revise the preceding run's enforcing renewal PASS
+or ordinary post-outage HTTP 400; those remain historical observations.
+
+The `d09_diagnostic` boolean defaults to false. Diagnostic mode alone changes
+catalog access logging, enables the token observer and requests recovery probes
+strictly after ordinary acceptance gates. It forwards Authorization/body without
+rewriting or logging them and verifies upstream TLS. The extra hop would change
+outage failures to distinguishable proxy 502 responses if it were running, so
+this mode is not replacement qualification. No assertion, owner source, required
+Integration path or image pin changed. No corrective fixture/authz/engine code
+was applied after inspecting this result; owner decision is pending.
+
+Local validation passed 90 unit tests, lint, formatting, workflow security lint,
+YAML/XML/LF checks. These did not catch the observer runtime startup fault.
+[Required Integration at the diagnostic source head](https://github.com/datopsis/lakehouse-integration/actions/runs/47090112626)
+passed both native CPUs. All image/runtime work remained in Actions.
 
 ## Combined dispatch: exact refusal code and post-refresh Trino results
 

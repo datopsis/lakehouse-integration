@@ -1,0 +1,693 @@
+{
+  "run": "https://github.com/datopsis/lakehouse-integration/actions/runs/47090116276",
+  "integration_head": "49145c42c5b6a1575fde282a07c54a7c303e4d0e",
+  "diagnostic_dispatch_count": 1,
+  "overall": "FAIL",
+  "limitation": "Trino did not start: diagnostic observer exited before hostname registration. No refresh/recovery conclusion is supported by this run.",
+  "cpus": {
+    "amd64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47090116276/job/144196527731",
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "fail",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "fail",
+        "D07_trino_row_filters_and_masks": "blocked",
+        "D07_trino_impersonation": "blocked",
+        "D07_trino_arbitrary_path": "blocked",
+        "D07_trino_credential_extraction": "blocked",
+        "D3_measurements_trino_enforcing": "blocked",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "fail",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "sail_initial": {
+        "a": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.14530022000002418
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.16302944499994965
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.026552775000027395
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 279,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 280,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 281,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 283,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 284,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 285,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796296350,
+          "captured_at": 1796295455.80955,
+          "catalog_raw_requests": [
+            "2026-12-03T10:57:35.120278247Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:57:35.163639758Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/073a69b0%2Def08%2D11f1%2D94fd%2Dc73bd8f0ee13/namespaces/d1/tables/a\",\"status\":403}",
+            "2026-12-03T10:57:35.677320225Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:57:35.678646840Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/073a69b0%2Def08%2D11f1%2D94fd%2Dc73bd8f0ee13/namespaces/d1/tables/people\",\"status\":403}"
+          ]
+        },
+        "b": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.07593065200001092
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.2075483960000497
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.14430769999995618
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 288,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 289,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 290,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 292,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 293,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 294,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796296351,
+          "captured_at": 1796295458.5581813,
+          "catalog_raw_requests": [
+            "2026-12-03T10:57:37.657376605Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:57:37.699223907Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/073a69b0%2Def08%2D11f1%2D94fd%2Dc73bd8f0ee13/namespaces/d1/tables/a\",\"status\":403}",
+            "2026-12-03T10:57:38.365284533Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:57:38.367561658Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/073a69b0%2Def08%2D11f1%2D94fd%2Dc73bd8f0ee13/namespaces/d1/tables/people\",\"status\":403}"
+          ]
+        }
+      },
+      "sail_later": {
+        "a": {
+          "queries": {
+            "transport_control": {
+              "status": "OK",
+              "seconds": 0.14,
+              "detail": "",
+              "rows": 1
+            },
+            "unprotected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.19,
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "rows": 0
+            },
+            "protected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.22,
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "rows": 0
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 391,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 392,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 393,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 395,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 396,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 397,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ]
+        },
+        "b": {
+          "queries": {
+            "transport_control": {
+              "status": "OK",
+              "seconds": 0.07,
+              "detail": "",
+              "rows": 1
+            },
+            "unprotected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.14,
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "rows": 0
+            },
+            "protected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.15,
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "rows": 0
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 400,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 401,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 402,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 404,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 405,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 406,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ]
+        }
+      },
+      "observer_startup_log": "2026/12/03 10:55:29 [emerg] 1#1: mkdir() \"/var/cache/nginx/fastcgi_temp\" failed (2: No such file or directory)\nnginx: [emerg] mkdir() \"/var/cache/nginx/fastcgi_temp\" failed (2: No such file or directory)\n",
+      "trino_start_failure": "Readiness timeout (120s): HTTPSConnectionPool(host='d09-token', port=8443): Max retries exceeded with url: /health (Caused by NameResolutionError(\"HTTPSConnection(host='d09-token', port=8443): Failed to resolve 'd09-token' ([Errno -3] Temporary failure in name resolution)\"))",
+      "trino_enforcing_start_failure": "[Errno 17] File exists: '/home/runner/work/lakehouse-integration/lakehouse-integration/.runtime/idp/d09-token-observer'",
+      "diagnostic_capture_error": "list index out of range",
+      "token_endpoint_requests_recorded": [],
+      "trino_oauth_lines_recorded": [],
+      "recovery_probe_count": 0
+    },
+    "arm64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47090116276/job/144196527287",
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "fail",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "fail",
+        "D07_trino_row_filters_and_masks": "blocked",
+        "D07_trino_impersonation": "blocked",
+        "D07_trino_arbitrary_path": "blocked",
+        "D07_trino_credential_extraction": "blocked",
+        "D3_measurements_trino_enforcing": "blocked",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "D09_trino_ordinary_renewal": "fail",
+        "D09_trino_enforcing_renewal": "fail",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "sail_initial": {
+        "a": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.18623081999999158
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.2299148410000953
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.14369530600004055
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 279,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 280,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 281,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 283,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 284,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 285,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796296397,
+          "captured_at": 1796295503.0120366,
+          "catalog_raw_requests": [
+            "2026-12-03T10:58:22.168676820Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:58:22.210609490Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/221c4bc2%2Def08%2D11f1%2D8c0b%2D8bbbdd59dcf8/namespaces/d1/tables/a\",\"status\":403}",
+            "2026-12-03T10:58:22.832636711Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:58:22.874593342Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/221c4bc2%2Def08%2D11f1%2D8c0b%2D8bbbdd59dcf8/namespaces/d1/tables/people\",\"status\":403}"
+          ]
+        },
+        "b": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.17163095000000794
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.22058287400000154
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.23578510199990887
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 288,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 289,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 290,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 292,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 293,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 294,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796296398,
+          "captured_at": 1796295505.5777154,
+          "catalog_raw_requests": [
+            "2026-12-03T10:58:24.678586711Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:58:24.721496376Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/221c4bc2%2Def08%2D11f1%2D8c0b%2D8bbbdd59dcf8/namespaces/d1/tables/a\",\"status\":403}",
+            "2026-12-03T10:58:25.406626656Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/config?warehouse=phase-d\",\"status\":200}",
+            "2026-12-03T10:58:25.449689198Z {\"method\":\"GET\",\"request_uri\":\"/catalog/v1/221c4bc2%2Def08%2D11f1%2D8c0b%2D8bbbdd59dcf8/namespaces/d1/tables/people\",\"status\":403}"
+          ]
+        }
+      },
+      "sail_later": {
+        "a": {
+          "queries": {
+            "transport_control": {
+              "status": "OK",
+              "seconds": 0.15,
+              "detail": "",
+              "rows": 1
+            },
+            "unprotected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.19,
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "rows": 0
+            },
+            "protected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.21,
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "rows": 0
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 391,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 392,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 393,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 395,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 396,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 397,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ]
+        },
+        "b": {
+          "queries": {
+            "transport_control": {
+              "status": "OK",
+              "seconds": 0.18,
+              "detail": "",
+              "rows": 1
+            },
+            "unprotected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.19,
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "rows": 0
+            },
+            "protected_read": {
+              "status": "INTERNAL",
+              "seconds": 0.23,
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "rows": 0
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 400,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 401,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 402,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            },
+            {
+              "id": 404,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 405,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 406,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": {
+                "refusal_code": "path_encoding_ambiguous"
+              }
+            }
+          ]
+        }
+      },
+      "observer_startup_log": "2026/12/03 10:56:16 [emerg] 1#1: mkdir() \"/var/cache/nginx/fastcgi_temp\" failed (2: No such file or directory)\nnginx: [emerg] mkdir() \"/var/cache/nginx/fastcgi_temp\" failed (2: No such file or directory)\n",
+      "trino_start_failure": "Readiness timeout (120s): HTTPSConnectionPool(host='d09-token', port=8443): Max retries exceeded with url: /health (Caused by NameResolutionError(\"HTTPSConnection(host='d09-token', port=8443): Failed to resolve 'd09-token' ([Errno -2] Name or service not known)\"))",
+      "trino_enforcing_start_failure": "[Errno 17] File exists: '/home/runner/work/lakehouse-integration/lakehouse-integration/.runtime/idp/d09-token-observer'",
+      "diagnostic_capture_error": "list index out of range",
+      "token_endpoint_requests_recorded": [],
+      "trino_oauth_lines_recorded": [],
+      "recovery_probe_count": 0
+    }
+  }
+}
