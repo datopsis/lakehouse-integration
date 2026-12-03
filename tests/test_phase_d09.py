@@ -25,7 +25,7 @@ class D09Contracts(unittest.TestCase):
     def test_owner_pins_and_dispatch_only(self):
         pins = phase_d_build.overrides(ROOT / "phase-d09.pins.json", profile="phase-d09")
         d3 = json.loads((ROOT / "phase-d3.pins.json").read_text())
-        self.assertEqual(pins, d3 | {"datopsis-authz": "46ddafe3e13ecf9b9a2f384818b0bee13f899832"})
+        self.assertEqual(pins, d3 | {"datopsis-authz": "05a45e2c67de62605cf53aa6bf13625aa824c783"})
         workflow = yaml.safe_load((ROOT / ".github/workflows/t13.yml").read_text())
         triggers = workflow.get("on", workflow.get(True))
         self.assertEqual(set(triggers), {"schedule", "workflow_dispatch"})
@@ -57,7 +57,7 @@ class D09Contracts(unittest.TestCase):
             contextlib.redirect_stdout(output),
         ):
             runpy.run_path(str(ROOT / "integration/image_cache.py"), run_name="__main__")
-        self.assertIn("datopsis-authz-46ddafe3e13ecf9b9a2f384818b0bee13f899832-", output.getvalue())
+        self.assertIn("datopsis-authz-05a45e2c67de62605cf53aa6bf13625aa824c783-", output.getvalue())
 
     def test_binding_requires_explicit_consistent_client_claims(self):
         claims = {"sub": "team-a", "aud": "team-a", "azp": "team-a", "iat": 100, "exp": 1000}

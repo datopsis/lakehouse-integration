@@ -1,6 +1,6 @@
 # D09 token broker integration (on demand)
 
-## Approved observer correction; awaiting the coordinator's authz SHA
+## Approved observer correction and authz PR #20 repin
 
 The coordinator approved restoring the diagnostic observer's private nginx temp
 paths and checking startup before hostname registration. FastCGI, uWSGI and SCGI
@@ -17,9 +17,12 @@ Mocked unit checks cover exited processes, invalid nginx configuration, startup
 ordering and all five temp-path families under the writable private tmpfs.
 No runtime qualification is claimed for this correction yet.
 
-No new authz pin or dispatch is included. The next coordinator-supplied SHA will
-be repinned before ONE combined diagnostic dispatch, observing where Sail stops
-after the gateway and the ordinary Trino post-outage timeline/recovery. Existing
+The coordinator supplied authz PR #20
+`05a45e2c67de62605cf53aa6bf13625aa824c783`, stacked on PR #19, to canonicalize
+unreserved percent-escapes once while preserving dangerous-encoding refusals.
+Only the D09 pin and its exact pin/cache expectations are updated. ONE combined
+diagnostic dispatch will observe where Sail stops after the gateway and the
+ordinary Trino post-outage timeline/recovery; results are pending inspection. Existing
 acceptance assertions, engine/authz source, main/required configuration and
 `images.lock.json` remain unchanged. The earlier failed diagnostic below remains
 historical evidence, including its unverified Trino observations.
