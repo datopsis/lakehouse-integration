@@ -781,6 +781,14 @@ def main():
         c.record("D09_human_membership", observe, required=True)
         c.record("D09_no_secret_disclosure", brokers[0].no_secrets, required=True)
         assert capture.rows and not capture.errors, "S3 status capture did not work"
+        # D3's subsequent short-query controls are not retained human-login
+        # expiry tests. Renew only their supervisor-owned ingress JWT after the
+        # long D09 window; never write a Sail machine token or restart Sail.
+        for tokens in trino_logins:
+            for user in tokens:
+                fresh = common.secret(c.catalog.provider.human()["access_token"])
+                assert "oidc~" + common.decode(fresh)[1]["sub"] == user
+                tokens[user] = fresh
 
     def before_sail(common, c):
         broker = Brokers(common, c)
@@ -848,6 +856,15 @@ def main():
         c.record("D09_no_secret_disclosure", broker.no_secrets, required=True)
 
     import auth_sail
+    import auth_trino
+
+    trino_logins = []
+    original_trino_start = auth_trino.start
+
+    def trino_start(catalog, key, tokens, *args, **kwargs):
+        value = original_trino_start(catalog, key, tokens, *args, **kwargs)
+        trino_logins.append(tokens)
+        return value
 
     original_launch = auth_sail.launch
     original_sail_container = auth_sail.container
@@ -873,6 +890,7 @@ def main():
             patch.object(d1, "storage_profile", profile),
             patch.object(auth_sail, "launch", launch),
             patch.object(auth_sail, "container", debug_container),
+            patch.object(auth_trino, "start", trino_start),
             patch.object(fixture, "container", captured_container),
         ):
             d1.run_d1(

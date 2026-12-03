@@ -66,7 +66,9 @@ from the initial failure: the old broker token may already be expired then.
 - No D4 cutover, Sail vending qualification, engine workaround or owner-source
   change. A successful broker file replacement alone does not establish that
   Sail reopens that pathname. Spark client sessions here are fresh; the engine
-  process is retained.
+  process is retained. The separate Trino human fixture login is refreshed
+  after the long broker window, before D3's short-query controls; this is not
+  evidence of a retained Trino login or session across expiry.
 - Renewal-removal instrumentation briefly holds the acquired-token audit event
   with an operator-created trigger and advisory lock in the disposable fixture
   database. A genuine Rauthy grant is already acquired before removal; releasing
