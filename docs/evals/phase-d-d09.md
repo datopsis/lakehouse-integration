@@ -1,15 +1,19 @@
 # D09 token broker integration (on demand)
 
-## Coordinator renewal follow-up (awaiting one combined dispatch)
+## Coordinator renewal follow-up (repinned for one combined dispatch)
 
 The next D09 run will set
 `iceberg.rest-catalog.oauth2.token-exchange-enabled=false` on every generated
 Trino Iceberg REST catalog, for both ordinary and enforcing Trino instances.
 This override is installed only through the D09 wrapper; other catalog settings,
 client bindings, TLS/mTLS, grants, expiry checks and the failing measurement
-assertion are retained. The authz pin is still the previously tested SHA until
-the coordinator supplies its diagnostic update. **No follow-up dispatch has
-been started.** The native results below describe the previous code head only.
+assertion are retained. The coordinator supplied authz PR #19 at
+`46ddafe3e13ecf9b9a2f384818b0bee13f899832`, now pinned only in
+`phase-d09.pins.json`. It retains the broker and decisions while adding fixed
+pre-admission `result.refusal_code` values; the existing read-only Sail capture
+already retains that result field. One combined native dispatch follows this
+repin. The native results below describe the previous code head only and do not
+qualify this new authz pin or the Trino renewal changes.
 
 Two new mandatory observations, `D09_trino_ordinary_renewal` and
 `D09_trino_enforcing_renewal`, query exact counts on the retained Trino instances
