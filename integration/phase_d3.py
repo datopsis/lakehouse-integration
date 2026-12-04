@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,63 @@ import phase_d2 as d2
 
 ROOT = Path(__file__).resolve().parents[1]
 SAIL_CASE = "D3_sail_0_7_3"
+BEFORE_SAIL = None
+DIAGNOSTICS = False
+DIAG_EXTRA = None
+AFTER_SAIL = None
+AFTER_TRINO_MEASUREMENTS = None
+AFTER_ENGINE_EXPIRY = None
+
+
+def TEAM_TOKENS(c):
+    return {"a": c.secret(c.tok("d1-reader")), "b": c.secret(c.tok("d1-peer"))}
+
+
+def sanitized_measurement_response(value, clean):
+    """Retain error bodies and unexpected results without credential material."""
+    from remote_signing import sanitize
+
+    if isinstance(value, dict):
+        return {
+            clean(str(key)): (
+                "[REDACTED]"
+                if re.search(
+                    r"authorization|password|secret|token|credential|access[-_]?key", str(key), re.I
+                )
+                else sanitized_measurement_response(item, clean)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [sanitized_measurement_response(item, clean) for item in value]
+    if isinstance(value, str):
+        return sanitize(clean(value), ())
+    return value
+
+
+def measurement_outcome(sql, user, statement, clean):
+    started = time.monotonic()
+    result = sql(user, statement)  # Preserve exception/failure semantics.
+    elapsed = time.monotonic() - started
+    passed = result == {"rows": [[2]]}
+    return elapsed, passed, None if passed else sanitized_measurement_response(result, clean)
+
+
+def retain_measurement_errors(c, engine, concurrency, outcomes, clean):
+    failures = [
+        {
+            "engine": engine,
+            "concurrency": concurrency,
+            "attempt": i,
+            "response": sanitized_measurement_response(detail, clean),
+        }
+        for i, (_, passed, detail) in enumerate(outcomes)
+        if not passed
+    ]
+    c.results.setdefault("measurement_errors", []).extend(failures)
+    c.save()  # Includes all-failed batches before the unchanged success assertion.
+
+
 CASES = (
     "D3_per_issue_sessions",
     "D07_direct_clients_no_protected_credentials",
@@ -756,6 +814,9 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
 
     record("D07_trino_unprotected_vending", trino_unprotected)
 
+    if BEFORE_SAIL is not None:
+        BEFORE_SAIL(common, c)
+
     # ------------------------------------------------- Sail 0.7.3, no static key
     def sail_diagnosis(who, audit_head, since):
         """Where a Sail table-load refusal comes from; observes, never changes state."""
@@ -764,9 +825,10 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             "SELECT COALESCE(json_agg(row_to_json(a) ORDER BY a.id),'[]'::json) FROM ("
             "SELECT id, principal, decision, reason, result FROM authz_audit WHERE id > "
             + str(int(audit_head))
-            + " AND principal = '"
+            + " AND principal IN ('"
             + principal
-            + "' ORDER BY id LIMIT 60) a"
+            + ("','unauthenticated" if DIAGNOSTICS else "")
+            + "') ORDER BY id LIMIT 60) a"
         )
 
         def log_lines(container, needles, limit=20):
@@ -787,6 +849,18 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         ]
         return {
             "authz_audit": audit,
+            **(
+                {
+                    "sail_debug": log_lines(
+                        "sail-" + ("a" if who == "d1-reader" else "b"),
+                        ("sail_catalog_iceberg", "403", "Forbidden"),
+                        limit=60,
+                    ),
+                    "s3_request_status": DIAG_EXTRA(since) if DIAG_EXTRA else [],
+                }
+                if DIAGNOSTICS
+                else {}
+            ),
             "gateway_refusals": log_lines("catalog-gateway", ("refused",)),
             # Access lines carry method, path and status only; no headers or bodies.
             "catalog_proxy": log_lines(catalog.proxy, (" 4", " 5")),
@@ -824,9 +898,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             return original_container(name, image, *args, **kwargs)
 
         with patch.object(auth_sail, "container", sail_container):
-            auth_sail.launch(
-                catalog, {"a": secret(c.tok("d1-reader")), "b": secret(c.tok("d1-peer"))}
-            )
+            auth_sail.launch(catalog, TEAM_TOKENS(c))
         evidence = {"verdict": "BLOCKED", "teams": {}}
         provider = catalog.provider
         # Real users through the per-team Sail gateway, as in T13: alice is in
@@ -888,6 +960,8 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                 "issued_tables": sorted({row["table_uuid"] for row in issued}),
                 "diagnosis": diagnose(who, audit_head, since),
             }
+        if AFTER_SAIL is not None:
+            AFTER_SAIL(common, c, users, evidence)
         return evidence
 
     record(SAIL_CASE, sail)
@@ -943,16 +1017,17 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             calls = meter.calls
 
             def query(_):
-                started = time.monotonic()
-                result = sql(state["alice"], "SELECT count(*) FROM iceberg.d1.a")
-                return time.monotonic() - started, result == {"rows": [[2]]}
+                return measurement_outcome(
+                    sql, state["alice"], "SELECT count(*) FROM iceberg.d1.a", common.clean
+                )
 
             started = time.monotonic()
             with ThreadPoolExecutor(max_workers=concurrency) as pool:
                 outcomes = list(pool.map(query, range(attempts)))
             duration = time.monotonic() - started
             sts = meter.calls - calls
-            success = sum(ok for _, ok in outcomes)
+            retain_measurement_errors(c, "Trino", concurrency, outcomes, common.clean)
+            success = sum(ok for _, ok, _ in outcomes)
             assert success > 0, outcomes
             measured.append(
                 {
@@ -962,7 +1037,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                     "attempts": attempts,
                     "success": success,
                     "queries_per_s": attempts / duration,
-                    **percentiles([elapsed for elapsed, _ in outcomes]),
+                    **percentiles([elapsed for elapsed, _, _ in outcomes]),
                     "sts_calls": sts,
                     "sts_calls_per_query": sts / attempts,
                     "sts_calls_per_s": sts / duration,
@@ -973,6 +1048,8 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         return measured
 
     record("D3_measurements", measurements)
+    if AFTER_TRINO_MEASUREMENTS is not None:
+        AFTER_TRINO_MEASUREMENTS(common, c)
 
     # ------------------ Trino protected path through the enforcing listener
     def trino_enforcing():
@@ -1253,16 +1330,17 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             calls, head = meter.calls, ledger_head()
 
             def query(_):
-                started = time.monotonic()
-                result = sql(state["alice"], "SELECT count(*) FROM iceberg.d1.people")
-                return time.monotonic() - started, result == {"rows": [[2]]}
+                return measurement_outcome(
+                    sql, state["alice"], "SELECT count(*) FROM iceberg.d1.people", common.clean
+                )
 
             started = time.monotonic()
             with ThreadPoolExecutor(max_workers=concurrency) as pool:
                 outcomes = list(pool.map(query, range(attempts)))
             duration = time.monotonic() - started
             sts = meter.calls - calls
-            success = sum(ok for _, ok in outcomes)
+            retain_measurement_errors(c, "Trino", concurrency, outcomes, common.clean)
+            success = sum(ok for _, ok, _ in outcomes)
             assert success > 0, outcomes
             measured.append(
                 {
@@ -1271,7 +1349,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
                     "attempts": attempts,
                     "success": success,
                     "queries_per_s": attempts / duration,
-                    **percentiles([elapsed for elapsed, _ in outcomes]),
+                    **percentiles([elapsed for elapsed, _, _ in outcomes]),
                     "sts_calls": sts,
                     "sts_calls_per_query": sts / attempts,
                     "sts_calls_per_s": sts / duration,
@@ -1433,6 +1511,8 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
         return window["teams"]
 
     record("D08_two_teams_expiry", two_teams)
+    if AFTER_ENGINE_EXPIRY is not None:
+        AFTER_ENGINE_EXPIRY(common, c)
     results = c.results
     results["summary"] = {case: results["cases"][case]["status"] for case in CASES} | {
         name: "blocked" for name in BLOCKED

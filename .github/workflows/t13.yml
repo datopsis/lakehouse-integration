@@ -5,10 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: Native profile (phase-d1/d2/d3 use branch-only Phase D pins, docs/evals/phase-d-d1.md)
+        description: Native profile (phase-d1/d2/d3/d09 use branch-only Phase D pins, docs/evals/phase-d-d1.md)
         type: choice
-        options: [t13, phase-d1, phase-d2, phase-d3]
+        options: [t13, phase-d1, phase-d2, phase-d3, phase-d09]
         default: t13
+      d09_diagnostic:
+        description: D09 metadata-only capture and post-gate recovery probes (no qualification)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:

@@ -40,7 +40,7 @@ jobs:
         id: dependencies
         run: |
           set -euo pipefail
-          case "$PROFILE" in t13|phase-d1|phase-d2|phase-d3) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
+          case "$PROFILE" in t13|phase-d1|phase-d2|phase-d3|phase-d09) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
           mkdir -p reports
           uname -m | tee reports/runner-uname.txt
           test "$(uname -m)" = "$EXPECTED_MACHINE"
@@ -145,6 +145,13 @@ jobs:
         run: |
           set -euo pipefail
           .venv/bin/python integration/phase_d3.py 2>&1 | tee reports/t13-phase-d3.log
+      - name: Phase D09 real token brokers and read-only Sail diagnosis
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.build.outcome == 'success' && inputs.profile == 'phase-d09' }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python integration/phase_d09.py 2>&1 | tee reports/t13-phase-d09.log
+        env:
+          D09_DIAGNOSTIC: ${{ github.event.inputs.d09_diagnostic || 'false' }}
       - name: Redact diagnostics and remove services
         id: cleanup
         if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
@@ -172,6 +179,8 @@ jobs:
             reports/t13-phase-d2.log
             reports/phase-d3-pins.json
             reports/t13-phase-d3.log
+            reports/phase-d09-pins.json
+            reports/t13-phase-d09.log
           retention-days: 14
           if-no-files-found: error
   t13:

@@ -32,7 +32,7 @@ def main():
     parser.add_argument("--cache-key", action="store_true")
     args = parser.parse_args()
     pins = json.loads((ROOT / "images.lock.json").read_text())
-    if os.environ.get("PROFILE") in ("phase-d2", "phase-d3"):
+    if os.environ.get("PROFILE") in ("phase-d2", "phase-d3", "phase-d09"):
         from phase_d_build import apply
 
         apply(pins, profile=os.environ["PROFILE"])

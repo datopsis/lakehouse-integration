@@ -158,7 +158,7 @@ if __name__ == "__main__":
 
     assert __debug__
     architecture = native_architecture()
-    if os.environ.get("PROFILE") in ("phase-d2", "phase-d3"):
+    if os.environ.get("PROFILE") in ("phase-d2", "phase-d3", "phase-d09"):
         from phase_d_build import apply
 
         apply(PINS, profile=os.environ["PROFILE"])

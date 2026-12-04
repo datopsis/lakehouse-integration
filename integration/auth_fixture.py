@@ -95,6 +95,14 @@ def cleanup(common):
     ).split():
         common.run("docker", "network", "rm", network)
     redact_reports(ROOT / "reports", values, include_root_logs=False)
+    # Interrupted D09 runs may still have private token tmpfs mounts. Containers
+    # are gone; unmount only these two exact fixture-owned paths before removal.
+    import subprocess
+
+    for team in ("a", "b"):
+        mount = common.WORK / "d09" / (team + "-tokens")
+        if subprocess.run(["mountpoint", "-q", str(mount)], check=False).returncode == 0:
+            common.run("sudo", "umount", mount)
     common.run("sudo", "rm", "-rf", common.WORK)
 
 
