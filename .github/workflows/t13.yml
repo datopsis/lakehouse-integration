@@ -7,7 +7,7 @@ on:
       profile:
         description: Native profile (phase-d1/d2/d3 use branch-only Phase D pins, docs/evals/phase-d-d1.md)
         type: choice
-        options: [t13, phase-d1, phase-d2, phase-d3]
+        options: [t13, phase-d1, phase-d2, phase-d3, idp-exchange]
         default: t13
 permissions:
   contents: read
