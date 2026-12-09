@@ -40,7 +40,7 @@ jobs:
         id: dependencies
         run: |
           set -euo pipefail
-          case "$PROFILE" in t13|phase-d1|phase-d2|phase-d3) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
+          case "$PROFILE" in t13|phase-d1|phase-d2|phase-d3|idp-exchange) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
           mkdir -p reports
           uname -m | tee reports/runner-uname.txt
           test "$(uname -m)" = "$EXPECTED_MACHINE"
@@ -145,6 +145,11 @@ jobs:
         run: |
           set -euo pipefail
           .venv/bin/python integration/phase_d3.py 2>&1 | tee reports/t13-phase-d3.log
+      - name: Rauthy RFC 8693 Trino refresh past 900 seconds (manual diagnostic)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.profile == 'idp-exchange' }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python integration/idp_exchange.py 2>&1 | tee reports/t13-idp-exchange.log
       - name: Redact diagnostics and remove services
         id: cleanup
         if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
@@ -165,6 +170,7 @@ jobs:
             reports/python-packages.txt
             reports/docker-version.txt
             reports/podman-version.txt
+            reports/t13-idp-exchange.log
             reports/t13-whole-stack.log
             reports/t13-phase-d1.log
             reports/phase-d1-pins.json
