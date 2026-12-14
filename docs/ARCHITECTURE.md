@@ -470,3 +470,12 @@ client certificate outside gateway mounts, checks requested duration, STS
 endpoint and stored profile at deploy/on a schedule with alerts. Native D2 runs
 it before/after and requires live profile drift to fail. Per-response actual
 lifetime, exact policy and endpoint/region/path-style remain gateway checks.
+
+## Planned PQ and Java transitions (2026-12-14)
+
+The [PQ plan](PQ-PLAN.md) separates current pins from proposed hybrid TLS,
+including nginx ingress for Trino and independent outbound-client qualification.
+The [Java-removal roadmap](JAVA-REMOVAL-ROADMAP.md) gates engine replacement on
+authorization, Iceberg and client parity. Neither plan changes the as-built
+architecture or qualifies a new image. Editable sources and current/target SVGs
+are linked from the [documentation index](README.md).

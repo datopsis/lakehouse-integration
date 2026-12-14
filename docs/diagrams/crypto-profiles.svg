@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1060" viewBox="0 0 1200 1060" role="img" aria-labelledby="title desc">
+<title id="title">Crypto profile selection flow — proposed</title><desc id="desc">Versioned profile is validated, rendered, restarted and checked against real negotiated algorithms on both native architectures. Unknown weak or unsupported settings fail closed.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8" fill="#526479"/></marker></defs>
+<rect width="1200" height="1060" fill="#f7f9fc"/>
+<text x="40" y="48" font-family="Arial, sans-serif" font-size="30" fill="#162b43" font-weight="bold">Crypto agility: config + restart + evidence</text>
+<text x="40" y="80" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Named profiles select supported algorithms; no token or library default may expand policy.</text>
+<rect x="40" y="110" width="760" height="80" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="56" y="137" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">1  Select versioned profile + digest</text>
+<text x="56" y="163" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">hybrid-pq default / classical-compat / cnsa2 later</text>
+<path d="M420 193 L420 222" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="225" width="760" height="80" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="56" y="252" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">2  Validate policy and component capability</text>
+<text x="56" y="278" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">TLS groups/suites/versions • provider • PKI • JWS</text>
+<path d="M420 308 L420 337" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="340" width="760" height="80" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="56" y="367" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">3  Render explicit native configuration</text>
+<text x="56" y="393" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">nginx / PostgreSQL / Java / rustls / client builders</text>
+<path d="M420 423 L420 452" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="455" width="760" height="80" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="56" y="482" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">4  Validate effective settings; restart</text>
+<text x="56" y="508" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Recreate pools; log profile digest before readiness</text>
+<path d="M420 538 L420 567" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="570" width="760" height="80" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="56" y="597" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">5  Exercise real clients and operations</text>
+<text x="56" y="623" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Selected KEX, suite, version, certificate and JWS</text>
+<path d="M420 653 L420 682" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="685" width="760" height="80" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="56" y="712" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">6  Reconcile CBOM and bounded metrics</text>
+<text x="56" y="738" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Intended ≠ supported ≠ observed • no secrets</text>
+<path d="M420 768 L420 797" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="800" width="760" height="80" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="56" y="827" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">7  Run positive / negative contract on BOTH CPUs</text>
+<text x="56" y="853" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Promote only qualified profile; tested rollback config</text>
+<rect x="855" y="225" width="305" height="185" rx="10" fill="#ffe9e5" stroke="#c58175"/>
+<text x="871" y="252" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">FAIL CLOSED</text>
+<text x="871" y="276" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Unknown / weak algorithm</text>
+<text x="871" y="300" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Unsupported provider/profile</text>
+<text x="871" y="324" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Invalid PKI / JWS allowlist</text>
+<text x="871" y="348" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Effective-settings mismatch</text>
+<path d="M805 265 L850 265" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="855" y="570" width="305" height="165" rx="10" fill="#ffe9e5" stroke="#c58175"/>
+<text x="871" y="597" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">EVIDENCE FAILS</text>
+<text x="871" y="621" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Missing selected group</text>
+<text x="871" y="645" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Unexpected fallback</text>
+<text x="871" y="669" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Internal TLS below 1.3</text>
+<text x="871" y="693" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Algorithm-confusion success</text>
+<path d="M805 610 L850 610" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="920" width="1120" height="100" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="56" y="947" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Switch only among algorithms already implemented and qualified in the shipped software.</text>
+<text x="56" y="972" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Future cnsa2 must refuse startup until its entire required path is supported and qualified.</text>
+<text x="56" y="997" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">TLS 1.2 requires a separate outside legacy-client opt-in. Per-issuer JWT allowlists never come from tokens.</text>
+</svg>

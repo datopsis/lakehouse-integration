@@ -103,3 +103,15 @@ Every owner decision, and every decision still pending, is recorded in
   and the upstream fix is reviewed. Canary success must remain visible in CI.
 - Qualify the documented Podman API runtime path in CI, including hardening and
   bridge routing; Docker is the current runtime evidence path.
+
+## Owner-directed PQ and Java work (2026-12-14)
+
+[Post-quantum migration and crypto agility](PQ-PLAN.md): target C, hybrid TLS
+now where supported, TLS 1.3 defaults, named configuration profiles, Trino nginx
+ingress and real negotiated-algorithm evidence. Step 1 implementation follows
+owner review in parallel with D4; existing Phase D approval gates remain.
+
+[Complete Java removal](JAVA-REMOVAL-ROADMAP.md): inventory runtime and tooling
+across all reviewed repositories, qualify replacements, then retire Java only
+when required security, data and client capabilities have proven equivalents
+or explicit owner-approved retirement decisions. No new dependency approved.
