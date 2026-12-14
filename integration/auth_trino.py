@@ -8,7 +8,7 @@ from common import HTTPS, ROOT, WORK, run, secret, write
 from fixture import BACKEND_NETWORK, container, leaf, transport
 
 
-def start(catalog, key, tokens, mode="batch"):
+def start(catalog, key, tokens, mode="batch", *, token_exchange=False):
     directory = WORK / ("trino-s2-" + mode)
     shutil.copytree(ROOT / "integration/trino", directory)
     tls = WORK / "trino/tls"
@@ -98,7 +98,9 @@ def start(catalog, key, tokens, mode="batch"):
         + "\n"
     )
     config += "iceberg.rest-catalog.oauth2.credential=trino-catalog:${ENV:IDP_CLIENT_SECRET}\niceberg.rest-catalog.oauth2.scope=openid profile\n"
-    config += "iceberg.rest-catalog.oauth2.token-exchange-enabled=false\n"
+    config += (
+        "iceberg.rest-catalog.oauth2.token-exchange-enabled=" + str(token_exchange).lower() + "\n"
+    )
     write(path, config)
     for path in directory.rglob("*"):
         if path.is_file():
