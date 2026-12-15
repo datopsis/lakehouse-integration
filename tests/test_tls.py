@@ -128,6 +128,7 @@ class TlsGates(unittest.TestCase):
     def test_relay_verifies_upstreams_and_never_resumes(self):
         conf = relay_conf()
         for directive in (
+            "include /tmp/nginx-crypto/http.conf;",
             "proxy_ssl_verify on;",
             "grpc_ssl_verify on;",
             "proxy_ssl_server_name on;",

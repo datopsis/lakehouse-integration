@@ -95,7 +95,14 @@ class EvaluationSafety(unittest.TestCase):
         matrix = workflow["jobs"]["evaluate"]["strategy"]["matrix"]["include"]
         self.assertEqual({r["runner"] for r in matrix}, {"ubuntu-24.04", "ubuntu-24.04-arm"})
         main = (root / ".github/workflows/integration.yml").read_text()
-        self.assertNotIn("authz", main)
+        # docs/DECISIONS.md, 2026-11-28 "Required Integration": C1–C8 on
+        # hardened authz images belong in the required gate. The separate
+        # OpenFGA evaluation workflow/harness must remain outside that gate.
+        for reference in ("authz-evaluation.yml", "evaluation/authz/"):
+            self.assertNotIn(reference, main)
+        jobs = yaml.safe_load(main)["jobs"]
+        self.assertNotIn("evaluate", jobs)
+        self.assertEqual(jobs["integration"]["needs"], ["architectures"])
 
 
 if __name__ == "__main__":

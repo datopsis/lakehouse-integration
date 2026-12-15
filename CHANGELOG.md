@@ -2,6 +2,45 @@
 
 ## Unreleased
 
+- Use nginx-ubi's validated generated crypto-profile include in the test-only
+  certificate mutation relay. The new image correctly rejects its old direct
+  TLS policy override; retain all certificate-negative assertions, fresh-leaf
+  checks, upstream verification and resumption refusal unchanged.
+
+- Refresh the coordinator-approved Trino Iceberg-line test pin to `23fc601`,
+  merging the upstream packaging fix `ecdaef5` for catalog `${ENV:...}` handling.
+  Revert the fixture secret-rendering workaround (`1c5b1ef`); retain Trino's
+  documented catalog secret resolver, all assertions and the known Iceberg jar
+  HIGH release blockers. Java 25 remains the default.
+
+- Refresh Rauthy to coordinator-approved main `224cbda` (PR #7), with verified
+  FIDO MDS serial 310 / nextUpdate 2027-01-01. The prior serial 309 pin failed
+  closed on a live-feed SHA-256 mismatch before image builds on both CPUs.
+  Keep the existing three-attempt download policy and no mirror.
+- Fix the stale evaluation-isolation assertion per DECISIONS.md's 2026-11-28
+  Required Integration decision: C1–C8 authz belongs in the required gate;
+  the separate OpenFGA evaluation workflow/job/harness remains excluded.
+
+- Apply the standing download policy to evaluation Cedar/scanner acquisition:
+  three attempts with backoff only for connection/timeouts, 429 and 5xx; verify
+  locked size/SHA-256 on each completed attempt, with mocked-network unit tests.
+- Repin nginx `8fb4e87`, PostgreSQL `e99cf9e`, Lakekeeper `9f6f0f6`,
+  Rauthy `224cbda` (0.38.2), SeaweedFS `f14386e` (4.57) and test-only
+  Trino Iceberg PR #15 `23fc601` (Java 25 default). nginx/PostgreSQL now
+  default to TLS 1.3 and the hybrid-pq crypto profile; negotiated groups are
+  not yet qualified here. Trino's known Jackson/Guava HIGH gate remains blocking.
+- D1–D3 inherit the shared SeaweedFS STS/hostname-verification pin; D3 also
+  inherits Trino's client-keystore support. Keep the authz D2/D3 override.
+  Empty D1 overrides explicitly mean inheritance, with provenance unchanged.
+  Align the evaluation nginx/Rauthy pins too.
+- Rauthy CI provisions a fresh PostgreSQL database: no 0.37→0.38 migration is
+  exercised or claimed. Existing disposable restart tests remain unchanged;
+  deployed upgrades require the image repo's cold-restart/backup procedure.
+- SeaweedFS 4.57 includes STS support, signature-coverage tests and opt-in
+  gRPC verify_server_host (enabled by the imported role profile). Keep the
+  strict S3 trust canary and all runtime assertions for requalification;
+  existing evidence from 4.53/4.55 does not qualify 4.57.
+
 - CI: Ubuntu prerequisite installs retry up to three times (`Acquire::Retries=3`) after repeated mirror 503/connection failures; apt still verifies signed repository metadata.
 - Repin unmerged Rauthy #3 to `b3351e4`: verified FIDO MDS serial 304 (nextUpdate 2027-01-01); serial 303 at `52c3fec` expired on 2026-12-01, so the pinned build no longer verified.
 - Phase D slice D1 (branch-only, on demand): `t13.yml` gains a `profile` input;
