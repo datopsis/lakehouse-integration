@@ -11,7 +11,7 @@ import time
 
 from common import HTTPS, NETWORK, ROOT, WORK, decode, host, run, save, secret, wait, write
 
-PROXY_REVISION = "9ef9e822c6b5e508cebef2adff3bb647a206773c"
+PROXY_REVISION = "8fb4e873ea6895c60e445f544908eb2a441bd6e8"
 PROXY_IMAGE = "localhost/nginx-ubi:idp-bakeoff"
 LABEL = "datopsis.idp-bakeoff=true"
 ROWS = [{"id": 1, "label": "alpha"}, {"id": 2, "label": "beta"}]

@@ -30,7 +30,7 @@ def overrides(path=OVERRIDE, pins=None, profile="phase-d1"):
     if pins is None:
         pins = json.loads((ROOT / "images.lock.json").read_text())
     value = json.loads(Path(path).read_text())
-    assert isinstance(value, dict) and value, "Empty Phase D pin override"
+    assert isinstance(value, dict), "Phase D pin overrides must be an object"
     assert set(value) <= allowed, "Unexpected Phase D override: " + ", ".join(set(value) - allowed)
     for repo, revision in value.items():
         assert isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision), repo

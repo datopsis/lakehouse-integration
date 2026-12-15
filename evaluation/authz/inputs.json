@@ -7,8 +7,16 @@
     "version": "4.14.1",
     "release": "cedar-policy-cli-v4.14.1",
     "archives": {
-      "amd64": {"target": "x86_64-unknown-linux-gnu", "sha256": "5833e9f4734eac0d95b3dab7ae119a9212caf0a82e02720b989e2fce6f3bfdad"},
-      "arm64": {"target": "aarch64-unknown-linux-gnu", "sha256": "499cfb6a6a7eab28ceca7b24215525a2d107fbf3faca759318a253d485b7d346"}
+      "amd64": {
+        "target": "x86_64-unknown-linux-gnu",
+        "sha256": "5833e9f4734eac0d95b3dab7ae119a9212caf0a82e02720b989e2fce6f3bfdad",
+        "size": 3381912
+      },
+      "arm64": {
+        "target": "aarch64-unknown-linux-gnu",
+        "sha256": "499cfb6a6a7eab28ceca7b24215525a2d107fbf3faca759318a253d485b7d346",
+        "size": 3151684
+      }
     }
   },
   "lakekeeper_source": "9bd377162345b64a716f0a4fcffe4e7e7f3c7534"
