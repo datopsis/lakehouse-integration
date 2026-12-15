@@ -24,6 +24,9 @@ ONE_OFF = (
 
 
 def main():
+    from tls_evidence import stop_orphans
+
+    stop_orphans()
     reports = ROOT / "reports"
     reports.mkdir(exist_ok=True)
     safe = reports / "sanitized"

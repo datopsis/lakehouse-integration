@@ -3,6 +3,9 @@
 import sys
 from pathlib import Path
 
+from tls_evidence import stop_orphans
+
+stop_orphans()
 ROOT = Path(__file__).resolve().parents[1]
 if (ROOT / ".runtime/idp").exists():
     sys.path.insert(0, str(ROOT / "evaluation/idp"))

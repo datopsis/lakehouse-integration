@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Step 1 evidence plumbing: collect bounded public ServerHello metadata during
+  existing positive fixture operations, add per-hop hybrid/classical-residual/
+  unknown rows with reason/owner, nginx selected-group corroboration and live
+  pg_stat_ssl protocol/cipher records. Unknown coverage is explicit; no runtime
+  PQ qualification claimed before both native CI runs. No packet/key retention.
+- Add manual-only `pq-java27` authenticated profile using Trino's owner-locked
+  Java 27 qualification variant and selected-lock provenance. Required Integration
+  and scheduled T13 retain Java 25; Trino ingress awaits its guarded proxy-mode pin.
+
 - Use nginx-ubi's validated generated crypto-profile include in the test-only
   certificate mutation relay. The new image correctly rejects its old direct
   TLS policy override; retain all certificate-negative assertions, fresh-leaf

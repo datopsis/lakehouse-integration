@@ -39,6 +39,7 @@ DC = [
     str(ROOT / "integration/compose.sail.yaml"),
 ]
 RESULTS = {}
+CAPTURE = None
 START = time.monotonic()
 
 
@@ -221,6 +222,8 @@ def rest_catalog(delegation="client-managed", with_credentials=True):
 
 
 def probe(name, fn):
+    if CAPTURE is not None:
+        fn = CAPTURE.wrap(name, fn)
     start = time.monotonic()
     try:
         value = fn()
@@ -834,7 +837,7 @@ def negatives():
 
 
 def main():
-    global CREDS, REMOTE
+    global CREDS, REMOTE, CAPTURE
     if not __debug__:
         raise RuntimeError("Assertions must be enabled; remove -O/PYTHONOPTIMIZE")
     if sys.argv[1:] == ["verify-restart"]:
@@ -844,7 +847,11 @@ def main():
     REPORTS.mkdir(exist_ok=True)
     try:
         prepare()
-        start()
+        from tls_evidence import Capture
+
+        CAPTURE = Capture("baseline")
+        CAPTURE.start()
+        CAPTURE.wrap("startup", start)()
         probe("T1_create_insert_select", trino_write)
         probe(
             "T2_pyiceberg_before_mutations",
@@ -890,6 +897,8 @@ def main():
         record("fatal", {"status": "fail", "error": str(exc)})
         traceback.print_exc()
     finally:
+        if CAPTURE is not None and CAPTURE.process is not None:
+            record("TLS_negotiation_inventory", CAPTURE.finish(REPORTS / "tls-negotiation.json"))
         record("total_runtime_seconds", round(time.monotonic() - START, 2))
     expected = {
         "T1_create_insert_select",

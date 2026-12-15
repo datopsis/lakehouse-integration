@@ -334,6 +334,9 @@ def run_d1(common, s1, extension=None, storage_hook=None, suite=None):  # noqa: 
         common.save("results.json", results)
 
     def record(name, fn, required=False, requires=()):
+        from tls_evidence import observe
+
+        fn = observe(common, name, fn)
         missing = [r for r in requires if results["cases"][r]["status"] != "pass"]
         if missing:
             results["cases"][name] = {

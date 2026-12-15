@@ -26,6 +26,7 @@ def recipe_hash():
                 "auth_build.py",
                 "image_cache.py",
                 "fido.py",
+                "trino_variant.py",
             )
         )
     ).hexdigest()
