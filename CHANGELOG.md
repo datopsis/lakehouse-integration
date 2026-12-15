@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Use nginx-ubi's validated generated crypto-profile include in the test-only
+  certificate mutation relay. The new image correctly rejects its old direct
+  TLS policy override; retain all certificate-negative assertions, fresh-leaf
+  checks, upstream verification and resumption refusal unchanged.
+
 - Refresh the coordinator-approved Trino Iceberg-line test pin to `23fc601`,
   merging the upstream packaging fix `ecdaef5` for catalog `${ENV:...}` handling.
   Revert the fixture secret-rendering workaround (`1c5b1ef`); retain Trino's

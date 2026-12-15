@@ -515,7 +515,7 @@ http {
     uwsgi_temp_path /tmp/uwsgi;
     scgi_temp_path /tmp/scgi;
     client_max_body_size 64m;
-    ssl_protocols TLSv1.2 TLSv1.3;
+    include /tmp/nginx-crypto/http.conf;
     # No resumption: every connection must present (and verify) the current leaf.
     ssl_session_cache off;
     ssl_session_tickets off;
