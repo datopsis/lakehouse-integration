@@ -2,7 +2,7 @@
   "postgresql-lakekeeper-ubi": "e99cf9eb005ab198c42414c049dd17b8f7f60a2c",
   "lakekeeper-ubi": "9f6f0f663f6cee0e550e5358e9ed5504e18c6bc8",
   "seaweedfs-ubi": "f14386e430e14f79cc5e89869d8d36b1ed82f31e",
-  "trino-ubi": "ed66d9bc5e873e60daa84781d086b6e7cd3314e4",
+  "trino-ubi": "23fc601ffe5170d2cdcbc1ec30ccc91849c9d247",
   "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
   "nginx-ubi": "8fb4e873ea6895c60e445f544908eb2a441bd6e8",
   "rauthy-ubi": "224cbdabdb9184c1147ad1efae2518dbcec9b850",

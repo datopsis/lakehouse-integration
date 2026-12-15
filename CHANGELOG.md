@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Refresh the coordinator-approved Trino Iceberg-line test pin to `23fc601`,
+  merging the upstream packaging fix `ecdaef5` for catalog `${ENV:...}` handling.
+  Revert the fixture secret-rendering workaround (`1c5b1ef`); retain Trino's
+  documented catalog secret resolver, all assertions and the known Iceberg jar
+  HIGH release blockers. Java 25 remains the default.
+
 - Refresh Rauthy to coordinator-approved main `224cbda` (PR #7), with verified
   FIDO MDS serial 310 / nextUpdate 2027-01-01. The prior serial 309 pin failed
   closed on a live-feed SHA-256 mismatch before image builds on both CPUs.
@@ -15,7 +21,7 @@
   locked size/SHA-256 on each completed attempt, with mocked-network unit tests.
 - Repin nginx `8fb4e87`, PostgreSQL `e99cf9e`, Lakekeeper `9f6f0f6`,
   Rauthy `224cbda` (0.38.2), SeaweedFS `f14386e` (4.57) and test-only
-  Trino Iceberg PR #15 `ed66d9b` (Java 25 default). nginx/PostgreSQL now
+  Trino Iceberg PR #15 `23fc601` (Java 25 default). nginx/PostgreSQL now
   default to TLS 1.3 and the hybrid-pq crypto profile; negotiated groups are
   not yet qualified here. Trino's known Jackson/Guava HIGH gate remains blocking.
 - D1–D3 inherit the shared SeaweedFS STS/hostname-verification pin; D3 also
