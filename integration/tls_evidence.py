@@ -41,11 +41,19 @@ def docker_endpoints():
         return {}
     objects = json.loads(subprocess.check_output(["docker", "inspect", *ids], text=True))
     endpoints = {}
+    by_id = {obj["Id"]: obj for obj in objects}
     for obj in objects:
         name = obj["Name"].lstrip("/")
         if any(part in name for part in ("relay", "impostor", "probe", "negative", "canary")):
             continue
-        for network in obj["NetworkSettings"]["Networks"].values():
+        namespace = obj
+        mode = obj["HostConfig"].get("NetworkMode", "")
+        if mode.startswith("container:"):
+            identity = mode.removeprefix("container:")
+            namespace = by_id.get(identity) or next(
+                (o for o in objects if o["Name"].lstrip("/") == identity), obj
+            )
+        for network in namespace["NetworkSettings"]["Networks"].values():
             if network["IPAddress"]:
                 endpoints.setdefault(network["IPAddress"], []).append(
                     name + " (" + obj["Config"]["Image"] + ")"
@@ -55,6 +63,22 @@ def docker_endpoints():
 
 def role(name):
     text = name.lower()
+    # Deployment names can contain the IdP's name (e.g. idp-proxy-rauthy),
+    # which does not make the catalog proxy a Rauthy server. Prefer image identity.
+    for image, identity in (
+        ("trino-ubi:", "trino"),
+        ("lakekeeper-ubi:", "lakekeeper"),
+        ("lakekeeper-authz:", "lakekeeper"),
+        ("rauthy-ubi:", "rauthy"),
+        ("postgresql-", "postgres"),
+        ("sail-ubi:", "sail"),
+    ):
+        if "localhost/" + image in text:
+            return identity
+    if "localhost/authz" in text:
+        return "gateway" if "gateway" in text else "cedar"
+    if "localhost/nginx-ubi:" in text:
+        return "trino" if "trino" in text else "sail" if "sail" in text else "catalog"
     for candidate in (
         "trino",
         "gateway",
@@ -155,7 +179,7 @@ def report(hellos, windows, architecture, pins):
         )
         profile = (
             "hybrid-pq"
-            if s in ("postgres", "catalog", "sail", "trino")
+            if s in ("postgres", "catalog", "lakekeeper", "sail", "trino")
             else "native settings (named-profile coverage incomplete)"
         )
         reason = {

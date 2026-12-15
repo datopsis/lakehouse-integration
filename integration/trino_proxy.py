@@ -2,7 +2,6 @@
 
 import base64
 import json
-import os
 import subprocess
 import sys
 import time
@@ -224,6 +223,17 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
 """
 
 
+def namespace_inode(pid):
+    if not isinstance(pid, int) or pid <= 0:
+        raise ValueError("Invalid owned container PID")
+    value = subprocess.check_output(
+        ["sudo", "stat", "-Lc", "%i", f"/proc/{pid}/ns/net"], text=True
+    ).strip()
+    if not value.isdecimal() or int(value) <= 0:
+        raise ValueError("Invalid network namespace inode")
+    return int(value)
+
+
 def no_bypass(owner="trino", proxy="trino-proxy"):
     """Every running peer namespace, all non-loopback target addresses, both ports.
 
@@ -253,8 +263,8 @@ def no_bypass(owner="trino", proxy="trino-proxy"):
         "/etc/nginx/profile/nginx.conf",
         "/etc/nginx/tls",
     }
-    target_ns = os.stat(f"/proc/{target['State']['Pid']}/ns/net").st_ino
-    assert os.stat(f"/proc/{front['State']['Pid']}/ns/net").st_ino == target_ns
+    target_ns = namespace_inode(target["State"]["Pid"])
+    assert namespace_inode(front["State"]["Pid"]) == target_ns
     addresses = sorted(
         {
             n[field]
@@ -270,9 +280,7 @@ def no_bypass(owner="trino", proxy="trino-proxy"):
     def check(peer):
         pid = peer["State"]["Pid"]
         assert pid > 0
-        assert os.stat(f"/proc/{pid}/ns/net").st_ino != target_ns, (
-            "Unexpected peer shares Trino namespace"
-        )
+        assert namespace_inode(pid) != target_ns, "Unexpected peer shares Trino namespace"
         result = subprocess.check_output(
             [
                 "sudo",

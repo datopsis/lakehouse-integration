@@ -1,8 +1,12 @@
 # Negotiated TLS evidence (Step 1 implementation)
 
-Status: collection/report code under development. **No runtime observations have
-been collected for this change yet.** The coordinator-approved `c6911ea` image revision supports the guarded
-loopback proxy mode used by this implementation. Native qualification is pending.
+Status: native collection has produced public selected-group observations on both
+architectures, but ingress qualification remains pending. Failed Integration
+49542726474 exposed frontend startup, JWT key-mode and namespace-stat permission
+errors; its partial observations do not qualify the gates. The attribution fix
+uses image identities and shared-namespace aliases instead of misleading IdP
+deployment names. The coordinator-approved `c6911ea` image revision supports the
+guarded loopback proxy mode used by this implementation.
 
 The existing native Integration and authenticated profiles collect public
 ServerHello metadata while performing their normal operations. This is not a
@@ -84,8 +88,8 @@ identifies X25519MLKEM768 as 4588 (`0x11ec`); unknown numeric IDs remain unknown
 Both native architectures must produce reviewed operation evidence before any
 qualification statement. CI will establish coverage and runtime cost. The accepted
 required Integration duration remains approximately 26–27 minutes; any increase
-must be reported. No container/build/scanner validation runs locally. No CI has
-been dispatched for this implementation slice yet.
+must be reported. No container/build/scanner validation runs locally. Failed cold
+runs are diagnostic evidence, not the required warm duration metric.
 
 The Trino ingress control uses the already built nginx image’s OpenSSL tool as a
 real authenticated SQL client. It derives the preferred group from the named profile, obtains exact

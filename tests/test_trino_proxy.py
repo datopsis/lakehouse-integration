@@ -16,6 +16,34 @@ import trino_proxy  # noqa: E402
 
 
 class ProxyConfiguration(unittest.TestCase):
+    def test_baseline_starts_frontend_before_waiting_for_trino(self):
+        import probe
+
+        events = []
+        with (
+            patch.object(probe, "compose", side_effect=lambda *a, **k: events.append(a)),
+            patch.object(probe, "hosts"),
+            patch.object(probe, "wait", side_effect=lambda label, *a: events.append((label,))),
+            patch.object(probe.subprocess, "check_output", return_value=b"[{}]"),
+            patch.object(probe.subprocess, "run"),
+            patch.object(probe, "check_container_config"),
+            patch.object(
+                probe,
+                "http",
+                side_effect=[
+                    (204, None),
+                    (400, "signature mismatch"),
+                    (201, {"warehouse-id": "w"}),
+                ],
+            ),
+            patch.object(probe, "record"),
+            patch.object(probe, "probe"),
+            patch("sail_probe.ready"),
+        ):
+            self.assertEqual(probe.start(), "w")
+        startup = ("up", "-d", "trino", "trino-proxy", "sail", "sail-proxy")
+        self.assertLess(events.index(startup), events.index(("Trino over HTTPS",)))
+
     def test_exact_guarded_listeners_and_jwt_preserve_internal_trust(self):
         root = Path(__file__).resolve().parents[1]
         with TemporaryDirectory() as directory:
@@ -98,6 +126,17 @@ class ProxyConfiguration(unittest.TestCase):
 
 
 class EveryPeerExposure(unittest.TestCase):
+    def test_namespace_stat_rejects_invalid_pid_and_inode(self):
+        for pid in (0, -1, "100", None):
+            with patch("trino_proxy.subprocess.check_output") as call:
+                with self.subTest(pid=pid), self.assertRaises(ValueError):
+                    trino_proxy.namespace_inode(pid)
+                call.assert_not_called()
+        for value in ("", "0", "not an inode"):
+            with patch("trino_proxy.subprocess.check_output", return_value=value):
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    trino_proxy.namespace_inode(100)
+
     def objects(self):
         target = {
             "Id": "a" * 64,
@@ -130,14 +169,13 @@ class EveryPeerExposure(unittest.TestCase):
         objects = self.objects()
         namespaces = {100: 42, 101: 42, 102: 43, 103: 44}
 
-        def stat(path):
-            return SimpleNamespace(st_ino=namespaces[int(path.split("/")[2])])
-
         def output(args, **kwargs):
             if args[:3] == ["docker", "ps", "-q"]:
                 return "\n".join(o["Id"] for o in objects)
             if args[:2] == ["docker", "inspect"]:
                 return json.dumps(objects)
+            if args[:2] == ["sudo", "stat"]:
+                return str(namespaces[int(args[-1].split("/")[2])])
             return json.dumps(
                 [
                     [ip, port, "CONNECTED" if connected else "refused"]
@@ -150,7 +188,6 @@ class EveryPeerExposure(unittest.TestCase):
             listeners.remove(("tcp", "loopback", 8081))
             listeners.add(("tcp", "any", 8081))
         with (
-            patch("trino_proxy.os.stat", side_effect=stat),
             patch("trino_proxy.subprocess.check_output", side_effect=output) as commands,
             patch("tls_checks.listeners", return_value=(listeners, [])),
         ):

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integration"))
 import yaml  # noqa: E402
-from tls_evidence import classify, hop, report, stop_worker  # noqa: E402
+from tls_evidence import classify, docker_endpoints, hop, report, role, stop_worker  # noqa: E402
 from tls_wire import HRR, packet_metadata, pcap_metadata, server_hello  # noqa: E402
 from trino_variant import selected_lock_hash, selected_variant  # noqa: E402
 
@@ -116,6 +116,38 @@ class WireSelection(unittest.TestCase):
 
 
 class Attribution(unittest.TestCase):
+    def test_image_identity_overrides_misleading_idp_names(self):
+        self.assertEqual(role("idp-proxy-rauthy (localhost/nginx-ubi:integration)"), "catalog")
+        self.assertEqual(
+            role("idp-catalog-rauthy (localhost/lakekeeper-ubi:integration)"), "lakekeeper"
+        )
+        self.assertEqual(role("gateway (localhost/authz-serve:s1)"), "gateway")
+
+    def test_shared_namespace_retains_frontend_and_backend_identity(self):
+        objects = [
+            {
+                "Id": "a" * 64,
+                "Name": "/idp-proxy-rauthy",
+                "Config": {"Image": "localhost/nginx-ubi:integration"},
+                "HostConfig": {"NetworkMode": "private"},
+                "NetworkSettings": {"Networks": {"private": {"IPAddress": "10.0.0.2"}}},
+            },
+            {
+                "Id": "b" * 64,
+                "Name": "/idp-catalog-rauthy",
+                "Config": {"Image": "localhost/lakekeeper-authz:s1"},
+                "HostConfig": {"NetworkMode": "container:" + "a" * 64},
+                "NetworkSettings": {"Networks": {}},
+            },
+        ]
+        with patch(
+            "tls_evidence.subprocess.check_output",
+            side_effect=["a b", json.dumps(objects)],
+        ):
+            endpoints = docker_endpoints()
+        self.assertEqual(len(endpoints["10.0.0.2"]), 2)
+        self.assertEqual(role("+".join(endpoints["10.0.0.2"])), "lakekeeper")
+
     def inputs(self):
         row = {**packet_metadata(packet(hello()), 101), "timestamp": 100.5}
         window = {

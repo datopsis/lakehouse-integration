@@ -49,7 +49,10 @@ def main():
         logs = subprocess.run(
             dc + ["logs", "--no-color"], text=True, capture_output=True, check=False
         )
-        (reports / "services.log").write_text(logs.stdout + logs.stderr)
+        # The baseline cleanup runs before C1–C8 and again in always(). Preserve
+        # the first service diagnostics instead of overwriting them with no stack.
+        with (reports / "services.log").open("a") as output:
+            output.write(logs.stdout + logs.stderr)
         for name in ONE_OFF:
             subprocess.run(["docker", "rm", "-f", name], capture_output=True, check=False)
         result = subprocess.run(

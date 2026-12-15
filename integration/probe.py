@@ -377,7 +377,7 @@ def prepare():
             "-g",
             "0",
             "-m",
-            "0444",
+            "0440",
             str(public),
             str(RUNTIME / "tls/trino/jwt-public.pem"),
         ],
@@ -495,7 +495,7 @@ def start():
     status, body = http("POST", "https://catalog:8181/management/v1/warehouse", warehouse)
     assert status in (200, 201), (status, body)
     record("warehouse", {"profile": profile, "response": body})
-    compose("up", "-d", "trino", "sail", "sail-proxy")
+    compose("up", "-d", "trino", "trino-proxy", "sail", "sail-proxy")
     hosts()
     wait("Trino over HTTPS", trino_ready, 180)
     from sail_probe import ready
