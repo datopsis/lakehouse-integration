@@ -15,6 +15,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from trino_config import render_secrets
+
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / ".runtime"
 REPORTS = ROOT / "reports"
@@ -316,7 +318,12 @@ def prepare():
     with (RUNTIME / "trino/config.properties").open("a") as config:
         config.write(f"internal-communication.shared-secret={CREDS['trino_shared']}\n")
     # No encoding override in this catalog: exercise the actual Trino default.
-    content = (RUNTIME / "trino/catalog/iceberg.properties").read_text()
+    catalog_file = RUNTIME / "trino/catalog/iceberg.properties"
+    content = render_secrets(
+        catalog_file.read_text(),
+        {"S3_ACCESS_KEY_ID": CREDS["access"], "S3_SECRET_ACCESS_KEY": CREDS["secret"]},
+    )
+    catalog_file.write_text(content)
     (RUNTIME / "trino/catalog/canary.properties").write_text(
         "\n".join(
             line

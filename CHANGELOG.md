@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Adapt fixture catalogs to the new Trino launcher's rejection of interpolation:
+  resolve only three allowlisted fixture secret placeholders before startup,
+  validate properties-safe tokens, and keep rendered catalogs private/read-only.
+  Required Integration, C1–C8 and T13 previously failed at Trino startup on both
+  native CPUs; retain all runtime assertions and image guards unchanged.
+
 - Refresh Rauthy to coordinator-approved main `224cbda` (PR #7), with verified
   FIDO MDS serial 310 / nextUpdate 2027-01-01. The prior serial 309 pin failed
   closed on a live-feed SHA-256 mismatch before image builds on both CPUs.

@@ -2,11 +2,15 @@
 
 import json
 import shutil
+import sys
 
 from catalog import ROWS
 from clients import ready_or_error
 from common import HTTPS, ROOT, WORK, run, secret, write
 from fixture import container, leaf, transport
+
+sys.path.insert(0, str(ROOT / "integration"))
+from trino_config import render_secrets  # noqa: E402
 
 
 def trino_denial(statement, error):
@@ -48,7 +52,18 @@ def trino(catalog):
     )
     config += "iceberg.rest-catalog.oauth2.credential=lakekeeper:${ENV:IDP_CLIENT_SECRET}\n"
     config += "iceberg.rest-catalog.oauth2.scope=openid profile\n"
-    write(directory / "catalog/iceberg.properties", config)
+    catalog_file = directory / "catalog/iceberg.properties"
+    write(
+        catalog_file,
+        render_secrets(
+            config,
+            {
+                "S3_ACCESS_KEY_ID": catalog.storage.access,
+                "S3_SECRET_ACCESS_KEY": catalog.storage.password,
+                "IDP_CLIENT_SECRET": provider.client_secret,
+            },
+        ),
+    )
     write(
         directory / "config.properties",
         "coordinator=true\nnode-scheduler.include-coordinator=true\n"
@@ -79,8 +94,9 @@ def trino(catalog):
     for path in directory.rglob("*"):
         if path != pem:
             path.chmod(0o755 if path.is_dir() else 0o644)
-    run("sudo", "chown", "10001:0", directory / "config.properties")
-    run("sudo", "chmod", "0400", directory / "config.properties")
+    for private in (directory / "config.properties", catalog_file):
+        run("sudo", "chown", "10001:0", private)
+        run("sudo", "chmod", "0400", private)
     env = {
         "TRINO_UBI_ALLOW_INSECURE": "true",
         "S3_ACCESS_KEY_ID": catalog.storage.access,
