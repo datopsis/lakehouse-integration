@@ -8,6 +8,7 @@ import traceback
 from unittest.mock import patch
 
 from auth_fixture import ROOT, cleanup, load
+from tls_evidence import observe
 
 CASES = (
     "login",
@@ -28,7 +29,13 @@ def main(suite):
         if suite == "c1-c8":
             import acceptance
 
-            acceptance.evaluate(os.environ["INTEGRATION_ARCH"])
+            original_record = acceptance.record
+
+            def measured_record(name, fn, *args, **kwargs):
+                return original_record(name, observe(common, name, fn), *args, **kwargs)
+
+            with patch.object(acceptance, "record", measured_record):
+                acceptance.evaluate(os.environ["INTEGRATION_ARCH"])
         else:
             whole_stack(common, fixture)
     finally:
@@ -52,6 +59,7 @@ def whole_stack(common, fixture):
     }
 
     def record(name, fn, required=False):
+        fn = observe(common, name, fn)
         started = time.monotonic()
         try:
             results["cases"][name] = {"status": "pass", "evidence": fn()}

@@ -75,7 +75,8 @@ class Placement(unittest.TestCase):
         self.assertEqual(set(triggers), {"schedule", "workflow_dispatch"})
         profile = triggers["workflow_dispatch"]["inputs"]["profile"]
         self.assertEqual(
-            profile["options"], ["t13", "phase-d1", "phase-d2", "phase-d3", "idp-exchange"]
+            profile["options"],
+            ["t13", "phase-d1", "phase-d2", "phase-d3", "idp-exchange", "pq-java27"],
         )
         self.assertEqual(profile["default"], "t13")
         self.assertEqual(

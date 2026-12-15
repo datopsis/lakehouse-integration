@@ -217,7 +217,7 @@ class Gates(unittest.TestCase):
         sail = yaml.safe_load(Path("integration/compose.sail.yaml").read_text())
         services = {**compose["services"], **sail["services"]}
         self.assertTrue(compose["networks"]["private"]["internal"])
-        proxies = {"catalog-proxy": "catalog", "sail-proxy": "sail"}
+        proxies = {"catalog-proxy": "catalog", "sail-proxy": "sail", "trino-proxy": "trino"}
         for name, service in services.items():
             with self.subTest(service=name):
                 self.assertTrue(service["read_only"])
@@ -260,12 +260,17 @@ class Gates(unittest.TestCase):
                 "catalog": ["../.runtime/tls/trust"],
                 "catalog-proxy": ["../.runtime/tls/catalog-proxy"],
                 "trino": ["../.runtime/tls/trino"],
+                "trino-proxy": ["../.runtime/tls/trino-proxy"],
                 "sail": ["../.runtime/tls/trust"],
                 "sail-proxy": ["../.runtime/tls/sail-proxy"],
             }[name]
             self.assertEqual(tls, allowed, name)
         # Pinned upstream proxy profiles are mounted unmodified, never copied.
-        for name, profile in (("catalog-proxy", "lakekeeper"), ("sail-proxy", "sail")):
+        for name, profile in (
+            ("catalog-proxy", "lakekeeper"),
+            ("sail-proxy", "sail"),
+            ("trino-proxy", "trino"),
+        ):
             self.assertIn(
                 f"../.sources/nginx-ubi/examples/profiles/{profile}/nginx.conf:"
                 "/etc/nginx/profile/nginx.conf:ro",

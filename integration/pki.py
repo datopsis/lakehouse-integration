@@ -97,7 +97,9 @@ def leaf(authority, output, name, cn, san, purpose, issuer="ca", expired=False):
             "extendedKeyUsage=" + purpose,
         ]
         if san:
-            extensions.append("subjectAltName=DNS:" + san)
+            extensions.append(
+                "subjectAltName=DNS:" + san + (",IP:127.0.0.1" if name == "trino" else "")
+            )
         authority_path, work_path = Path(authority).as_posix(), work.as_posix()
         (work / "issue.cnf").write_text(
             f"[ca]\ndefault_ca=issuer\n[issuer]\ndatabase={work_path}/index\nserial={work_path}/serial\n"
@@ -128,6 +130,7 @@ def leaf(authority, output, name, cn, san, purpose, issuer="ca", expired=False):
 def plan():
     """Every leaf: (file stem, CN, DNS SAN, extended key usage, issuer, expired)."""
     items = [(name, name, name, "serverAuth", "ca", False) for name in SERVERS]
+    items.append(("trino-proxy", "trino", "trino", "serverAuth", "ca", False))
     for role in SEAWEED:
         for protocol in ("http", "grpc"):
             items.append((f"{role}-{protocol}", role, role, "serverAuth", "ca", False))
