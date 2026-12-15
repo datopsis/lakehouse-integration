@@ -11,7 +11,9 @@
   nginx `$ssl_curve` and runtime profile digest. Keep ingress 1m body / 30s read
   limits unchanged. Trino/proxy recreate together; proxies have separate keys.
 - Update current/target/TLS diagrams and PQ plan/status to the implemented shape,
-  with native qualification and residual/unknown coverage explicitly pending.
+  with reviewed native measurements, residual/unknown coverage and the reported
+  required-duration increase. Attribute shared-namespace servers by listener port;
+  keep unresolved gateway/Lakekeeper client origins unknown.
 
 - Step 1 evidence plumbing: collect bounded public ServerHello metadata during
   existing positive fixture operations, add per-hop hybrid/classical-residual/

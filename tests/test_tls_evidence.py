@@ -116,6 +116,31 @@ class WireSelection(unittest.TestCase):
 
 
 class Attribution(unittest.TestCase):
+    def test_gateway_catalog_shared_ip_does_not_invent_client_process(self):
+        shared = "catalog-gateway (localhost/authz-serve:s1)+idp-catalog (localhost/lakekeeper-datopsis:s1)+idp-proxy (localhost/nginx-ubi:integration)"
+        self.assertEqual(role(shared, 8445), "gateway")
+        self.assertEqual(role(shared, 8181), "catalog")
+        self.assertEqual(role(shared), "unknown")
+        row, window = self.inputs()
+        window["endpoints"]["10.0.0.3"] = [shared, "shared namespace"]
+        result = report([row], [window], "arm64", {})
+        self.assertEqual(result["rows"][0]["classification"], "unknown")
+        self.assertIn("originating process unresolved", result["rows"][0]["reason"])
+
+    def test_authz_and_postgres_shared_ip_uses_server_listener_port(self):
+        server = "cedar (localhost/authz-serve:s1)+fga-postgres (localhost/postgresql-lakekeeper-ubi:integration)"
+        self.assertEqual(role(server, 5432), "postgres")
+        self.assertEqual(role(server, 8443), "cedar")
+        row, window = self.inputs()
+        row.update(server_port=8443, group="X25519")
+        window["endpoints"]["10.0.0.2"] = [server]
+        result = report([row], [window], "arm64", {})
+        measured = result["rows"][0]
+        self.assertEqual(measured["hop"], "H04")
+        self.assertEqual(measured["classification"], "classical-residual")
+        row["server_port"] = 5432
+        self.assertEqual(report([row], [window], "arm64", {})["rows"][0]["hop"], "H10")
+
     def test_image_identity_overrides_misleading_idp_names(self):
         self.assertEqual(role("idp-proxy-rauthy (localhost/nginx-ubi:integration)"), "catalog")
         self.assertEqual(

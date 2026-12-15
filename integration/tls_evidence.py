@@ -61,8 +61,18 @@ def docker_endpoints():
     return {ip: sorted(names) for ip, names in endpoints.items()}
 
 
-def role(name):
+def role(name, port=None):
     text = name.lower()
+    # The authz fixture shares PostgreSQL's namespace. Its SQL listener and
+    # authz HTTPS listener have the same IP, so server attribution needs a port.
+    if port == 5432 and "localhost/postgresql-" in text:
+        return "postgres"
+    if port == 8181 and "localhost/nginx-ubi:" in text:
+        return "catalog"
+    if port == 8445 and "localhost/authz" in text:
+        return "gateway"
+    if port is None and "localhost/authz" in text and "localhost/lakekeeper-" in text:
+        return "unknown"  # Gateway and Lakekeeper both initiate TLS from this IP.
     # Deployment names can contain the IdP's name (e.g. idp-proxy-rauthy),
     # which does not make the catalog proxy a Rauthy server. Prefer image identity.
     for image, identity in (
@@ -70,13 +80,14 @@ def role(name):
         ("lakekeeper-ubi:", "lakekeeper"),
         ("lakekeeper-authz:", "lakekeeper"),
         ("rauthy-ubi:", "rauthy"),
-        ("postgresql-", "postgres"),
         ("sail-ubi:", "sail"),
     ):
         if "localhost/" + image in text:
             return identity
     if "localhost/authz" in text:
         return "gateway" if "gateway" in text else "cedar"
+    if "localhost/postgresql-" in text:
+        return "postgres"
     if "localhost/nginx-ubi:" in text:
         return "trino" if "trino" in text else "sail" if "sail" in text else "catalog"
     for candidate in (
@@ -155,7 +166,7 @@ def report(hellos, windows, architecture, pins):
             continue  # Synthetic listeners/removed ephemeral fixtures don't qualify.
         client_name = "+".join(clients) if clients else "fixture-runner (library unresolved)"
         server_name = "+".join(servers)
-        c, s = role(client_name), role(server_name)
+        c, s = role(client_name), role(server_name, hello["server_port"])
         if not clients and window["operation"] == "startup":
             continue  # Do not count readiness/capability probes as application use.
         if not clients and s == "trino":
@@ -187,6 +198,8 @@ def report(hellos, windows, architecture, pins):
             "classical-residual": "Measured classical selection under current shipped client/server settings; provider-level blocker is not established by this capture.",
             "unknown": "Missing/unknown selected group, non-TLS1.3, or client/library attribution unresolved; not a hybrid pass.",
         }[classification]
+        if classification == "unknown" and c == "unknown" and len(clients) > 1:
+            reason = "Multiple service processes share the client namespace; selected group measured but originating process unresolved."
         rows.append(
             {
                 "hop": identifier,

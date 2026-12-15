@@ -51,16 +51,25 @@ jobs:
           # librsvg versions omit. Use the browser supplied by the hosted runner.
           google-chrome --version
           mkdir -p diagram-previews
-          for phase in tls identity authorization; do
+          for phase in tls identity authorization pq-current pq-target; do
+            width=1720
             height=1330
             if [ "$phase" = tls ]; then height=1490; fi
             source="docs/diagrams/lakehouse-${phase}-architecture.svg"
+            output="lakehouse-${phase}-architecture.png"
             if [ "$phase" = authorization ]; then source=docs/diagrams/lakehouse-authorization-evaluation.svg; fi
+            if [ "$phase" = pq-current ] || [ "$phase" = pq-target ]; then
+              width=1440
+              height=1460
+              if [ "$phase" = pq-target ]; then height=1500; fi
+              source="docs/diagrams/${phase}.svg"
+              output="${phase}.png"
+            fi
             profile=$(mktemp -d)
             google-chrome --headless --disable-gpu --no-sandbox \
               --disable-dev-shm-usage --hide-scrollbars --force-device-scale-factor=1 \
-              --user-data-dir="$profile" --window-size="1720,$height" \
-              --screenshot="$PWD/diagram-previews/lakehouse-${phase}-architecture.png" \
+              --user-data-dir="$profile" --window-size="$width,$height" \
+              --screenshot="$PWD/diagram-previews/$output" \
               "file://$PWD/$source"
             rm -rf "$profile"
           done
