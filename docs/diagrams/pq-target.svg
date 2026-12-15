@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1500" viewBox="0 0 1440 1500" role="img" aria-labelledby="title desc">
+<title id="title">Target hybrid PQ map — proposed, not deployed</title><desc id="desc">Trino ingress nginx uses hybrid TLS then same-namespace loopback. Java outbound and Rauthy outbound remain independent qualification tasks.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8" fill="#526479"/></marker></defs>
+<rect width="1440" height="1500" fill="#f7f9fc"/>
+<text x="40" y="48" font-family="Arial, sans-serif" font-size="30" fill="#162b43" font-weight="bold">Target: hybrid-pq default • planned, not deployed</text>
+<text x="40" y="80" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Prefer X25519MLKEM768; explicit measured classical TLS 1.3 fallback • no internal TLS 1.2</text>
+<rect x="40" y="100" width="1360" height="80" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="56" y="127" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">WHY TRINO PROXY: nginx/OpenSSL 3.5 can terminate hybrid TLS while native Java clients are qualified.</text>
+<text x="56" y="150" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Ingress termination does not upgrade outbound Java TLS. Java 27 is released; test compatibility now.</text>
+<text x="56" y="173" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">JWT / OPA stay enforced. Retain backend HTTPS if secure proxy handling requires it.</text>
+<text x="40" y="233" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H01</text>
+<rect x="105" y="204" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="231" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Users / SQL clients</text>
+<path d="M482 233 L985 233" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="222" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">Hybrid TLS 1.3 → nginx Trino</text>
+<rect x="1000" y="204" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="231" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">127.0.0.1 → Trino</text>
+<text x="40" y="303" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H02</text>
+<rect x="105" y="274" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="301" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Trino REST client</text>
+<path d="M482 303 L985 303" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="292" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; hybrid after Java qualification</text>
+<rect x="1000" y="274" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="301" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Catalog gateway / nginx</text>
+<text x="40" y="373" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H03</text>
+<rect x="105" y="344" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="371" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Trino S3 client</text>
+<path d="M482 373 L985 373" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="362" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; qualify actual Java SDK</text>
+<rect x="1000" y="344" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="371" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">SeaweedFS S3</text>
+<text x="40" y="443" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H04</text>
+<rect x="105" y="414" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="441" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Trino OPA / OIDC clients</text>
+<path d="M482 443 L985 443" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="432" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; qualify each Java HTTP client</text>
+<rect x="1000" y="414" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="441" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">authz / Rauthy proxy</text>
+<text x="40" y="513" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H05</text>
+<rect x="105" y="484" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="511" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Browsers / machine / service clients</text>
+<path d="M482 513 L985 513" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="502" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">Hybrid TLS 1.3 via nginx if blocked</text>
+<rect x="1000" y="484" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="511" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Loopback → Rauthy</text>
+<text x="40" y="583" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H06</text>
+<rect x="105" y="554" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="581" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Decision / OPA / group clients</text>
+<path d="M482 583 L985 583" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="572" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">Hybrid TLS 1.3; selected aws-lc-rs</text>
+<rect x="1000" y="554" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="581" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">authz serve</text>
+<text x="40" y="653" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H07</text>
+<rect x="105" y="624" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="651" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Trino / PyIceberg / Sail</text>
+<path d="M482 653 L985 653" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="642" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; actual client evidence required</text>
+<rect x="1000" y="624" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="651" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Catalog gateway; preserve mTLS</text>
+<text x="40" y="723" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H08</text>
+<rect x="105" y="694" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="721" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Catalog gateway</text>
+<path d="M482 723 L985 723" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="712" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">Hybrid TLS 1.3 at nginx</text>
+<rect x="1000" y="694" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="721" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">nginx → loopback Lakekeeper</text>
+<text x="40" y="793" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H09</text>
+<rect x="105" y="764" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="791" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Lakekeeper adapter</text>
+<path d="M482 793 L985 793" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="782" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">Hybrid when real client is qualified</text>
+<rect x="1000" y="764" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="791" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">authz decision service</text>
+<text x="40" y="863" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H10</text>
+<rect x="105" y="834" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="861" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Lakekeeper / authz / Rauthy</text>
+<path d="M482 863 L985 863" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="852" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">PG hybrid groups; client blockers tracked</text>
+<rect x="1000" y="834" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="861" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">PostgreSQL; TLS 1.3 only</text>
+<text x="40" y="933" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H11</text>
+<rect x="105" y="904" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="931" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Lakekeeper AWS SDK</text>
+<path d="M482 933 L985 933" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="922" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; measure STS and S3 separately</text>
+<rect x="1000" y="904" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="931" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">SeaweedFS STS / S3</text>
+<text x="40" y="1003" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H12</text>
+<rect x="105" y="974" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="1001" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Spark Connect → sail-gateway</text>
+<path d="M482 1003 L985 1003" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="992" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">Hybrid TLS 1.3 → hybrid nginx</text>
+<rect x="1000" y="974" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="1001" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Loopback → Sail</text>
+<text x="40" y="1073" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H13</text>
+<rect x="105" y="1044" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="1071" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Sail / broker / gateway</text>
+<path d="M482 1073 L985 1073" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="1062" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; qualify every outbound stack</text>
+<rect x="1000" y="1044" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="1071" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Catalog / S3 / Rauthy / authz</text>
+<text x="40" y="1143" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H14</text>
+<rect x="105" y="1114" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="1141" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">SeaweedFS role clients</text>
+<path d="M482 1143 L985 1143" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="1132" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3 / mTLS; measure each direction</text>
+<rect x="1000" y="1114" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="1141" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">S3 / filer / volume / master</text>
+<text x="40" y="1213" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H15</text>
+<rect x="105" y="1184" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="1211" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Python / gRPC / admin clients</text>
+<path d="M482 1213 L985 1213" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="1202" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; qualify each actual library</text>
+<rect x="1000" y="1184" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="1211" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Catalog / S3 / PostgreSQL</text>
+<text x="40" y="1283" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H16</text>
+<rect x="105" y="1254" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="121" y="1281" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Rauthy private cache clients</text>
+<path d="M482 1283 L985 1283" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="495" y="1272" font-family="Arial, sans-serif" font-size="16" fill="#17624a" font-weight="normal">TLS 1.3; native provider still a blocker</text>
+<rect x="1000" y="1254" width="400" height="48" rx="10" fill="#e0f3eb" stroke="#92a9c4"/>
+<text x="1016" y="1281" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Cache TLS; cluster unqualified</text>
+<rect x="40" y="1340" width="1360" height="110" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
+<text x="56" y="1367" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">L01: proxy → backend only on loopback in the SAME namespace. Block bridge/host bypass; test after restarts.</text>
+<text x="56" y="1391" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Rauthy ingress proxy is an option while native ring is blocked; its outbound PostgreSQL client remains classical.</text>
+<text x="56" y="1415" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">KEX, suites, TLS versions, JWT algorithms, PKI and providers come from validated profiles.</text>
+<text x="56" y="1439" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Classical certificates/JWS initially; strict CNSA 2.0 is a later, separately qualified profile.</text>
+</svg>

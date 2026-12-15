@@ -40,6 +40,15 @@ head of draft PR #2, whose vulnerability gate remains blocked by unfixed-upstrea
 jars. This test makes **no security claim about Trino**, does not replace its
 security gate, and does not authorize release or modify the jars.
 
+## Security transition plans
+
+The [post-quantum and crypto-agility plan](docs/PQ-PLAN.md) records the
+2026-12-14 owner decisions, per-hop evidence, TLS 1.3/hybrid migration and future
+strict CNSA 2.0 profile. The [Java-removal roadmap](docs/JAVA-REMOVAL-ROADMAP.md)
+covers all reviewed Datopsis repositories, replacement gaps and exit criteria.
+These are plans, not deployed changes. See the [documentation index](docs/README.md)
+for current/target diagrams and existing qualification evidence.
+
 ## Assertions
 
 | Test | Required evidence |
