@@ -1,0 +1,178 @@
+"""Pure guarded configuration and mocked runtime/API tests. No containers."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integration"))
+import tls_checks  # noqa: E402,F401
+import trino_proxy  # noqa: E402
+
+
+class ProxyConfiguration(unittest.TestCase):
+    def test_exact_guarded_listeners_and_jwt_preserve_internal_trust(self):
+        root = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            for name in ("config.properties", "node.properties"):
+                (path / name).write_text((root / "integration/trino" / name).read_text())
+            config = path / "config.properties"
+            config.write_text(
+                config.read_text() + "http-server.authentication.jwt.key-file=/public.pem\n"
+            )
+            trino_proxy.configure(path)
+            values = dict(
+                line.split("=", 1)
+                for line in config.read_text().splitlines()
+                if line and not line.startswith("#")
+            )
+            self.assertEqual({k: values[k] for k in trino_proxy.SETTINGS}, trino_proxy.SETTINGS)
+            self.assertEqual(values["http-server.authentication.jwt.key-file"], "/public.pem")
+            self.assertEqual(
+                values["internal-communication.https.truststore.path"], "/run/tls/ca.crt"
+            )
+            nodes = dict(
+                line.split("=", 1) for line in (path / "node.properties").read_text().splitlines()
+            )
+            self.assertEqual(nodes["node.bind-ip"], "127.0.0.1")
+            self.assertEqual(nodes["node.internal-address"], "127.0.0.1")
+            self.assertNotIn("node.ip", nodes)
+
+    def test_duplicate_properties_fail_instead_of_changing_guard_interpretation(self):
+        with self.assertRaises(ValueError):
+            trino_proxy.properties("key=one\nkey=two\n", {"other": "value"})
+
+    def test_compose_uses_pinned_profile_and_separate_key_mount(self):
+        root = Path(__file__).resolve().parents[1]
+        services = yaml.safe_load((root / "integration/compose.yaml").read_text())["services"]
+        front = services["trino-proxy"]
+        self.assertEqual(front["network_mode"], "service:trino")
+        self.assertEqual(front["environment"]["NGINX_CRYPTO_PROFILE"], "hybrid-pq")
+        self.assertNotIn("networks", front)
+        self.assertFalse(front.get("ports"))
+        self.assertEqual(services["trino"]["environment"], {"TRINO_UBI_INGRESS": "loopback-proxy"})
+        self.assertEqual(
+            front["volumes"],
+            [
+                "../.sources/nginx-ubi/examples/profiles/trino/nginx.conf:/etc/nginx/profile/nginx.conf:ro",
+                "../.runtime/tls/trino-proxy:/etc/nginx/tls:ro",
+            ],
+        )
+
+    def test_jwt_refusals_and_forwarded_header_positive_control(self):
+        seen = []
+
+        def request(headers):
+            seen.append(headers)
+            return 200 if headers["Authorization"] == "Bearer header.claims.signature" else 401
+
+        result = trino_proxy.jwt_negatives(request, "header.claims.signature")
+        self.assertEqual(len(result), 7)
+        self.assertEqual(result["valid-spoofed-forwarding"], 200)
+        self.assertTrue(all(v == 401 for k, v in result.items() if k != "valid-spoofed-forwarding"))
+        self.assertEqual(seen[-1]["X-Forwarded-Proto"], "http")
+        with self.assertRaises(AssertionError):
+            trino_proxy.jwt_negatives(lambda _: 200, "header.claims.signature")
+
+    def test_proxy_replacement_rejects_empty_or_foreign_container_ids(self):
+        for value in (
+            {"Id": "", "Config": {"Labels": {"datopsis.idp-bakeoff": "true"}}},
+            {"Id": "a" * 64, "Config": {"Labels": {"other": "true"}}},
+        ):
+            with (
+                self.subTest(value=value),
+                patch(
+                    "trino_proxy.subprocess.run",
+                    return_value=SimpleNamespace(returncode=0, stdout=json.dumps([value])),
+                ) as run,
+            ):
+                with self.assertRaises(AssertionError):
+                    trino_proxy.launch(Mock(), Path("/tls"))
+                self.assertEqual(run.call_count, 1)  # No delete or launch happened.
+
+
+class EveryPeerExposure(unittest.TestCase):
+    def objects(self):
+        target = {
+            "Id": "a" * 64,
+            "Name": "/trino",
+            "HostConfig": {"PortBindings": {}},
+            "State": {"Pid": 100},
+            "NetworkSettings": {"Networks": {"private": {"IPAddress": "10.0.0.1"}}},
+        }
+        front = {
+            "Id": "b" * 64,
+            "Name": "/trino-proxy",
+            "State": {"Pid": 101},
+            "HostConfig": {
+                "NetworkMode": "container:" + target["Id"],
+                "ReadonlyRootfs": True,
+                "PortBindings": {},
+            },
+            "Mounts": [
+                {"Type": "bind", "Destination": d}
+                for d in ["/etc/nginx/profile/nginx.conf", "/etc/nginx/tls"]
+            ],
+        }
+        peers = [
+            {"Id": c * 64, "Name": "/peer-" + c, "State": {"Pid": pid}}
+            for c, pid in [("c", 102), ("d", 103)]
+        ]
+        return [target, front, *peers]
+
+    def invoke(self, connected=False, published=False):
+        objects = self.objects()
+        namespaces = {100: 42, 101: 42, 102: 43, 103: 44}
+
+        def stat(path):
+            return SimpleNamespace(st_ino=namespaces[int(path.split("/")[2])])
+
+        def output(args, **kwargs):
+            if args[:3] == ["docker", "ps", "-q"]:
+                return "\n".join(o["Id"] for o in objects)
+            if args[:2] == ["docker", "inspect"]:
+                return json.dumps(objects)
+            return json.dumps(
+                [
+                    [ip, port, "CONNECTED" if connected else "refused"]
+                    for ip, port in json.loads(args[-1])
+                ]
+            )
+
+        listeners = {("tcp", "loopback", 8081), ("tcp", "loopback", 8444), ("tcp", "any", 8443)}
+        if published:
+            listeners.remove(("tcp", "loopback", 8081))
+            listeners.add(("tcp", "any", 8081))
+        with (
+            patch("trino_proxy.os.stat", side_effect=stat),
+            patch("trino_proxy.subprocess.check_output", side_effect=output) as commands,
+            patch("tls_checks.listeners", return_value=(listeners, [])),
+        ):
+            result = trino_proxy.no_bypass()
+        return result, commands
+
+    def test_both_ports_attempted_from_every_peer(self):
+        result, calls = self.invoke()
+        self.assertEqual(result["peer_count"], 2)
+        self.assertEqual(set(result["attempts"]), {"peer-c", "peer-d"})
+        for rows in result["attempts"].values():
+            self.assertEqual({r[1] for r in rows}, {8081, 8444})
+        self.assertEqual(
+            sum(call.args[0][:2] == ["sudo", "nsenter"] for call in calls.call_args_list), 2
+        )
+
+    def test_one_reachable_backend_or_published_listener_fails(self):
+        for flags in ({"connected": True}, {"published": True}):
+            with self.subTest(flags=flags), self.assertRaises(AssertionError):
+                self.invoke(**flags)
+
+    def test_empty_identity_never_calls_docker(self):
+        with patch("trino_proxy.subprocess.check_output") as call, self.assertRaises(ValueError):
+            trino_proxy.no_bypass("")
+        call.assert_not_called()

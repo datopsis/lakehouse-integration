@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integration"))
 import yaml  # noqa: E402
-from tls_evidence import classify, report, stop_worker  # noqa: E402
+from tls_evidence import classify, hop, report, stop_worker  # noqa: E402
 from tls_wire import HRR, packet_metadata, pcap_metadata, server_hello  # noqa: E402
 from trino_variant import selected_lock_hash, selected_variant  # noqa: E402
 
@@ -138,6 +138,13 @@ class Attribution(unittest.TestCase):
         self.assertTrue(all(r["classification"] == "unknown" for r in result["rows"][1:]))
         self.assertIn("never hybrid everywhere", result["scope"])
 
+    def test_gateway_catalog_and_adapter_decisions_have_separate_hops(self):
+        self.assertEqual(hop("trino", "gateway", 8445), "H07")
+        self.assertEqual(hop("trino", "cedar", 8443), "H04")
+        self.assertEqual(hop("lakekeeper", "cedar", 8443), "H09")
+        self.assertEqual(hop("gateway", "catalog", 8181), "H08")
+        self.assertEqual(hop("unknown", "gateway", 50051), "H12")
+
     def test_classical_has_measured_reason_and_owner(self):
         row, window = self.inputs()
         row["group"] = "X25519"
@@ -164,9 +171,11 @@ class Attribution(unittest.TestCase):
         row, window = self.inputs()
         window["endpoints"].pop("10.0.0.3")
         window["operation"] = "T2_pyiceberg_before_mutations"
+        row["server_port"] = 8333
+        window["endpoints"]["10.0.0.2"] = ["s3"]
         self.assertEqual(
             report([row], [window], "amd64", {})["rows"][0]["client"],
-            "PyIceberg REST + PyArrowFileIO/AWS C++ S3",
+            "PyIceberg/PyArrowFileIO AWS C++ S3",
         )
 
     def test_missing_and_foreign_pids_are_never_signalled(self):

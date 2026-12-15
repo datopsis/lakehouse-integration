@@ -108,8 +108,11 @@ Every owner decision, and every decision still pending, is recorded in
 
 [Post-quantum migration and crypto agility](PQ-PLAN.md): target C, hybrid TLS
 now where supported, TLS 1.3 defaults, named configuration profiles, Trino nginx
-ingress and real negotiated-algorithm evidence. Step 1 implementation follows
-owner review in parallel with D4; existing Phase D approval gates remain.
+ingress and real negotiated-algorithm evidence. PR A #39 merged; PR B #40
+implements guarded Trino loopback ingress, all-peer no-bypass checks, selected-group
+reports and non-required Java 27 outbound qualification. Both native runtime
+reports and the ~26–27min required duration remain acceptance gates. Full PQ
+coverage is not claimed; existing Phase D approvals and blocked Sail vending remain.
 
 [Complete Java removal](JAVA-REMOVAL-ROADMAP.md): inventory runtime and tooling
 across all reviewed repositories, qualify replacements, then retire Java only

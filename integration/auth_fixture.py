@@ -94,6 +94,14 @@ def cleanup(common):
         except Exception as error:
             capture_error = error
         common.PQ_CAPTURE = None
+    try:
+        names = common.run("docker", "ps", "--format", "{{.Names}}").splitlines()
+        if "trino" in names and "trino-proxy" in names:
+            from trino_proxy import no_bypass
+
+            common.save("trino-no-bypass.json", no_bypass())
+    except Exception as error:
+        capture_error = error
     values = list(common.SECRETS)
     inventory = common.WORK / "secrets.json"
     if inventory.exists():

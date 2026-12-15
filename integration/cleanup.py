@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # One-off TLS fixtures (relay, probe engines, impostors, canaries) outside Compose.
 ONE_OFF = (
     "lakehouse-integration-tls-relay",
+    "lakehouse-integration-trino-probe-proxy",
     "lakehouse-integration-trino-probe",
     "lakehouse-integration-sail-probe",
     "lakehouse-integration-catalog-probe",
@@ -84,7 +85,7 @@ def main():
         shutil.rmtree(safe)
         raise
     # Per-run PKI and service TLS material never outlive the job, even on failure.
-    for name in ("tls", "pki", "relay", "pg-impostor", "keytool"):
+    for name in ("tls", "pki", "relay", "pg-impostor", "keytool", "baseline-jwt"):
         subprocess.run(["sudo", "rm", "-rf", str(ROOT / ".runtime" / name)], check=True)
     # The upload step additionally requires this step to succeed.
     assert not teardown_failed, "Compose teardown failed; inspect local reports/teardown.log"

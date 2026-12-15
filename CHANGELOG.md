@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Adopt coordinator-approved Trino Iceberg line `c6911ea` and guarded opt-in
+  loopback ingress: nginx8443 in the same namespace, Trino HTTP127.0.0.1:8081
+  and internal HTTPS127.0.0.1:8444, mandatory JWT and trusted forwarded handling.
+  The baseline uses a per-run JWT; T13/C1–C8 keep real Rauthy authentication.
+- Add exact listener and all-peer backend exposure tests, JWT negatives through
+  nginx, and an authenticated hybrid-capable OpenSSL SQL control correlated with
+  nginx `$ssl_curve` and runtime profile digest. Keep ingress 1m body / 30s read
+  limits unchanged. Trino/proxy recreate together; proxies have separate keys.
+- Update current/target/TLS diagrams and PQ plan/status to the implemented shape,
+  with native qualification and residual/unknown coverage explicitly pending.
+
 - Step 1 evidence plumbing: collect bounded public ServerHello metadata during
   existing positive fixture operations, add per-hop hybrid/classical-residual/
   unknown rows with reason/owner, nginx selected-group corroboration and live

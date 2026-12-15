@@ -29,7 +29,7 @@ for _variable in (
 ):
     os.environ[_variable] = CA_FILE
 SERVICES = ("postgres", "master", "volume", "filer", "s3", "catalog", "trino", "sail")
-PROXIES = {"catalog-proxy": "catalog", "sail-proxy": "sail"}
+PROXIES = {"catalog-proxy": "catalog", "sail-proxy": "sail", "trino-proxy": "trino"}
 DC = [
     "docker",
     "compose",
@@ -84,7 +84,10 @@ def http(method, url, data=None, headers=None):
         headers = {"Content-Type": "application/json", **(headers or {})}
     elif isinstance(data, str):
         data = data.encode()
-    request = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    headers = dict(headers or {})
+    if url.startswith("https://trino:8443/") and "Authorization" not in headers:
+        headers["Authorization"] = "Bearer " + CREDS["trino_jwt"]
+    request = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with opener().open(request, timeout=30) as response:
             body = response.read()
@@ -316,6 +319,25 @@ def prepare():
     for name in ("lakekeeper.env", "trino.env", "sail.env"):
         (RUNTIME / name).chmod(0o600)
     shutil.copytree(ROOT / "integration/trino", RUNTIME / "trino")
+    from trino_proxy import baseline_jwt, configure, properties
+
+    token, public, _ = baseline_jwt(RUNTIME / "baseline-jwt")
+    CREDS["trino_jwt"] = token
+    (RUNTIME / "credentials.json").write_text(json.dumps(CREDS))
+    print("::add-mask::" + token, flush=True)
+    config_path = RUNTIME / "trino/config.properties"
+    config_path.write_text(
+        properties(
+            config_path.read_text(),
+            {
+                "http-server.authentication.jwt.key-file": "/run/tls/jwt-public.pem",
+                "http-server.authentication.jwt.required-issuer": "https://fixture.invalid",
+                "http-server.authentication.jwt.required-audience": "lakehouse-integration",
+                "http-server.authentication.jwt.principal-field": "sub",
+            },
+        )
+    )
+    configure(RUNTIME / "trino")
     with (RUNTIME / "trino/config.properties").open("a") as config:
         config.write(f"internal-communication.shared-secret={CREDS['trino_shared']}\n")
     # No encoding override in this catalog: exercise the actual Trino default.
@@ -346,6 +368,21 @@ def prepare():
     from tls_setup import prepare as tls_prepare
 
     record("TLS_certificates", tls_prepare(CREDS["truststore"]))
+    subprocess.run(
+        [
+            "sudo",
+            "install",
+            "-o",
+            "0",
+            "-g",
+            "0",
+            "-m",
+            "0444",
+            str(public),
+            str(RUNTIME / "tls/trino/jwt-public.pem"),
+        ],
+        check=True,
+    )
 
 
 def pg_tls_ready():
@@ -852,6 +889,24 @@ def main():
         CAPTURE = Capture("baseline")
         CAPTURE.start()
         CAPTURE.wrap("startup", start)()
+        from trino_proxy import hybrid_sql, jwt_negatives
+
+        probe(
+            "Trino_proxy_JWT_negatives",
+            "Trino_ingress_hybrid_SQL",
+            lambda: jwt_negatives(
+                lambda headers: http(
+                    "POST", "https://trino:8443/v1/statement", "SELECT 1", headers
+                )[0],
+                CREDS["trino_jwt"],
+            ),
+        )
+        probe(
+            "Trino_ingress_hybrid_SQL",
+            lambda: hybrid_sql(
+                CREDS["trino_jwt"], RUNTIME, "lakehouse-integration_private", cid("trino-proxy")
+            ),
+        )
         probe("T1_create_insert_select", trino_write)
         probe(
             "T2_pyiceberg_before_mutations",
@@ -901,6 +956,7 @@ def main():
             record("TLS_negotiation_inventory", CAPTURE.finish(REPORTS / "tls-negotiation.json"))
         record("total_runtime_seconds", round(time.monotonic() - START, 2))
     expected = {
+        "Trino_proxy_JWT_negatives",
         "T1_create_insert_select",
         "T1_update_delete_history",
         "T2_pyiceberg_before_mutations",

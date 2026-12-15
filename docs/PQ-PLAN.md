@@ -1,11 +1,16 @@
 # Post-quantum transition and crypto agility
 
-Status: implementation plan for coordinator review and owner merge approval.
+Status: Step 1 implementation in PR B (#40), native qualification pending.
 Owner decisions: **2026-12-14**, recorded in [DECISIONS.md](DECISIONS.md).
-Evidence reviewed: 2026-12-14. This PR changes documentation and vector diagrams
-only. It changes no image, pin, dependency, configuration, workflow or running service.
-Step 1 implementation starts after owner review, in parallel with Phase D4;
-Phase D4's existing approval and qualification gates still apply.
+PR A (#39, merged `8720c32`) updated reviewed image inputs. PR B implements
+nginx Trino ingress in the same namespace (HTTP127.0.0.1:8081; internal
+HTTPS127.0.0.1:8444), mandatory JWT/secure-proxy checks and no-bypass tests.
+[Negotiated evidence](PQ-EVIDENCE.md) records real operation selections and
+explicit residuals/unknowns; manual `pq-java27` qualifies outbound Java clients.
+No runtime PQ qualification is claimed until both native reports are reviewed.
+Step 1 and D4 retain separate existing approval/qualification gates. Historical
+source-review tables/anchors below describe the 2026-12-14 review, not current
+runtime observations; current source pins are in `images.lock.json`.
 
 ## 1. The choice, in plain language
 
@@ -434,7 +439,7 @@ rauthy-ubi maintainers resolve client/provider blockers in coordinated PRs.
    and native outbound group settings separately, keeping classical residuals
    visible until each client succeeds. Assess Rauthy nginx ingress as the
    immediate mitigation; its outbound ring connections remain tracked.
-3. Measure SeaweedFS 4.53 baseline and 4.55 Phase D paths separately, Sail,
+3. Measure the reviewed SeaweedFS 4.57 baseline and Phase D paths, Sail,
    stock/authz Lakekeeper and every Python/gRPC client. Extend existing reports
    with selected algorithms. Do not silently advance pins or reuse observations
    from one binary for another.

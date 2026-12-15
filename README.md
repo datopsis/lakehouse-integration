@@ -4,7 +4,7 @@ One native amd64 and arm64 integration gate for eight pinned Datopsis source rep
 Iceberg v2 / Parquet through Lakekeeper's REST catalog, PostgreSQL stores catalog
 metadata, and separated SeaweedFS master/volume/filer/S3 roles store table objects.
 Sail is the second query engine; PyIceberg is an independent client. nginx-ubi
-terminates TLS for Lakekeeper and Sail. Nothing is published to a host port.
+terminates TLS for Trino, Lakekeeper and Sail. Nothing is published to a host port.
 
 **Phase A configures TLS for every network hop.** A fresh test CA is created for
 each run; server verification is subject to the SeaweedFS residual risk below.
@@ -57,10 +57,10 @@ for current/target diagrams and existing qualification evidence.
 | T2 | PyIceberg reads exact Trino rows before and after mutations |
 | T3 | Trino reads exact PyIceberg-written rows |
 | T4 | Every table's current metadata, data, and delete files exist in the S3 bucket; exact catalog table rows exist in PostgreSQL |
-| T5 | `compose down` keeps volumes; `up` replaces all ten IDs (eight services and both proxies); fresh clients reread every table; a new write is read back |
+| T5 | `compose down` keeps volumes; `up` replaces all eleven IDs (eight services and three proxies); fresh clients reread every table; a new write is read back |
 | T6 | Anonymous S3 and wrong S3 secret return specific 403 errors; missing encryption key prevents Lakekeeper startup; wrong PostgreSQL password prevents migration (over verify-full TLS) |
 | T7 | Non-root, read-only roots, dropped capabilities, no-new-privileges, internal network, no published ports; each proxy shares only its application's network namespace; S3 cannot read PostgreSQL secrets; Sail receives only its own AWS env file; exact read-only mounts give each service only its own private key |
-| T8 | SIGKILL all ten containers (eight services and both proxies) after three acknowledged 16-row INSERTs; exact rows and four snapshots (CREATE plus three INSERTs) after restart on the same volumes. SIGKILL PostgreSQL, Lakekeeper (with its proxy, one namespace), volume, and filer during continuous INSERTs; retain every acknowledged batch, require ambiguous batches fully visible or absent, verify snapshot counts/chains and fresh PyIceberg/Trino reads, and require a new successful write after each restart. Report recovery seconds per component. |
+| T8 | SIGKILL all eleven containers (eight services and three proxies) after three acknowledged 16-row INSERTs; exact rows and four snapshots (CREATE plus three INSERTs) after restart on the same volumes. SIGKILL PostgreSQL, Lakekeeper (with its proxy, one namespace), volume, and filer during continuous INSERTs; retain every acknowledged batch, require ambiguous batches fully visible or absent, verify snapshot counts/chains and fresh PyIceberg/Trino reads, and require a new successful write after each restart. Report recovery seconds per component. |
 | T9 | No-key remote-signing client retained across recreation; serial exact-row controls and deterministic concurrent-initialization canary with unsigned HEAD 403 / GET AccessDenied evidence |
 | T10 | Sail CREATE/INSERT, exact Trino/fresh-PyIceberg reads after INSERT/UPDATE/DELETE; Sail reads Trino/PyIceberg tables, with passive REST/S3 credential evidence (catalog loopback hop and the S3 gateway's signing identity) |
 | T11 | Six small INSERTs; optimize reduces data-file count with exact rows in Trino/PyIceberg/Sail; expire all noncurrent snapshots, reject expired time travel, verify old files deleted in S3; remove a planted orphan while preserving every manifest reference; default seven-day retention refusals; repeat exact reads and S3 references after T5 and every T8 crash |
@@ -84,8 +84,8 @@ exactly by Trino and fresh PyIceberg.
 Static S3 credentials are explicit: Trino credential vending is off; PyIceberg
 sends `X-Iceberg-Access-Delegation: client-managed`. S3 credentials and PostgreSQL
 passwords are enabled. Lakekeeper login is off, a known gap acceptable **only on
-the private test network**. Trino uses its documented isolated-test insecure
-mode with no published listener. See [SECURITY.md](SECURITY.md).
+the private test network**. Trino requires JWT behind its guarded same-namespace nginx ingress; the baseline
+uses a per-run signer, with no published listener. See [SECURITY.md](SECURITY.md).
 
 T5 covers graceful recreation; T8 tests crash durability under container SIGKILL
 on one host at the reviewed pins. **A container SIGKILL is not host power loss:**

@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1460" viewBox="0 0 1440 1460" role="img" aria-labelledby="title desc">
-<title id="title">Current TLS and crypto map — 2026-12-14</title><desc id="desc">Source-derived directed hop map. No live negotiated group measured. All endpoints retain existing verified identity and mTLS requirements.</desc>
+<title id="title">Step 1 TLS and crypto map — 2026-12-15</title><desc id="desc">Implementation hop map; native qualification pending. Per-connection selected groups are recorded, not assumed. All endpoints retain existing verified identity and mTLS requirements.</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8" fill="#526479"/></marker></defs>
 <rect width="1440" height="1460" fill="#f7f9fc"/>
 <text x="40" y="48" font-family="Arial, sans-serif" font-size="30" fill="#162b43" font-weight="bold">Current TLS / crypto map</text>
-<text x="40" y="80" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Source review 2026-12-14 • capability is not observed negotiation • see PQ-PLAN.md §4</text>
+<text x="40" y="80" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Step 1 code • native qualification pending • per-connection evidence: PQ-EVIDENCE.md</text>
 <rect x="40" y="100" width="1360" height="65" rx="10" fill="#fff3dc" stroke="#92a9c4"/>
-<text x="56" y="127" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Required SeaweedFS: 4.53; Phase D overrides: 4.55. TLS 1.2 remains enabled in several components.</text>
-<text x="56" y="151" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Classical certificates/JWT signatures remain separate from KEX. Java 25 backport status is unverified.</text>
+<text x="56" y="127" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">SeaweedFS 4.57 shared pin. nginx / PG / SeaweedFS use TLS 1.3. Native-provider policy gaps remain.</text>
+<text x="56" y="151" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Certificates/JWT remain classical. Hybrid, classical-residual and unknown selections remain separate.</text>
 <text x="40" y="216" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H01</text>
 <rect x="105" y="187" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="121" y="214" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Users / SQL clients</text>
 <path d="M482 216 L985 216" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="495" y="205" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">Java HTTPS; group unverified</text>
+<text x="495" y="205" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">TLS 1.3 / hybrid-pq; selected group logged</text>
 <rect x="1000" y="187" width="400" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
-<text x="1016" y="214" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Trino 484 / Temurin 25</text>
+<text x="1016" y="214" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">nginx 8443 → loopback Trino 8081</text>
 <text x="40" y="286" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H02</text>
 <rect x="105" y="257" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="121" y="284" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Trino REST client</text>
 <path d="M482 286 L985 286" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="495" y="275" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">Java + ring/classical nginx endpoint</text>
+<text x="495" y="275" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">Java 25 / opt-in 27; measure actual client</text>
 <rect x="1000" y="257" width="400" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="1016" y="284" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Catalog gateway / catalog proxy</text>
 <text x="40" y="356" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H03</text>
@@ -60,7 +60,7 @@
 <rect x="105" y="677" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="121" y="704" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Catalog gateway</text>
 <path d="M482 706 L985 706" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="495" y="695" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">nginx: X25519 / P-256 only</text>
+<text x="495" y="695" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">nginx hybrid-pq; selected group in reports</text>
 <rect x="1000" y="677" width="400" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="1016" y="704" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">nginx → loopback Lakekeeper</text>
 <text x="40" y="776" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H09</text>
@@ -74,7 +74,7 @@
 <rect x="105" y="817" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="121" y="844" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Lakekeeper / authz / Rauthy</text>
 <path d="M482 846 L985 846" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="495" y="835" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">PG classical groups; TLS 1.2 allowed</text>
+<text x="495" y="835" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">PG TLS 1.3; measure sqlx / libpq KEX</text>
 <rect x="1000" y="817" width="400" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="1016" y="844" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">PostgreSQL databases</text>
 <text x="40" y="916" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H11</text>
@@ -88,7 +88,7 @@
 <rect x="105" y="957" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="121" y="984" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Spark Connect → sail-gateway</text>
 <path d="M482 986 L985 986" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="495" y="975" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">ring → classical nginx groups</text>
+<text x="495" y="975" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">gateway → nginx hybrid-pq; measure KEX</text>
 <rect x="1000" y="957" width="400" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="1016" y="984" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">nginx → loopback Sail</text>
 <text x="40" y="1056" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="bold">H13</text>
@@ -116,11 +116,11 @@
 <rect x="105" y="1237" width="365" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="121" y="1264" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Rauthy private cache clients</text>
 <path d="M482 1266 L985 1266" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="495" y="1255" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">Native ring; multi-node unqualified</text>
+<text x="495" y="1255" font-family="Arial, sans-serif" font-size="16" fill="#7b4810" font-weight="normal">Single-node scope; private cache unobserved</text>
 <rect x="1000" y="1237" width="400" height="48" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="1016" y="1264" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Cache TLS ports 8100 / 8200</text>
 <rect x="40" y="1325" width="1360" height="92" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
-<text x="56" y="1352" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">L01 ONLY: nginx → Lakekeeper / Sail on 127.0.0.1 in one network namespace; local PostgreSQL Unix socket.</text>
-<text x="56" y="1376" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Trino has no nginx ingress yet. Token-broker delivery to Sail is local tmpfs, not a network hop.</text>
+<text x="56" y="1352" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">L01 ONLY: nginx → Trino / Lakekeeper / Sail on 127.0.0.1 in one namespace; PostgreSQL local socket.</text>
+<text x="56" y="1376" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">Trino 8081 HTTP + 8444 internal HTTPS are loopback-only; every peer is tested for backend bypass.</text>
 <text x="56" y="1400" font-family="Arial, sans-serif" font-size="17" fill="#162b43" font-weight="normal">SeaweedFS identity residuals and canaries remain; this diagram grants no new trust exception.</text>
 </svg>

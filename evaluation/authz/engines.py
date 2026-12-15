@@ -2,11 +2,15 @@
 
 import json
 import shutil
+import sys
 
 from catalog import ROWS
 from clients import ready_or_error
 from common import HTTPS, ROOT, WORK, run, secret, write
 from fixture import container, leaf, transport
+
+sys.path.insert(0, str(ROOT / "integration"))
+from trino_proxy import configure, launch, no_bypass, properties, proxy_tls  # noqa: E402
 
 
 def trino_denial(statement, error):
@@ -35,8 +39,6 @@ def trino(catalog):
     write(pem, (tls / "cert.pem").read_text() + run("sudo", "cat", tls / "key.pem"))
     run("sudo", "chown", "10001:0", pem)
     run("sudo", "chmod", "0400", pem)
-    with (directory / "node.properties").open("a") as output:
-        output.write("\nnode.internal-address=trino\n")
     config = (directory / "catalog/iceberg.properties").read_text()
     config = config.replace("http://catalog:8181/catalog", catalog.base + "/catalog")
     config = config.replace("warehouse=qualification", "warehouse=bakeoff").replace(
@@ -76,13 +78,27 @@ def trino(catalog):
         "-storepass",
         secret(),
     )
+    config_file = directory / "config.properties"
+    config_file.write_text(
+        properties(
+            config_file.read_text(),
+            {
+                "http-server.authentication.jwt.key-file": provider.discovery["jwks_uri"],
+                "http-server.authentication.jwt.required-issuer": provider.issuer,
+                "http-server.authentication.jwt.required-audience": "lakekeeper",
+                "http-server.authentication.jwt.principal-field": "sub",
+            },
+        )
+    )
+    configure(directory)
+    frontend_tls = proxy_tls(tls, run)
     for path in directory.rglob("*"):
         if path != pem:
             path.chmod(0o755 if path.is_dir() else 0o644)
     run("sudo", "chown", "10001:0", directory / "config.properties")
     run("sudo", "chmod", "0400", directory / "config.properties")
     env = {
-        "TRINO_UBI_ALLOW_INSECURE": "true",
+        "TRINO_UBI_INGRESS": "loopback-proxy",
         "S3_ACCESS_KEY_ID": catalog.storage.access,
         "S3_SECRET_ACCESS_KEY": catalog.storage.password,
         "IDP_CLIENT_SECRET": provider.client_secret,
@@ -105,6 +121,7 @@ def trino(catalog):
             "/tmp/trino:rw,exec,nosuid,nodev,uid=10001,gid=0,size=256m",
         ],
     )
+    launch(container, frontend_tls)
     http = HTTPS(provider.ca)
     ready_or_error(
         "trino",
@@ -112,13 +129,18 @@ def trino(catalog):
         180,
     )
     tls_evidence = transport("trino", 8443, provider.ca)
+    tls_evidence["no_bypass"] = no_bypass()
+    token = provider.token()
+    from common import decode
+
+    principal = decode(token)[1]["sub"]
 
     def sql(statement):
         page = http.json(
             "POST",
             "https://trino:8443/v1/statement",
             data=statement,
-            headers={"X-Trino-User": "evaluation"},
+            headers={"X-Trino-User": principal, "Authorization": "Bearer " + token},
         )
         rows = []
         while True:
@@ -127,7 +149,12 @@ def trino(catalog):
             rows.extend(page.get("data", []))
             if "nextUri" not in page:
                 return {"rows": rows}
-            page = http.json("GET", page["nextUri"])
+            assert page["nextUri"].startswith("https://trino:8443/"), page["nextUri"]
+            page = http.json(
+                "GET",
+                page["nextUri"],
+                headers={"X-Trino-User": principal, "Authorization": "Bearer " + token},
+            )
 
     listed = sql("SHOW TABLES FROM iceberg.bakeoff")
     assert listed == {"rows": [["sample"]]}, listed

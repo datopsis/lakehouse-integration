@@ -8,6 +8,7 @@ unknown, never presumed hybrid. This report does not certify profile agility.
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
 import time
@@ -80,10 +81,12 @@ def hop(client, server, port):
         return "H01"
     if server == "rauthy":
         return "H04" if client == "trino" else "H05"
-    if server == "gateway" and port == 50051:
-        return "H12"
-    if server in ("gateway", "cedar"):
-        return "H04" if client == "trino" else "H07" if server == "gateway" else "H06"
+    if server == "gateway":
+        return "H12" if port == 50051 else "H07"
+    if server == "cedar":
+        if client in ("catalog", "lakekeeper"):
+            return "H09"
+        return "H04" if client == "trino" else "H06"
     if server in ("catalog", "lakekeeper"):
         return {"trino": "H02", "gateway": "H08", "sail": "H13"}.get(client, "H15")
     if server == "s3":
@@ -131,11 +134,19 @@ def report(hellos, windows, architecture, pins):
         c, s = role(client_name), role(server_name)
         if not clients and window["operation"] == "startup":
             continue  # Do not count readiness/capability probes as application use.
-        if not clients and window["operation"].startswith("T2_pyiceberg"):
-            client_name = "PyIceberg REST + PyArrowFileIO/AWS C++ S3"
-        elif not clients and window["operation"] == "D01_pyiceberg":
-            client_name = "PyIceberg fixture client"
-        attributed = c != "unknown" or client_name.startswith("PyIceberg")
+        if not clients and s == "trino":
+            client_name = "Python fixture Trino HTTP client (urllib/requests; host OpenSSL)"
+        elif not clients and window["operation"].startswith("T2_pyiceberg"):
+            client_name = (
+                "PyIceberg REST (requests)"
+                if s in ("catalog", "lakekeeper")
+                else "PyIceberg/PyArrowFileIO AWS C++ S3"
+                if s == "s3"
+                else client_name
+            )
+        elif not clients and "pyiceberg" in window["operation"].lower():
+            client_name = "PyIceberg fixture client (FileIO library not uniquely attributed)"
+        attributed = c != "unknown" or client_name.startswith(("PyIceberg", "Python fixture Trino"))
         identifier = hop(c, s, hello["server_port"])
         attributed = attributed and s != "unknown" and identifier != "unmapped"
         classification = classify(hello["group"], hello["protocol"], attributed)
@@ -200,6 +211,7 @@ def report(hellos, windows, architecture, pins):
         "architecture": architecture,
         "pins": pins,
         "java_variant": os.environ.get("TRINO_JAVA_VARIANT", "java25"),
+        "runner_openssl": ssl.OPENSSL_VERSION,
         "scope": "Selected KEX only. Partial coverage; never hybrid everywhere.",
         "capture_limits": "IPv4, bounded first ServerHello packet; no packet/key/secret retention; split packets and unknown numeric IDs remain unknown.",
         "rows": rows,
@@ -335,6 +347,7 @@ class Capture:
             raise ValueError("Invalid capture suite")
         self.directory = ROOT / ".runtime" / ("tls-evidence-" + suite)
         self.windows = []
+        self.direct = []
         self.process = None
 
     def start(self):
@@ -374,6 +387,12 @@ class Capture:
             try:
                 value = function(*args, **kwargs)
                 success = True
+                if isinstance(value, dict) and "negotiated_tls" in value:
+                    selection = value["negotiated_tls"]
+                    assert selection["classification"] == classify(
+                        selection["group"], selection["protocol"]
+                    )
+                    self.direct.append({**selection, "operation": operation})
                 return value
             finally:
                 ended = time.time()
@@ -401,6 +420,10 @@ class Capture:
         if builds.exists():
             pins = {k: v.get("revision") for k, v in json.loads(builds.read_text()).items()}
         evidence = report(hellos, self.windows, os.environ["INTEGRATION_ARCH"], pins)
+        direct_hops = {r["hop"] for r in self.direct}
+        evidence["rows"] = [
+            r for r in evidence["rows"] if not (r["hop"] in direct_hops and r.get("client") is None)
+        ] + self.direct
         evidence["pg_stat_ssl"] = postgres_sessions()
         evidence["nginx_selected_groups"] = nginx_selections(self.windows)
         evidence["coverage"] = (

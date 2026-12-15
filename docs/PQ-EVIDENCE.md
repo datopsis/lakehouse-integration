@@ -1,8 +1,8 @@
 # Negotiated TLS evidence (Step 1 implementation)
 
 Status: collection/report code under development. **No runtime observations have
-been collected for this change yet.** Trino ingress additionally needs the
-coordinator-approved image revision supporting guarded loopback proxy mode.
+been collected for this change yet.** The coordinator-approved `c6911ea` image revision supports the guarded
+loopback proxy mode used by this implementation. Native qualification is pending.
 
 The existing native Integration and authenticated profiles collect public
 ServerHello metadata while performing their normal operations. This is not a
@@ -86,3 +86,10 @@ qualification statement. CI will establish coverage and runtime cost. The accept
 required Integration duration remains approximately 26–27 minutes; any increase
 must be reported. No container/build/scanner validation runs locally. No CI has
 been dispatched for this implementation slice yet.
+
+The Trino ingress control uses the already built nginx image’s OpenSSL tool as a
+real authenticated SQL client. It derives the preferred group from the named profile, obtains exact
+SELECT42 rows, validates HTTPS
+next-page URLs and correlates a request ID with server `$ssl_curve`. Its hybrid
+selection is added to H01 with a runtime-checked profile digest. This proves one
+capable ingress pair; it does not relabel ordinary Python clients as hybrid.

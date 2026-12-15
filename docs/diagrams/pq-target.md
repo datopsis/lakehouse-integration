@@ -1,4 +1,4 @@
-# Target hybrid TLS map — planned, not deployed
+# Target hybrid TLS map — Step 1 ingress implemented; full coverage pending
 
 Rendered companion: [pq-target.svg](pq-target.svg). Hand-authored SVG and Mermaid
 source express the same boundaries; the SVG groups some secondary paths.
@@ -6,7 +6,8 @@ source express the same boundaries; the SVG groups some secondary paths.
 ```mermaid
 flowchart LR
     U[Users / SQL clients] -->|H01 hybrid TLS 1.3| NT[nginx-ubi Trino ingress]
-    NT -.->|L01 127.0.0.1 same namespace only| T[Trino: qualify Java 27]
+    NT -.->|L01 127.0.0.1:8081, mandatory JWT + process-forwarded| T[Trino: Java 25 default; qualify Java 27 outbound]
+    T -->|internal verified TLS 1.3 on loopback 8444| T
     U -->|H05 hybrid TLS 1.3| NR[nginx Rauthy if native TLS blocked]
     NR -.->|L01 same namespace only| R[Rauthy; native provider still tracked]
     T -->|H02/03/04 native TLS 1.3; hybrid requires qualified Java client| C[Catalog gateway: selected provider]
@@ -38,4 +39,7 @@ only. No proxy makes an outbound Java/ring client hybrid. Rauthy proxying is an
 immediate mitigation option, not a claim of resolved native/outbound agility.
 Trino ingress gets a proxy now; Java 27 qualification covers outbound and internal
 traffic until Java is removed. JWT and certificates remain classical initially.
-Loopback backend HTTPS stays available if secure JWT proxy handling requires it.
+The implemented ingress uses loopback HTTP8081 with secure-proxy JWT checks;
+internal HTTPS8444 also stays loopback-only. All peers must fail to reach both
+backend ports. Full target coverage remains pending; inspect measured residuals
+and unknown rows rather than treating this target as a deployment attestation.
