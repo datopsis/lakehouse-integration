@@ -2,11 +2,19 @@
 
 ## Unreleased
 
+- Refresh Rauthy to coordinator-approved main `224cbda` (PR #7), with verified
+  FIDO MDS serial 310 / nextUpdate 2027-01-01. The prior serial 309 pin failed
+  closed on a live-feed SHA-256 mismatch before image builds on both CPUs.
+  Keep the existing three-attempt download policy and no mirror.
+- Fix the stale evaluation-isolation assertion per DECISIONS.md's 2026-11-28
+  Required Integration decision: C1–C8 authz belongs in the required gate;
+  the separate OpenFGA evaluation workflow/job/harness remains excluded.
+
 - Apply the standing download policy to evaluation Cedar/scanner acquisition:
   three attempts with backoff only for connection/timeouts, 429 and 5xx; verify
   locked size/SHA-256 on each completed attempt, with mocked-network unit tests.
 - Repin nginx `8fb4e87`, PostgreSQL `e99cf9e`, Lakekeeper `9f6f0f6`,
-  Rauthy `9eba145` (0.38.2), SeaweedFS `f14386e` (4.57) and test-only
+  Rauthy `224cbda` (0.38.2), SeaweedFS `f14386e` (4.57) and test-only
   Trino Iceberg PR #15 `ed66d9b` (Java 25 default). nginx/PostgreSQL now
   default to TLS 1.3 and the hybrid-pq crypto profile; negotiated groups are
   not yet qualified here. Trino's known Jackson/Guava HIGH gate remains blocking.
