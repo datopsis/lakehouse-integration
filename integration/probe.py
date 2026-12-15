@@ -893,7 +893,6 @@ def main():
 
         probe(
             "Trino_proxy_JWT_negatives",
-            "Trino_ingress_hybrid_SQL",
             lambda: jwt_negatives(
                 lambda headers: http(
                     "POST", "https://trino:8443/v1/statement", "SELECT 1", headers
@@ -957,6 +956,7 @@ def main():
         record("total_runtime_seconds", round(time.monotonic() - START, 2))
     expected = {
         "Trino_proxy_JWT_negatives",
+        "Trino_ingress_hybrid_SQL",
         "T1_create_insert_select",
         "T1_update_delete_history",
         "T2_pyiceberg_before_mutations",

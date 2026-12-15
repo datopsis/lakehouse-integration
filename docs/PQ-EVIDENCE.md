@@ -8,6 +8,15 @@ uses image identities and shared-namespace aliases instead of misleading IdP
 deployment names. The coordinator-approved `c6911ea` image revision supports the
 guarded loopback proxy mode used by this implementation.
 
+[Integration 49560172737](https://github.com/datopsis/lakehouse-integration/actions/runs/49560172737)
+passed all 21 C1–C8 results on both native architectures, including authenticated
+Trino ingress and no-bypass attempts from 13 peer containers. Its reports include
+hybrid Rauthy→PG and classical selections on other paths, with unresolved paths
+explicitly unknown. Required Integration still failed: baseline dispatch stopped
+on a malformed `probe()` call before SQL/JWT assertions. That call is corrected
+and the hybrid SQL control is explicitly required in the result inventory; native
+baseline and warm duration evidence remain pending.
+
 The existing native Integration and authenticated profiles collect public
 ServerHello metadata while performing their normal operations. This is not a
 second runtime test suite. Required Integration and scheduled T13 retain Java 25.

@@ -1,5 +1,8 @@
 """Pure guarded configuration and mocked runtime/API tests. No containers."""
 
+import ast
+import hashlib
+import inspect
 import json
 import sys
 import unittest
@@ -16,6 +19,30 @@ import trino_proxy  # noqa: E402
 
 
 class ProxyConfiguration(unittest.TestCase):
+    def test_registered_baseline_probes_match_api_and_are_mandatory(self):
+        import probe
+
+        main = ast.parse(inspect.getsource(probe.main))
+        signature = inspect.signature(probe.probe)
+        registered = set()
+        for call in ast.walk(main):
+            if (
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Name)
+                and call.func.id == "probe"
+            ):
+                signature.bind(*call.args, **{k.arg: k.value for k in call.keywords})
+                registered.add(ast.literal_eval(call.args[0]))
+        expected = next(
+            ast.literal_eval(node.value)
+            for node in ast.walk(main)
+            if isinstance(node, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "expected" for t in node.targets)
+        )
+        self.assertIn("Trino_proxy_JWT_negatives", registered)
+        self.assertIn("Trino_ingress_hybrid_SQL", registered)
+        self.assertLessEqual(registered, expected)
+
     def test_baseline_starts_frontend_before_waiting_for_trino(self):
         import probe
 
@@ -123,6 +150,71 @@ class ProxyConfiguration(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     trino_proxy.launch(Mock(), Path("/tls"))
                 self.assertEqual(run.call_count, 1)  # No delete or launch happened.
+
+
+class IngressSQL(unittest.TestCase):
+    def invoke(
+        self, *, rows=None, uri="https://trino:8443/v1/statement/next", group="X25519MLKEM768"
+    ):
+        calls = []
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            profile = root / ".sources/nginx-ubi/container/crypto-profiles/hybrid-pq.profile"
+            profile.parent.mkdir(parents=True)
+            profile.write_text("groups=X25519MLKEM768:X25519\n")
+            digest = hashlib.sha256(profile.read_bytes()).hexdigest()
+            pages = [{"nextUri": uri}, {"data": [[42]] if rows is None else rows}]
+
+            def run(args, **kwargs):
+                calls.append((args, kwargs))
+                if args[:2] == ["docker", "logs"]:
+                    log = {
+                        "request_id": "pq-sql-nonce",
+                        "status": 200,
+                        "tls_group": group,
+                        "tls_protocol": "TLSv1.3",
+                        "tls_cipher": "TLS_AES_256_GCM_SHA384",
+                    }
+                    return SimpleNamespace(stdout=json.dumps(log) + "\n", stderr="sha256=" + digest)
+                payload = json.dumps(pages.pop(0)).encode()
+                return SimpleNamespace(
+                    stdout=b"HTTP/1.1 200 OK\r\nContent-Length: "
+                    + str(len(payload)).encode()
+                    + b"\r\n\r\n"
+                    + payload,
+                    stderr=b"",
+                )
+
+            with (
+                patch.object(trino_proxy, "ROOT", root),
+                patch("uuid.uuid4", return_value=SimpleNamespace(hex="nonce")),
+                patch.object(trino_proxy.subprocess, "run", side_effect=run),
+            ):
+                result = trino_proxy.hybrid_sql("jwt-token", root, "private", "frontend-id")
+        return result, calls
+
+    def test_exact_sql_rows_and_authenticated_verified_pagination(self):
+        result, calls = self.invoke()
+        self.assertEqual(result["rows"], [[42]])
+        self.assertEqual(result["negotiated_tls"]["group"], "X25519MLKEM768")
+        self.assertEqual(len(calls), 3)
+        for args, kwargs in calls[:2]:
+            self.assertNotIn("jwt-token", " ".join(args))
+            self.assertIn(b"Authorization: Bearer jwt-token\r\n", kwargs["input"])
+            self.assertIn("-verify_return_error", args)
+            self.assertIn("-verify_hostname", args)
+        self.assertTrue(calls[0][1]["input"].endswith(b"SELECT 42 AS pq_ingress_control"))
+        self.assertTrue(calls[1][1]["input"].startswith(b"GET /v1/statement/next HTTP/1.1"))
+
+    def test_wrong_rows_classical_selection_or_backend_pagination_fail(self):
+        for changes in (
+            {"rows": [[41]]},
+            {"group": "X25519"},
+            {"uri": "http://trino:8081/v1/statement/next"},
+            {"uri": "https://trino:8444/v1/statement/next"},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(AssertionError):
+                self.invoke(**changes)
 
 
 class EveryPeerExposure(unittest.TestCase):
