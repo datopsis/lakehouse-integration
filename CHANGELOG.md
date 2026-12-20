@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Record the 2026-12-20 owner acceptance of D09 token brokers, retaining the
+  on-demand RED engine-gap evidence and all assertions. Document deferred Trino
+  IdP-outage recovery and require automatic recovery in replacement-engine J2
+  native tests. Keep Java 25 default and Java 27 manual-only, with classical
+  Trino outbound residuals. Merge main with its newer pins and all profiles.
+
 - Pin Rauthy to rauthy-ubi main `7ef295d` (PR #10): FIDO MDS lock serial 310 -> 312
   (nextUpdate 2027-01-01), fully verified; includes the scheduled FIDO tracker fix (PR #9).
   The old pin's lock no longer matches the live feed, so cold builds would fail.

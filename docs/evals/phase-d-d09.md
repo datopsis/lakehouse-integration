@@ -1,5 +1,13 @@
 # D09 token broker integration (on demand)
 
+Owner disposition (2026-12-20): **D09 token broker ACCEPTED**, together with
+[datopsis-authz #17](https://github.com/datopsis/datopsis-authz/pull/17).
+This profile remains **on-demand, non-required and RED** only for the two tracked
+upstream gaps: Sail cannot consume vended credentials and
+[Trino requires restart after an IdP outage](../known-issues/trino-idp-outage-recovery.md).
+All existing assertions remain mandatory. Trino recovery work is deferred;
+no auto-restart or upstream report. Replacement engines must recover automatically.
+
 ## Combined diagnostic with authz PR #20: completed on both native CPUs
 
 [The ONE combined diagnostic dispatch 47110686445](https://github.com/datopsis/lakehouse-integration/actions/runs/47110686445)

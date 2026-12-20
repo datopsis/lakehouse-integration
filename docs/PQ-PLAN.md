@@ -1,5 +1,12 @@
 # Post-quantum transition and crypto agility
 
+Owner decision, 2026-12-20: Java 25 remains Trino's default. There are no nightly
+Java 27 runs or planned default promotion; the opt-in Java 27 variant remains
+available for manual profiles only as the platform moves away from Java query
+engines. Trino outbound catalog, S3 and Rauthy hops remain classical residuals
+in the default profile. Historical Java 27 qualification evidence below does
+not change this policy; it supersedes earlier rollout instructions in this plan.
+
 Status: Step 1 runtime gates passed on native amd64/arm64 in PR B (#40).
 Reporting/diagram finalization is under review; required duration exceeds target.
 Owner decisions: **2026-12-14**, recorded in [DECISIONS.md](DECISIONS.md).
@@ -218,8 +225,8 @@ machine JWT clients must both retain their original security properties.
 [Oracle's Java team, 2026-09-16](https://inside.java/2026/09/16/jdk27-security-enhancements/)
 reports Java 27 released on 2026-09-15. The owner instruction “when it ships” is
 therefore an availability condition already met at this review date, not a reason
-to wait for a future release. Qualify Temurin Java 27 and Trino 484 together now
-in a separate implementation PR, while retaining the proxy until Java removal.
+to wait for a future release. The Java 27 variant is now available for manual qualification only; retain the
+proxy until Java removal (owner decision 2026-12-20).
 [Oracle's LTS roadmap, August 2026](https://blogs.oracle.com/java/post-quantum-cryptography-in-long-term-support-jdk-releases)
 also describes a JDK 25 hybrid backport in October 2026. We have **not** verified
 whether pinned **Temurin 25.0.5+8** includes that backport. Consequently the blanket
@@ -229,8 +236,7 @@ JEP 527's primary page was inaccessible; release availability is corroborated by
 the Java team's release report, not a local execution.
 
 A reverse proxy protects ingress only. Trino-originated REST/S3/OIDC/OPA requests
-and coordinator/worker traffic still originate in Java. Qualify native Java 27
-hybrid negotiation on each client path. A temporary egress TLS terminator would
+and coordinator/worker traffic still originate in Java. Manual Java 27 evidence remains separate from the default classical residuals. A temporary egress TLS terminator would
 need a separately designed, reviewed loopback-only origin hop, correct destination
 identity, mTLS/credential forwarding and streaming behavior; it is **not approved
 or assumed implemented by this plan**. Multi-node Trino is not exercised by the
