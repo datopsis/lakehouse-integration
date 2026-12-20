@@ -36,16 +36,14 @@ class BranchOnlyPins(unittest.TestCase):
         path.write_text(json.dumps(value))
         return path
 
-    def test_checked_in_override_is_storage_only_and_differs_from_main(self):
+    def test_checked_in_override_inherits_reviewed_main_pins(self):
         value = phase_d_build.overrides()
-        self.assertEqual(set(value), {"seaweedfs-ubi"})
-        self.assertNotEqual(value["seaweedfs-ubi"], MAIN["seaweedfs-ubi"])
+        self.assertEqual(value, {})
         # images.lock.json still carries all eight reviewed main pins.
         self.assertEqual(len(MAIN), 8)
 
-    def test_override_rejects_other_repos_bad_shas_empty_and_main_pin(self):
+    def test_override_rejects_other_repos_bad_shas_and_main_pin(self):
         for bad in (
-            {},
             {"lakekeeper-ubi": "a" * 40},
             {"seaweedfs-ubi": "A" * 40},
             {"seaweedfs-ubi": "a" * 39},
@@ -77,7 +75,8 @@ class Placement(unittest.TestCase):
         self.assertEqual(set(triggers), {"schedule", "workflow_dispatch"})
         profile = triggers["workflow_dispatch"]["inputs"]["profile"]
         self.assertEqual(
-            profile["options"], ["t13", "phase-d1", "phase-d2", "phase-d3", "phase-d09"]
+            profile["options"],
+            ["t13", "phase-d1", "phase-d2", "phase-d3", "phase-d09", "idp-exchange", "pq-java27"],
         )
         self.assertEqual(profile["default"], "t13")
         self.assertEqual(

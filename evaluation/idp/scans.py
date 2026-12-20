@@ -1,14 +1,13 @@
 """Information-only upstream image findings. Scanner errors are never zero findings."""
 
-import hashlib
 import json
 import os
 import platform
 import subprocess
 import tarfile
-import urllib.request
 
 from common import OUT, WORK, run, save
+from download import acquire
 from providers import IMAGES
 
 TOOLS = {
@@ -18,10 +17,12 @@ TOOLS = {
         {
             "amd64": (
                 "Linux-64bit",
+                52714130,
                 "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf",
             ),
             "arm64": (
                 "Linux-ARM64",
+                47437311,
                 "ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3",
             ),
         },
@@ -32,10 +33,12 @@ TOOLS = {
         {
             "amd64": (
                 "linux_amd64",
+                32643999,
                 "e9da18cc1429e786722e32161288103600efffd8e483c90761f90485bd1bec85",
             ),
             "arm64": (
                 "linux_arm64",
+                29732927,
                 "b7815598d48da78bfd16f5b98ef28e1bb09c03d34fc8c3e350f99b6ccb3c7cba",
             ),
         },
@@ -45,13 +48,12 @@ TOOLS = {
 
 def install(name, arch):
     repo, version, variants = TOOLS[name]
-    suffix, sha = variants[arch]
+    suffix, size, sha = variants[arch]
     directory = WORK / "tools"
     directory.mkdir(parents=True, exist_ok=True)
     archive = directory / f"{name}.tar.gz"
     url = f"https://github.com/{repo}/releases/download/v{version}/{name}_{version}_{suffix}.tar.gz"
-    urllib.request.urlretrieve(url, archive)
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == sha
+    acquire(url, archive, size, sha)
     with tarfile.open(archive) as tar:
         member = tar.extractfile(name)
         assert member

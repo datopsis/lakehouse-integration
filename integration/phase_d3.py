@@ -101,8 +101,8 @@ CASES = (
     "D08_pyiceberg_expiry",
     "D08_two_teams_expiry",
 )
-# Trino's protected path uses the reviewed branch-only trino-ubi dfd2219 client
-# keystore (coordinator option 1); nothing is reported without an attempt.
+# Trino's protected path uses the reviewed shared client-keystore pin;
+# nothing is reported without an attempt.
 BLOCKED = {}
 # Same rows, filter column and mask column as T13's restricted.people.
 PEOPLE = [
@@ -1102,7 +1102,10 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             env = dict(kwargs.get("env") or {})
             kwargs["env"] = {k: v for k, v in env.items() if not k.startswith(("S3_", "AWS_"))}
             value = old_container(name, image, *args, **kwargs)
-            run("docker", "network", "connect", CONNECTOR_NETWORK, name)
+            if name == "trino":
+                run("docker", "network", "connect", CONNECTOR_NETWORK, name)
+            else:
+                assert name == "trino-proxy"
             return value
 
         human = secret(catalog.provider.human()["access_token"])
@@ -1156,7 +1159,7 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             for row in issued
         ), issued
         return {
-            "trino_ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21 (branch-only)",
+            "trino_ubi": json.loads((ROOT / "images.lock.json").read_text())["trino-ubi"],
             "catalog_uri": private_uri.split("=", 1)[1],
             "client_keystore": "PKCS12 from the dedicated connector CA; trusted only by the connector listener",
             "env_names": names,

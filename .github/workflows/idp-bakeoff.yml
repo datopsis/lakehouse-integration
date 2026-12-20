@@ -58,6 +58,27 @@ jobs:
           .venv/bin/ruff format --check "$EVALUATION_DIR"
           .venv/bin/python -m unittest discover -s "$EVALUATION_DIR" -p 'test_*.py' -v
           .venv/bin/zizmor --offline --persona pedantic .github/workflows/idp-bakeoff.yml
+      - name: Read owner-locked FIDO cache key
+        if: ${{ inputs.suite == 'authorization' }}
+        id: fido-key
+        run: python3 integration/fido.py --cache-key >> "$GITHUB_OUTPUT"
+      - name: Restore owner-locked FIDO bytes
+        if: ${{ inputs.suite == 'authorization' }}
+        id: fido-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .sources/fixture-inputs/fido-mds.jwt
+          key: ${{ steps.fido-key.outputs.key }}
+      - name: Verify FIDO hash, signature, path, fresh CRLs and dates including cache hits
+        if: ${{ inputs.suite == 'authorization' }}
+        id: fido-verified
+        run: python3 integration/fido.py
+      - name: Save only owner-verified FIDO bytes
+        if: ${{ success() && inputs.suite == 'authorization' && steps.fido-verified.outcome == 'success' && steps.fido-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .sources/fixture-inputs/fido-mds.jwt
+          key: ${{ steps.fido-key.outputs.key }}
       - name: Build pinned engines, storage and approved NGINX proxy with strict provenance
         id: build
         run: |

@@ -61,6 +61,8 @@ DISALLOWED_ROLE = {
 # Default/old plaintext and backend ports that must refuse peers.
 CLOSED = (
     ("trino", 8080),
+    ("trino", 8081),
+    ("trino", 8444),
     ("catalog", 8182),
     ("catalog", 9000),
     ("sail", 50052),
@@ -75,7 +77,7 @@ EXPECTED_LISTENERS = {
     "filer": {("tcp", "any", 8888), ("tcp", "any", 18888)},
     "s3": {("tcp", "any", 8333), ("tcp", "any", 18333)},
     "catalog": {("tcp", "loopback", 8182), ("tcp", "loopback", 9000), ("tcp", "any", 8181)},
-    "trino": {("tcp", "any", 8443)},
+    "trino": {("tcp", "any", 8443), ("tcp", "loopback", 8081), ("tcp", "loopback", 8444)},
     "sail": {("tcp", "loopback", 50052), ("tcp", "any", 50051)},
 }
 NGINX_400 = b"The plain HTTP request was sent to HTTPS port"
@@ -271,6 +273,9 @@ def exposure(h):
         assert found == expected, (service, sorted(found), sorted(expected))
     for proxy, owner in h.PROXIES.items():
         assert inspect(h.cid(proxy))["HostConfig"]["NetworkMode"] == "container:" + h.cid(owner)
+    from trino_proxy import no_bypass
+
+    report["trino_no_bypass"] = no_bypass(h.cid("trino"), h.cid("trino-proxy"))
     for host, port in HTTP_LISTENERS:
         outcome, detail = plaintext(host, port, http_payload(host, port))
         report["plaintext"][f"{host}:{port}"] = [outcome, repr(detail)]
@@ -342,6 +347,11 @@ def key_isolation(h):
             "/etc/nginx/tls": tls / "catalog-proxy",
         },
         "trino": {"/etc/trino": runtime / "trino", "/run/tls": tls / "trino"},
+        "trino-proxy": {
+            "/etc/nginx/profile/nginx.conf": sources
+            / "nginx-ubi/examples/profiles/trino/nginx.conf",
+            "/etc/nginx/tls": tls / "trino-proxy",
+        },
         "sail": {
             "/etc/sail/config.json": h.ROOT.resolve() / "integration/sail/config.json",
             "/run/tls": tls / "trust",
@@ -403,8 +413,18 @@ HARDENED = [
 
 
 def oneoff(h, name, image, user, mounts, args, add_hosts=None, env_file=None, env=None, detach=False,
-           tmpfs=(), extra=(), input=None, timeout=180):  # fmt: skip
-    command = ["docker", "run", "--name", name, "--network", NETWORK, "--user", user, *HARDENED]
+           tmpfs=(), extra=(), input=None, timeout=180, namespace_owner=None):  # fmt: skip
+    command = [
+        "docker",
+        "run",
+        "--name",
+        name,
+        "--network",
+        "container:" + namespace_owner if namespace_owner else NETWORK,
+        "--user",
+        user,
+        *HARDENED,
+    ]
     for source, destination in mounts:
         command += ["-v", f"{source}:{destination}:ro"]
     for host, address in (add_hosts or {}).items():
@@ -425,7 +445,7 @@ def oneoff(h, name, image, user, mounts, args, add_hosts=None, env_file=None, en
         raise AssertionError(
             f"One-off {name} was not created (Docker exit {result.returncode}): {result.stderr}"
         ) from exc
-    h.check_container_config(item)
+    h.check_container_config(item, namespace_owner=namespace_owner)
     return result
 
 
@@ -515,7 +535,7 @@ http {
     uwsgi_temp_path /tmp/uwsgi;
     scgi_temp_path /tmp/scgi;
     client_max_body_size 64m;
-    ssl_protocols TLSv1.2 TLSv1.3;
+    include /tmp/nginx-crypto/http.conf;
     # No resumption: every connection must present (and verify) the current leaf.
     ssl_session_cache off;
     ssl_session_tickets off;
@@ -902,11 +922,29 @@ class TrinoProbe:
             h, self.name, "localhost/trino-ubi:integration", "10001:0",
             [(h.RUNTIME / "trino", "/etc/trino"), (h.RUNTIME / "tls/trino", "/run/tls")],
             [], add_hosts={"catalog": relay_ip, "s3": relay_ip, "trino": "127.0.0.1"},
-            env_file=h.RUNTIME / "trino.env", env={"TRINO_UBI_ALLOW_INSECURE": "true"},
+            env_file=h.RUNTIME / "trino.env", env={"TRINO_UBI_INGRESS": "loopback-proxy"},
             tmpfs=["/var/lib/trino:rw,noexec,nosuid,nodev,uid=10001,gid=0,mode=0750,size=512m",
                    "/tmp/trino:rw,exec,nosuid,nodev,uid=10001,gid=0,mode=0750,size=256m"],
             extra=["--memory=2g"], detach=True,
         )  # fmt: skip
+        from trino_proxy import PROFILE
+
+        self.proxy = self.name + "-proxy"
+        remove(self.proxy)
+        oneoff(
+            h,
+            self.proxy,
+            "localhost/nginx-ubi:integration",
+            "10001:0",
+            [
+                (PROFILE, "/etc/nginx/profile/nginx.conf"),
+                (h.RUNTIME / "tls/trino-proxy", "/etc/nginx/tls"),
+            ],
+            ["-c", "/etc/nginx/profile/nginx.conf", "-g", "daemon off;"],
+            namespace_owner=inspect(self.name)["Id"],
+            tmpfs=["/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"],
+            detach=True,
+        )
         self.ip = address(self.name)
         h.wait("Trino probe", lambda: self.request("GET", "/v1/info").get("starting") is False, 240)
 
@@ -918,7 +956,10 @@ class TrinoProbe:
         )
         raw = socket.create_connection((self.ip, 8443), timeout=60)
         connection.sock = self.h.tls_context().wrap_socket(raw, server_hostname="trino")
-        headers = {"X-Trino-User": "integration"}
+        headers = {
+            "X-Trino-User": "integration",
+            "Authorization": "Bearer " + self.h.CREDS["trino_jwt"],
+        }
         connection.request(method, path, body=body, headers=headers)
         response = connection.getresponse()
         data = json.loads(response.read() or b"{}")
@@ -1279,7 +1320,7 @@ def negatives(h):
         matrix = Matrix(h, relay)
         ip = relay.address
         trino = TrinoProbe(h, ip)
-        probes.append(trino.name)
+        probes.extend([trino.proxy, trino.name])
         sail = SailProbe(h, ip)
         probes.append(sail.name)
         catalog = CatalogProbe(h, ip)

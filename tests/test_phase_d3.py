@@ -31,7 +31,7 @@ class D3Contracts(unittest.TestCase):
     def test_d3_pins_match_d2_and_only_d3_may_add_trino(self):
         d2 = json.loads((ROOT / "phase-d2.pins.json").read_text())
         d3 = json.loads((ROOT / "phase-d3.pins.json").read_text())
-        self.assertEqual(d3, d2 | {"trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"})
+        self.assertEqual(d3, d2)
         self.assertEqual(
             phase_d_build.overrides(ROOT / "phase-d3.pins.json", profile="phase-d3"), d3
         )

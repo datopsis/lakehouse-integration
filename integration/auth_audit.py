@@ -123,8 +123,12 @@ def audit(catalog, users):
 
 def isolation(catalog):
     from common import NETWORK
+    from trino_proxy import no_bypass
 
-    result = {"gateway_tls": transport("sail", 50051, catalog.provider.ca)}
+    result = {
+        "gateway_tls": transport("sail", 50051, catalog.provider.ca),
+        "trino_no_bypass": no_bypass(),
+    }
     for name in ("a", "b"):
         obj = json.loads(run("docker", "inspect", "sail-" + name))[0]
         assert not obj["HostConfig"]["PortBindings"]

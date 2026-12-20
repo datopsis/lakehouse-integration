@@ -9,6 +9,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from trino_variant import selected_lock_hash, selected_variant
+
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 REPORTS.mkdir(exist_ok=True)
@@ -147,6 +149,8 @@ def build(repo, revision, architecture):
         from sail_build import prepare_build
 
         command = prepare_build(source, env, run, architecture)
+    elif repo == "trino-ubi":
+        command = ["bash", "scripts/build.sh", architecture, selected_variant()]
     else:
         command = ["bash", "scripts/build.sh", architecture]
     for step in [*commands, command]:
@@ -158,6 +162,7 @@ def build(repo, revision, architecture):
         archive.unlink()
     inspected = json.loads(output(["docker", "image", "inspect", image]))[0]
     labels = inspected["Config"].get("Labels") or {}
+    lock_hash = selected_lock_hash(source, selected_variant()) if repo == "trino-ubi" else sha(lock)
     result = {
         "revision": revision,
         "image_id": inspected["Id"],
@@ -165,9 +170,15 @@ def build(repo, revision, architecture):
         "runner_machine": platform.machine(),
         "expected_architecture": architecture,
         "lock_path": str(lock.relative_to(source)),
-        "lock_sha256": sha(lock),
+        "lock_sha256": lock_hash,
         "labels": labels,
     }
+    if repo == "trino-ubi":
+        result["java_variant"] = selected_variant()
+        result["base_lock_sha256"] = sha(lock)
+        result["lock_format"] = (
+            "owner canonical selected lock" if selected_variant() != "java25" else "base lock bytes"
+        )
     if repo == "sail-ubi":
         from sail_build import lock_evidence
 

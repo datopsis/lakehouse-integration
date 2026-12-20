@@ -8,7 +8,7 @@ import time
 from common import ROOT, decode, host, run, secret, wait, write
 from providers import Provider
 
-REVISION = "1e114b84b01988bf15306b110b040378878488d3"
+REVISION = "7ef295dd60977231559662b78730675974d55a98"
 IMAGE = "localhost/rauthy-ubi:authz"
 
 
@@ -22,7 +22,16 @@ def build(arch, owner):
     run("git", "-C", source, "fetch", "--depth=1", "origin", REVISION)
     run("git", "-C", source, "checkout", "--detach", "FETCH_HEAD")
     assert run("git", "-C", source, "rev-parse", "HEAD") == REVISION
-    run("bash", "scripts/build.sh", cwd=source, env=dict(os.environ, TEST_IMAGE=IMAGE))
+    run(
+        "bash",
+        "scripts/build.sh",
+        cwd=source,
+        env=dict(
+            os.environ,
+            TEST_IMAGE=IMAGE,
+            FIDO_MDS_CACHE_DIR=str(ROOT / ".sources/fixture-inputs"),
+        ),
+    )
     obj = json.loads(run("docker", "image", "inspect", IMAGE))[0]
     lock = source / f"artifacts/locks/{arch}.json"
     errors = owner.provenance_errors(obj, REVISION, owner.sha(lock), arch)

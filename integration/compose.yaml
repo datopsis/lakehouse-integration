@@ -109,16 +109,26 @@ services:
     image: localhost/trino-ubi:integration
     user: '10001:0'
     mem_limit: 3g
-    # The pinned image's isolated-test profile waives login only; it requires
-    # HTTPS-only ingress, HTTPS internal communication and explicit trust stores.
+    # JWT is mandatory behind the same-namespace ingress proxy. Both Trino
+    # backend listeners bind loopback; nginx owns public TLS 8443.
     environment:
-      TRINO_UBI_ALLOW_INSECURE: 'true'
+      TRINO_UBI_INGRESS: loopback-proxy
     env_file: ../.runtime/trino.env
     volumes: ['../.runtime/trino:/etc/trino:ro', '../.runtime/tls/trino:/run/tls:ro']
     tmpfs:
       - /var/lib/trino:rw,noexec,nosuid,nodev,uid=10001,gid=0,mode=0750,size=512m
       - /tmp/trino:rw,exec,nosuid,nodev,uid=10001,gid=0,mode=0750,size=256m
     depends_on: [catalog-proxy, s3]
+  trino-proxy:
+    <<: *proxy
+    network_mode: service:trino
+    command: [-c, /etc/nginx/profile/nginx.conf, -g, 'daemon off;']
+    environment:
+      NGINX_CRYPTO_PROFILE: hybrid-pq
+    volumes:
+      - ../.sources/nginx-ubi/examples/profiles/trino/nginx.conf:/etc/nginx/profile/nginx.conf:ro
+      - ../.runtime/tls/trino-proxy:/etc/nginx/tls:ro
+    depends_on: [trino]
 networks:
   private:
     internal: true

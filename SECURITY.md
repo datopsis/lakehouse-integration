@@ -8,11 +8,12 @@ Strict provenance is independently mandatory and is not vulnerability scanning.
 
 Lakekeeper login is disabled: anyone reaching its REST/management listener can
 act on the catalog. This known gap is acceptable only on the internal private
-test network. Trino explicitly opts into its documented insecure test mode.
+test network. Trino uses guarded loopback-proxy mode with mandatory JWT; the baseline uses
+a per-run fixture signer and T13 uses Rauthy.
 Sail also explicitly opts into unauthenticated Spark Connect on the private
 network. No service publishes a port. Network traffic uses TLS; server trust is
 configured per client. The only plaintext paths are 127.0.0.1 proxy-to-backend
-traffic inside the Lakekeeper/Sail network namespaces and PostgreSQL's local
+traffic inside the Trino/Lakekeeper/Sail network namespaces and PostgreSQL's local
 Unix socket for provisioning. Phase A covers encryption and server identity;
 qualification status and exact tested edges are in
 [the evidence](docs/TLS-PLAN.md#step-7-evidence).

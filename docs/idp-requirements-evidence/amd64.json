@@ -1,0 +1,781 @@
+{
+  "runtime_revision": "6fc7b153aa6b198760932501b61761bbb86ec39c",
+  "architecture": "amd64",
+  "runner_machine": "x86_64",
+  "run": "https://github.com/datopsis/lakehouse-integration/actions/runs/48237720145",
+  "pins": {
+    "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+    "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+    "seaweedfs-ubi": "80bba407ba534f9d2e6ec6401c071d827dcf4a03",
+    "trino-ubi": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
+    "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+    "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+    "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+    "datopsis-authz": "42276dd6ad2b6518960acf96a52d1e4f204f958a"
+  },
+  "client": {
+    "id": "trino-catalog",
+    "confidential": true,
+    "flows_enabled": [
+      "authorization_code",
+      "client_credentials",
+      "urn:ietf:params:oauth:grant-type:token-exchange"
+    ],
+    "allowed_resources": [
+      "lakekeeper"
+    ],
+    "access_token_lifetime": 900
+  },
+  "direct_exchange": {
+    "status": 200,
+    "subject_claims": {
+      "iss": "https://rauthy.idp.test:8443/auth/v1/",
+      "sub": "trino-catalog",
+      "azp": "trino-catalog",
+      "aud": "trino-catalog",
+      "scope": "openid profile groups",
+      "iat": 1796795117,
+      "exp": 1796796017
+    },
+    "claims": {
+      "iss": "https://rauthy.idp.test:8443/auth/v1/",
+      "sub": "trino-catalog",
+      "azp": "trino-catalog",
+      "aud": [
+        "trino-catalog",
+        "lakekeeper"
+      ],
+      "scope": "openid profile",
+      "iat": 1796795117,
+      "exp": 1796796017
+    },
+    "refresh_token_returned": false
+  },
+  "trino": {
+    "version": "484",
+    "mode": "batch",
+    "tls": {
+      "version": "TLSv1.3",
+      "unknown_ca_rejected": true,
+      "wrong_name_rejected": true,
+      "plaintext_rejected": true
+    }
+  },
+  "queries": [
+    {
+      "time": 1796795129.984278,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795161.8407686,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795192.0563443,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795222.2757485,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795252.4466262,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795282.6437118,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795312.768509,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795342.9257429,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795373.142156,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795403.268525,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795433.4595351,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795463.6229177,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795493.7789178,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795523.924331,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795554.1483152,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795584.3317816,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795614.4831347,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795644.5946383,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795674.7945838,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795704.9795537,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795735.1591363,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795765.299575,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795795.486242,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795825.6549332,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795855.829946,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795885.9721515,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795916.1430075,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795946.536678,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796795976.6791723,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796796006.8482296,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796796037.059462,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796796067.228704,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "time": 1796796097.3799598,
+      "result": {
+        "rows": [
+          [
+            11
+          ]
+        ]
+      }
+    }
+  ],
+  "token_endpoint": [
+    {
+      "time": 1796795130.3426936,
+      "grant_type": "client_credentials",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 200,
+      "claims": {
+        "iss": "https://rauthy.idp.test:8443/auth/v1/",
+        "sub": "trino-catalog",
+        "azp": "trino-catalog",
+        "aud": "trino-catalog",
+        "scope": "openid profile groups",
+        "iat": 1796795130,
+        "exp": 1796796030
+      },
+      "refresh_token_returned": false
+    },
+    {
+      "time": 1796795940.0546086,
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 400,
+      "error_body": "{\"timestamp\":1796795940,\"error\":\"BadRequest\",\"message\":\"B64 decoding error\"}"
+    },
+    {
+      "time": 1796795940.171905,
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 400,
+      "error_body": "{\"timestamp\":1796795940,\"error\":\"BadRequest\",\"message\":\"B64 decoding error\"}"
+    },
+    {
+      "time": 1796795940.3819423,
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 400,
+      "error_body": "{\"timestamp\":1796795940,\"error\":\"BadRequest\",\"message\":\"B64 decoding error\"}"
+    },
+    {
+      "time": 1796795940.7940772,
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 400,
+      "error_body": "{\"timestamp\":1796795940,\"error\":\"BadRequest\",\"message\":\"B64 decoding error\"}"
+    },
+    {
+      "time": 1796795941.633845,
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 400,
+      "error_body": "{\"timestamp\":1796795941,\"error\":\"BadRequest\",\"message\":\"B64 decoding error\"}"
+    },
+    {
+      "time": 1796795943.3254545,
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 400,
+      "error_body": "{\"timestamp\":1796795943,\"error\":\"BadRequest\",\"message\":\"B64 decoding error\"}"
+    },
+    {
+      "time": 1796795943.3323755,
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "audience": null,
+      "resource": null,
+      "scope": [
+        "openid profile"
+      ],
+      "status": 200,
+      "claims": {
+        "iss": "https://rauthy.idp.test:8443/auth/v1/",
+        "sub": "trino-catalog",
+        "azp": "trino-catalog",
+        "aud": "trino-catalog",
+        "scope": "openid profile",
+        "iat": 1796795943,
+        "exp": 1796796843
+      },
+      "refresh_token_returned": false
+    }
+  ],
+  "age_after_initial_issuance": 967.379959821701,
+  "exchange_success_age": 813.3323755264282,
+  "outcome": "works past first 900 s TTL, with six 400s then successful exchange fallback",
+  "builds": {
+    "postgresql-lakekeeper-ubi": {
+      "status": "pass",
+      "revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+      "architecture": "amd64",
+      "lock_sha256": "fe8ffbabd791386fb4003e3b41621c914fdbb0841d6fbff863467461f4fa75d1",
+      "labels": {
+        "io.datopsis.artifact-lock.sha256": "fe8ffbabd791386fb4003e3b41621c914fdbb0841d6fbff863467461f4fa75d1",
+        "io.datopsis.postgresql.publisher": "PostgreSQL Global Development Group (PGDG)",
+        "io.datopsis.postgresql.rpm-version": "18.7-1PGDG.rhel9.9",
+        "io.datopsis.postgresql.signing-key-fingerprint": "D4BF08AE67A0B4C7A1DBCCD240BCA2B408B40D20",
+        "io.datopsis.postgresql.version": "18.7",
+        "io.datopsis.ubi.builder": "registry.access.redhat.com/ubi9/ubi-minimal:9.9@sha256:baafce2d34783a28b4a472779f304e97e00f9d35c99553bc53b068b14344d9a9",
+        "io.datopsis.ubi.runtime": "registry.access.redhat.com/ubi9/ubi-micro:9.9@sha256:dbd325b96bcd432dd42816d31412bdf1dc0fb973b79ed310344bc23c76c068db",
+        "org.opencontainers.image.created": "1970-01-01T00:00:00Z",
+        "org.opencontainers.image.description": "Rootless PostgreSQL for Lakekeeper metadata with five allowlisted extensions on UBI 9 Micro",
+        "org.opencontainers.image.documentation": "https://github.com/datopsis/postgresql-lakekeeper-ubi/blob/1054729c5fa934e2a801a36d81a8b2b264aa8829/README.md",
+        "org.opencontainers.image.licenses": "Apache-2.0",
+        "org.opencontainers.image.revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+        "org.opencontainers.image.source": "https://github.com/datopsis/postgresql-lakekeeper-ubi",
+        "org.opencontainers.image.title": "PostgreSQL for Lakekeeper on Red Hat UBI 9",
+        "org.opencontainers.image.url": "https://github.com/datopsis/postgresql-lakekeeper-ubi",
+        "org.opencontainers.image.vendor": "Datopsis",
+        "org.opencontainers.image.version": "development"
+      }
+    },
+    "lakekeeper-ubi": {
+      "status": "pass",
+      "revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+      "architecture": "amd64",
+      "lock_sha256": "ca842ef545b7e380a199d163205b0541f1877b616888cd56c8044e782d5055b3",
+      "labels": {
+        "architecture": "x86_64",
+        "build-date": "2026-11-05T06:34:46Z",
+        "com.redhat.component": "ubi9-micro-container",
+        "com.redhat.license_terms": "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI",
+        "cpe": "cpe:/a:redhat:enterprise_linux:9::appstream",
+        "description": "Very small image which doesn't install the package manager.",
+        "distribution-scope": "public",
+        "io.buildah.version": "1.33.7",
+        "io.datopsis.artifact-lock.sha256": "ca842ef545b7e380a199d163205b0541f1877b616888cd56c8044e782d5055b3",
+        "io.datopsis.lakekeeper.upstream-version": "0.13.9",
+        "io.k8s.description": "Very small image which doesn't install the package manager.",
+        "io.k8s.display-name": "Red Hat Universal Base Image 9 Micro",
+        "io.openshift.expose-services": "",
+        "maintainer": "Red Hat, Inc.",
+        "name": "ubi9/ubi-micro",
+        "org.opencontainers.image.created": "2026-11-05T06:34:46Z",
+        "org.opencontainers.image.description": "A security-oriented, rootless Lakekeeper Apache Iceberg REST catalog built on Red Hat UBI 9 Micro",
+        "org.opencontainers.image.documentation": "https://github.com/datopsis/lakekeeper-ubi#readme",
+        "org.opencontainers.image.licenses": "Apache-2.0",
+        "org.opencontainers.image.revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+        "org.opencontainers.image.source": "https://github.com/datopsis/lakekeeper-ubi",
+        "org.opencontainers.image.title": "Lakekeeper on Red Hat UBI 9",
+        "org.opencontainers.image.vendor": "Datopsis",
+        "org.opencontainers.image.version": "0.13.9",
+        "release": "1793860449",
+        "summary": "ubi9 micro image",
+        "url": "https://catalog.redhat.com/en/search?searchType=containers",
+        "vcs-ref": "9d7bd388a99de116058bd54b77737e2863cb3d45",
+        "vcs-type": "git",
+        "vendor": "Red Hat, Inc.",
+        "version": "9.8"
+      }
+    },
+    "seaweedfs-ubi": {
+      "status": "pass",
+      "revision": "80bba407ba534f9d2e6ec6401c071d827dcf4a03",
+      "architecture": "amd64",
+      "lock_sha256": "d0fc6c6303f58715068c419bfe9b083abc257416f4ca51e51763c501738b69c2",
+      "labels": {
+        "architecture": "x86_64",
+        "build-date": "2026-11-05T06:34:46Z",
+        "com.redhat.component": "ubi9-micro-container",
+        "com.redhat.license_terms": "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI",
+        "cpe": "cpe:/a:redhat:enterprise_linux:9::appstream",
+        "description": "Very small image which doesn't install the package manager.",
+        "distribution-scope": "public",
+        "io.buildah.version": "1.33.7",
+        "io.datopsis.artifact-lock.sha256": "d0fc6c6303f58715068c419bfe9b083abc257416f4ca51e51763c501738b69c2",
+        "io.datopsis.seaweedfs.commit": "4ab66fb76da83700739f5839e62fcaf15fb7d02a",
+        "io.datopsis.seaweedfs.variant": "large_disk",
+        "io.datopsis.seaweedfs.version": "4.53",
+        "io.k8s.description": "Very small image which doesn't install the package manager.",
+        "io.k8s.display-name": "Red Hat Universal Base Image 9 Micro",
+        "io.openshift.expose-services": "",
+        "maintainer": "Red Hat, Inc.",
+        "name": "ubi9/ubi-micro",
+        "org.opencontainers.image.base.name": "registry.access.redhat.com/ubi9/ubi-micro",
+        "org.opencontainers.image.created": "2026-12-09T05:42:35Z",
+        "org.opencontainers.image.description": "Security-oriented, rootless SeaweedFS on Red Hat UBI 9",
+        "org.opencontainers.image.documentation": "https://github.com/datopsis/seaweedfs-ubi/blob/main/README.md",
+        "org.opencontainers.image.licenses": "Apache-2.0",
+        "org.opencontainers.image.revision": "80bba407ba534f9d2e6ec6401c071d827dcf4a03",
+        "org.opencontainers.image.source": "https://github.com/datopsis/seaweedfs-ubi",
+        "org.opencontainers.image.title": "seaweedfs-ubi",
+        "org.opencontainers.image.vendor": "Datopsis",
+        "org.opencontainers.image.version": "4.53",
+        "release": "1793860449",
+        "summary": "ubi9 micro image",
+        "url": "https://catalog.redhat.com/en/search?searchType=containers",
+        "vcs-ref": "9d7bd388a99de116058bd54b77737e2863cb3d45",
+        "vcs-type": "git",
+        "vendor": "Red Hat, Inc.",
+        "version": "9.8"
+      }
+    },
+    "trino-ubi": {
+      "status": "pass",
+      "revision": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
+      "architecture": "amd64",
+      "lock_sha256": "f881ac53191d5c96a0a973a7035ce97cd21273b29ade1e4d784ebe7d4ed6d3f0",
+      "labels": {
+        "architecture": "x86_64",
+        "build-date": "2026-11-09T00:38:17Z",
+        "com.redhat.component": "ubi9-micro-container",
+        "com.redhat.license_terms": "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI",
+        "cpe": "cpe:/a:redhat:enterprise_linux:9::appstream",
+        "description": "Very small image which doesn't install the package manager.",
+        "distribution-scope": "public",
+        "io.buildah.version": "1.45.0",
+        "io.datopsis.artifact-lock.sha256": "f881ac53191d5c96a0a973a7035ce97cd21273b29ade1e4d784ebe7d4ed6d3f0",
+        "io.datopsis.ubi.runtime": "registry.access.redhat.com/ubi9/ubi-micro:9.8@sha256:d3499a0896e2d6a1642f922615831bc5c2fd513bbb34f3446cabba530d9d54a2",
+        "io.k8s.description": "Very small image which doesn't install the package manager.",
+        "io.k8s.display-name": "Red Hat Universal Base Image 9 Micro",
+        "io.openshift.expose-services": "",
+        "maintainer": "Red Hat, Inc.",
+        "name": "ubi9/ubi-micro",
+        "org.opencontainers.image.created": "2026-11-28T05:38:51Z",
+        "org.opencontainers.image.licenses": "Apache-2.0 AND GPL-2.0-with-classpath-exception",
+        "org.opencontainers.image.revision": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
+        "org.opencontainers.image.source": "https://github.com/datopsis/trino-ubi",
+        "org.opencontainers.image.title": "Trino on UBI 9",
+        "org.opencontainers.image.version": "484-development",
+        "release": "1794184668",
+        "summary": "ubi9 micro image",
+        "url": "https://catalog.redhat.com/en/search?searchType=containers",
+        "vcs-ref": "180abe1db345daeb7a00ed9fda71e3ad05c261b7",
+        "vcs-type": "git",
+        "vendor": "Red Hat, Inc.",
+        "version": "9.8"
+      }
+    },
+    "sail-ubi": {
+      "status": "pass",
+      "revision": "e96e068f926b8fecb3939e953389685ee4780032",
+      "architecture": "amd64",
+      "lock_sha256": "7b66571efcca5f6e856b5922090ddc9c728489d300f20a12ca93b577ab4b4c38",
+      "labels": {
+        "architecture": "x86_64",
+        "build-date": "2026-11-09T00:38:17Z",
+        "com.redhat.component": "ubi9-micro-container",
+        "com.redhat.license_terms": "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI",
+        "cpe": "cpe:/a:redhat:enterprise_linux:9::appstream",
+        "description": "Very small image which doesn't install the package manager.",
+        "distribution-scope": "public",
+        "io.buildah.version": "1.45.0",
+        "io.datopsis.artifact-lock.sha256": "7b66571efcca5f6e856b5922090ddc9c728489d300f20a12ca93b577ab4b4c38",
+        "io.k8s.description": "Very small image which doesn't install the package manager.",
+        "io.k8s.display-name": "Red Hat Universal Base Image 9 Micro",
+        "io.openshift.expose-services": "",
+        "maintainer": "Red Hat, Inc.",
+        "name": "ubi9/ubi-micro",
+        "org.opencontainers.image.base.name": "registry.access.redhat.com/ubi9/ubi-micro:9.8@sha256:d3499a0896e2d6a1642f922615831bc5c2fd513bbb34f3446cabba530d9d54a2",
+        "org.opencontainers.image.created": "2026-11-13T06:35:25-06:00",
+        "org.opencontainers.image.description": "Rootless local Spark Connect server",
+        "org.opencontainers.image.licenses": "Apache-2.0",
+        "org.opencontainers.image.revision": "e96e068f926b8fecb3939e953389685ee4780032",
+        "org.opencontainers.image.source": "https://github.com/datopsis/sail-ubi",
+        "org.opencontainers.image.title": "Sail on Red Hat UBI 9",
+        "org.opencontainers.image.version": "0.7.3",
+        "release": "1794184668",
+        "summary": "ubi9 micro image",
+        "url": "https://catalog.redhat.com/en/search?searchType=containers",
+        "vcs-ref": "180abe1db345daeb7a00ed9fda71e3ad05c261b7",
+        "vcs-type": "git",
+        "vendor": "Red Hat, Inc.",
+        "version": "9.8"
+      }
+    },
+    "nginx-ubi": {
+      "status": "pass",
+      "revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+      "architecture": "amd64",
+      "lock_sha256": "5eda00936d279befa19bce2dff5592dbcff3bf6d5067899025dbd431d8a54216",
+      "labels": {
+        "architecture": "x86_64",
+        "build-date": "2026-11-05T06:34:46Z",
+        "com.redhat.component": "ubi9-micro-container",
+        "com.redhat.license_terms": "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI",
+        "cpe": "cpe:/a:redhat:enterprise_linux:9::appstream",
+        "description": "Very small image which doesn't install the package manager.",
+        "distribution-scope": "public",
+        "io.buildah.version": "1.33.7",
+        "io.datopsis.artifact-lock.sha256": "5eda00936d279befa19bce2dff5592dbcff3bf6d5067899025dbd431d8a54216",
+        "io.datopsis.nginx.rpm-version": "2:1.30.6-1.el9.ngx",
+        "io.k8s.description": "Very small image which doesn't install the package manager.",
+        "io.k8s.display-name": "Red Hat Universal Base Image 9 Micro",
+        "io.openshift.expose-services": "",
+        "maintainer": "Red Hat, Inc.",
+        "name": "ubi9/ubi-micro",
+        "org.opencontainers.image.created": "2026-11-05T06:34:46Z",
+        "org.opencontainers.image.description": "A security-oriented, rootless NGINX image built on Red Hat UBI 9 Micro",
+        "org.opencontainers.image.documentation": "https://github.com/datopsis/nginx-ubi#readme",
+        "org.opencontainers.image.licenses": "BSD-2-Clause AND Apache-2.0",
+        "org.opencontainers.image.revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+        "org.opencontainers.image.source": "https://github.com/datopsis/nginx-ubi",
+        "org.opencontainers.image.title": "NGINX on Red Hat UBI 9",
+        "org.opencontainers.image.vendor": "Datopsis",
+        "org.opencontainers.image.version": "1.30.6",
+        "release": "1793860449",
+        "summary": "ubi9 micro image",
+        "url": "https://catalog.redhat.com/en/search?searchType=containers",
+        "vcs-ref": "9d7bd388a99de116058bd54b77737e2863cb3d45",
+        "vcs-type": "git",
+        "vendor": "Red Hat, Inc.",
+        "version": "9.8"
+      }
+    },
+    "rauthy-ubi": {
+      "status": "pass",
+      "revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+      "architecture": "amd64",
+      "lock_sha256": "5a22e246a95b48dfad27abdf16b0bd8114173c0bd9437ebd1aba8285285c8927",
+      "labels": {
+        "architecture": "x86_64",
+        "build-date": "2026-11-12T10:12:30Z",
+        "com.redhat.component": "ubi9-micro-container",
+        "com.redhat.license_terms": "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI",
+        "cpe": "cpe:/a:redhat:enterprise_linux:9::appstream",
+        "description": "Very small image which doesn't install the package manager.",
+        "distribution-scope": "public",
+        "io.buildah.version": "1.45.0",
+        "io.datopsis.artifact-lock.sha256": "5a22e246a95b48dfad27abdf16b0bd8114173c0bd9437ebd1aba8285285c8927",
+        "io.datopsis.rauthy.upstream-revision": "fe6bcb95192e8a83c29e2b525bf4960933bea3bd",
+        "io.k8s.description": "Very small image which doesn't install the package manager.",
+        "io.k8s.display-name": "Red Hat Universal Base Image 9 Micro",
+        "io.openshift.expose-services": "",
+        "maintainer": "Red Hat, Inc.",
+        "name": "ubi9/ubi-micro",
+        "org.opencontainers.image.created": "2026-11-12T10:12:30Z",
+        "org.opencontainers.image.licenses": "Apache-2.0",
+        "org.opencontainers.image.revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+        "org.opencontainers.image.source": "https://github.com/datopsis/rauthy-ubi",
+        "org.opencontainers.image.title": "Rauthy on Red Hat UBI 9",
+        "org.opencontainers.image.version": "0.37.2",
+        "release": "1794478307",
+        "summary": "ubi9 micro image",
+        "url": "https://catalog.redhat.com/en/search?searchType=containers",
+        "vcs-ref": "fe65ab2ee8a23d96179165605ba81b37ed988b79",
+        "vcs-type": "git",
+        "vendor": "Red Hat, Inc.",
+        "version": "9.9"
+      }
+    },
+    "datopsis-authz": {
+      "status": "pass",
+      "revision": "42276dd6ad2b6518960acf96a52d1e4f204f958a",
+      "architecture": "amd64",
+      "lock_sha256": "a9cce7fad77c7732817f8186fcc8d45b0bb0b3363d101b73a998269886be3c7f"
+    }
+  },
+  "input_sha256": {
+    "t13/idp-exchange/results.json": "992645a3d75d45024d2e53acac8ea0a8d39329cecaf022bf79d167373e562f5c",
+    "t13/idp-exchange/token-endpoint.json": "520f27253d4d570659c97b437f87d2a2f8ecdcbf5fc2c3bf2b9558bbc3a8c6dd",
+    "builds.json": "f7f53a9d443aeff12b5a04476aedfd733fff10a84e2043be3b30162b2bf4918c"
+  },
+  "limits": [
+    "No second token-expiry cycle",
+    "No outage injection",
+    "No proof of error-free normal exchange",
+    "No request Authorization/header/body retention",
+    "No new scanner qualification"
+  ]
+}

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1490" viewBox="0 0 1720 1490" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
-  <title>Datopsis lakehouse: Phase A TLS architecture (as built, runtime qualified)</title>
-  <desc>Services, TLS connections, trust anchors and the role of nginx-ubi TLS proxies in the lakehouse integration test, as built and runtime qualified on amd64 and arm64 in run 43753536289, subject to the documented residual risk. Source: docs/ARCHITECTURE.md.</desc>
+  <title>Datopsis lakehouse: Step 1 TLS architecture (native gates passed; partial PQ coverage)</title>
+  <desc>Services, TLS connections, trust anchors and the role of nginx-ubi TLS proxies in the lakehouse integration test, implemented with same-namespace Trino ingress; native operation gates passed, duration above target, with explicit per-hop residuals. Source: docs/ARCHITECTURE.md.</desc>
   <defs>
     <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#0f2742"/>
@@ -35,7 +35,7 @@
 
   <!-- Header -->
   <rect width="1720" height="92" fill="url(#hdr)"/>
-  <text x="40" y="44" font-size="26" font-weight="700" fill="#ffffff">Datopsis lakehouse · TLS architecture (Phase A)</text>
+  <text x="40" y="44" font-size="26" font-weight="700" fill="#ffffff">Datopsis lakehouse · TLS architecture (Step 1)</text>
   <text x="40" y="72" font-size="14" fill="#c8d8ec">Trino, Sail and PyIceberg on Iceberg tables via Lakekeeper · metadata in PostgreSQL · data in SeaweedFS · as built: docs/ARCHITECTURE.md</text>
   <rect x="1352" y="28" width="330" height="36" rx="18" fill="#1b8a3a"/>
   <text x="1517" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">AS BUILT · verified amd64 + arm64</text>
@@ -77,7 +77,7 @@
   <text x="58" y="852" class="t2">Created fresh by the harness each run</text>
   <text x="58" y="874" class="t2">• Root key stays on the runner only</text>
   <text x="58" y="896" class="t2">• Root 24 h · leaves 6 h · RSA 3072</text>
-  <text x="58" y="918" class="t2">• Exact DNS SANs, no wildcards</text>
+  <text x="58" y="918" class="t2">• DNS SANs + Trino loopback IP SAN</text>
   <text x="58" y="940" class="t2">• Public root PEM → every verifier</text>
   <text x="58" y="962" class="t2">• Each TLS server gets only its own key</text>
   <text x="58" y="984" class="t2">• Nothing committed, cached or uploaded</text>
@@ -89,13 +89,20 @@
   <rect x="362" y="118" width="1318" height="972" rx="16" fill="#f5f8fc" stroke="#7d97b8" stroke-width="2" stroke-dasharray="10 6"/>
   <text x="384" y="144" class="zone">PRIVATE COMPOSE NETWORK · internal: true · no published ports</text>
 
-  <!-- Trino -->
-  <rect x="420" y="196" width="340" height="108" rx="10" class="card" filter="url(#sh)"/>
-  <rect x="420" y="196" width="340" height="6" rx="3" fill="#2f6fd6"/>
-  <text x="436" y="226" class="t1">Trino 484 · trino:8443</text>
-  <text x="436" y="248" class="t2">Native HTTPS · own server keystore</text>
-  <text x="436" y="268" class="t2">PKCS12 truststore = test CA</text>
-  <text x="436" y="290" class="t3">Isolated-test auth mode (login: Phase B)</text>
+  <!-- Trino namespace: two containers, only network shared -->
+  <rect x="400" y="186" width="460" height="222" rx="12" fill="#eef3fc" stroke="#2f6fd6" stroke-width="1.6"/>
+  <text x="418" y="208" class="zone">TRINO NETWORK NAMESPACE · 2 containers</text>
+  <rect x="420" y="222" width="420" height="76" rx="10" class="card" filter="url(#sh)"/>
+  <rect x="420" y="222" width="420" height="6" rx="3" fill="#009639"/>
+  <text x="436" y="248" class="t1">nginx-ubi · trino:8443 · separate key</text>
+  <text x="436" y="270" class="t2">TLS 1.3 / hybrid-pq · JWT forwarded unchanged</text>
+  <text x="436" y="289" class="t3">1m body / 30s read · no wider limits</text>
+  <path d="M630,299 L630,334" class="plain"/>
+  <text x="646" y="319" class="t3" fill="#b42318">HTTP loopback only ①</text>
+  <rect x="420" y="336" width="420" height="60" rx="10" class="card" filter="url(#sh)"/>
+  <text x="436" y="357" class="t1">Trino · Java 25 default / manual Java 27</text>
+  <text x="436" y="377" class="t2">JWT + process-forwarded; HTTP 127.0.0.1:8081</text>
+  <text x="436" y="392" class="t3">Internal verified HTTPS 127.0.0.1:8444 · no peer bypass</text>
 
   <!-- Sail namespace -->
   <rect x="886" y="164" width="584" height="244" rx="12" fill="#eef7f0" stroke="#3a9a52" stroke-width="1.6"/>
@@ -103,7 +110,7 @@
   <rect x="906" y="204" width="250" height="104" rx="10" class="card" filter="url(#sh)"/>
   <rect x="906" y="204" width="250" height="6" rx="3" fill="#009639"/>
   <text x="922" y="232" class="t1">nginx-ubi · sail:50051</text>
-  <text x="922" y="254" class="t2">TLS 1.2/1.3 · HTTP/2</text>
+  <text x="922" y="254" class="t2">TLS 1.3 / hybrid-pq · HTTP/2</text>
   <text x="922" y="274" class="t2">grpc_pass → 127.0.0.1:50052</text>
   <text x="922" y="294" class="t3">Holds only its listener cert</text>
   <rect x="1208" y="204" width="246" height="104" rx="10" class="card" filter="url(#sh)"/>
@@ -124,12 +131,12 @@
   <rect x="424" y="516" width="262" height="108" rx="10" class="card" filter="url(#sh)"/>
   <rect x="424" y="516" width="262" height="6" rx="3" fill="#009639"/>
   <text x="440" y="544" class="t1">nginx-ubi · catalog:8181</text>
-  <text x="440" y="566" class="t2">TLS 1.2/1.3 termination</text>
+  <text x="440" y="566" class="t2">TLS 1.3 / hybrid-pq termination</text>
   <text x="440" y="586" class="t2">proxy_pass → 127.0.0.1:8182</text>
   <text x="440" y="606" class="t3">Holds only its listener cert</text>
   <rect x="806" y="512" width="280" height="140" rx="10" class="card" filter="url(#sh)"/>
   <rect x="806" y="512" width="280" height="6" rx="3" fill="#7a4fd6"/>
-  <text x="822" y="540" class="t1">Lakekeeper 0.13.4</text>
+  <text x="822" y="540" class="t1">Lakekeeper 0.13.9</text>
   <text x="822" y="562" class="t2">REST 127.0.0.1:8182 · metrics :9000</text>
   <text x="822" y="582" class="t2">No native TLS listener</text>
   <text x="822" y="602" class="t2">Login OFF until Phase B</text>
@@ -138,14 +145,14 @@
   <path d="M686,568 L804,568" class="plain"/>
   <text x="745" y="556" text-anchor="middle" class="lblR">HTTP on</text>
   <text x="745" y="590" text-anchor="middle" class="lblR">loopback ①</text>
-  <text x="422" y="660" class="t3">Why the proxy: Lakekeeper 0.13.4 cannot serve TLS itself.</text>
+  <text x="422" y="660" class="t3">Why the proxy: Lakekeeper 0.13.9 cannot serve TLS itself.</text>
   <text x="422" y="678" class="t3">Lakekeeper binds 127.0.0.1 only; tests prove nothing else listens.</text>
   <text x="422" y="702" class="t3">Lakekeeper outbound TLS: PostgreSQL and S3. STS is planned for Phase D.</text>
 
   <!-- PostgreSQL -->
   <rect x="420" y="838" width="300" height="138" rx="10" class="card" filter="url(#sh)"/>
   <rect x="420" y="838" width="300" height="6" rx="3" fill="#1f9d8a"/>
-  <text x="436" y="866" class="t1">PostgreSQL 18.6 · postgres:5432</text>
+  <text x="436" y="866" class="t1">PostgreSQL 18 · postgres:5432</text>
   <text x="436" y="888" class="t2">postgresql-lakekeeper-ubi</text>
   <text x="436" y="908" class="t2">Native TLS · own leaf key</text>
   <text x="436" y="928" class="t2">Clients: verify-full + SCRAM</text>
@@ -153,7 +160,7 @@
 
   <!-- SeaweedFS cluster -->
   <rect x="780" y="800" width="884" height="272" rx="12" fill="#ecf7f5" stroke="#1f9d8a" stroke-width="1.6"/>
-  <text x="800" y="1000" class="zone" fill="#16705f">SEAWEEDFS 4.53 · separated roles</text>
+  <text x="800" y="1000" class="zone" fill="#16705f">SEAWEEDFS 4.57 · separated roles</text>
   <text x="800" y="1020" class="t3">Role-to-role traffic: mutual TLS.</text>
   <text x="800" y="1038" class="t3">Master, filer and volume APIs bypass S3 auth:</text>
   <text x="800" y="1055" class="t3">reachable only inside this network.</text>
@@ -203,13 +210,13 @@
   <path d="M314,728 L370,728 L370,780 L880,780 L880,838" class="tls"/>
   <text x="520" y="774" class="lbl">HTTPS S3 (static keys today)</text>
   <!-- Trino → catalog proxy -->
-  <path d="M560,306 L560,514" class="tls"/>
+  <path d="M560,398 L560,514" class="tls"/>
   <text x="568" y="430" class="lbl">HTTPS REST</text>
   <!-- Sail → catalog proxy -->
   <path d="M1380,310 L1380,444 L630,444 L630,514" class="tls"/>
   <text x="860" y="463" class="lbl">HTTPS REST (Sail → catalog)</text>
   <!-- Trino → S3 (bus) -->
-  <path d="M720,306 L720,424 L1124,424 L1124,820 L1060,820 L1060,838" class="tls"/>
+  <path d="M720,398 L720,424 L1124,424 L1124,820 L1060,820 L1060,838" class="tls"/>
   <text x="1132" y="700" class="lbl">HTTPS S3</text>
   <text x="1132" y="716" class="lbl">(Trino, Sail)</text>
   <!-- Sail → S3 joins bus -->
@@ -234,13 +241,13 @@
   <text x="156" y="1239" class="t2">Approved exception ①: plaintext only on 127.0.0.1 in one network namespace</text>
   <rect x="62" y="1258" width="80" height="22" rx="5" fill="#009639"/>
   <text x="102" y="1273" text-anchor="middle" class="pill" fill="#ffffff">nginx-ubi</text>
-  <text x="156" y="1274" class="t2">datopsis/nginx-ubi · pin 9ef9e82 · TLS termination only</text>
+  <text x="156" y="1274" class="t2">datopsis/nginx-ubi · pin 8fb4e87 · TLS termination only</text>
 
   <!-- ===== Notes ===== -->
   <rect x="820" y="1110" width="860" height="196" rx="12" fill="#fffaf2" stroke="#e3c48a"/>
   <text x="840" y="1138" class="zone" fill="#8a5600">WHAT THIS BUILD DOES AND DOES NOT DO</text>
   <text x="840" y="1164" class="t2">① Approved by owner 2026-11-12: plaintext only over 127.0.0.1 inside one network namespace.</text>
-  <text x="840" y="1184" class="t2">② Encryption and server identity. Lakekeeper login and table permissions come in Phases B and C.</text>
+  <text x="840" y="1184" class="t2">② JWT at Trino ingress; baseline uses a per-run signer. T13 uses real Rauthy and OPA.</text>
   <text x="840" y="1204" class="t2">③ Engines still hold bucket-wide static S3 keys. Phase D replaces them with per-table keys</text>
   <text x="858" y="1222" class="t2">vended through SeaweedFS STS over https://s3:8333.</text>
   <text x="840" y="1242" class="t2">④ A known SeaweedFS limitation, reported upstream: an interim S3 trust setting is an</text>
@@ -248,14 +255,14 @@
   <text x="840" y="1284" class="t3">Short-lived test certificates only: no rotation, revocation or production PKI is claimed.</text>
   <!-- Component evidence is separate from cross-service integration qualification. -->
   <rect x="40" y="1326" width="1640" height="140" rx="12" fill="#fafbfd" stroke="#c9d6e6"/>
-  <text x="60" y="1352" class="zone">INTEGRATION STATUS · Phase A step 7 · run 43753536289 · runtime qualified · integration pins (images.lock.json)</text>
-  <text x="60" y="1378" class="t2">PostgreSQL verify-full: verified · postgresql-lakekeeper-ubi 0ff367f</text>
-  <text x="60" y="1400" class="t2">nginx proxies (one pin): verified · nginx-ubi 9ef9e82</text>
-  <text x="60" y="1422" class="t2">Lakekeeper behind proxy: verified · lakekeeper-ubi baa196b</text>
-  <text x="650" y="1378" class="t2">Sail behind proxy: verified · sail-ubi e96e068</text>
+  <text x="60" y="1352" class="zone">STEP 1 MEASURED · native gates passed · mixed hybrid / classical / unknown · duration above target</text>
+  <text x="60" y="1378" class="t2">PostgreSQL verify-full · TLS 1.3 / hybrid-pq server</text>
+  <text x="60" y="1400" class="t2">nginx proxies (one pin): hybrid-pq, selected $ssl_curve logs</text>
+  <text x="60" y="1422" class="t2">Lakekeeper behind nginx; same-namespace loopback backend</text>
+  <text x="650" y="1378" class="t2">Sail behind nginx; per-connection KEX evidence</text>
   <text x="650" y="1400" class="t3">Image-repo evidence: reads reset at ~80 s; its client</text>
   <text x="650" y="1420" class="t3">retry/reattach policy recovers (not rerun here).</text>
-  <text x="1180" y="1378" class="t2">Trino HTTPS: verified · trino-ubi 685ff5b (draft)</text>
-  <text x="1180" y="1400" class="t2">SeaweedFS HTTPS + gRPC mTLS: verified · 80bba40</text>
-  <text x="60" y="1448" class="t3">Existing tests and the recorded TLS matrix pass on both native architectures; exact coverage: docs/TLS-PLAN.md. Login (Phase B), authorization (C) and vending (D) are not built.</text>
+  <text x="1180" y="1378" class="t2">Trino guarded loopback ingress · c6911ea (test pin)</text>
+  <text x="1180" y="1400" class="t2">SeaweedFS 4.57: HTTPS / gRPC mTLS; measure KEX</text>
+  <text x="60" y="1448" class="t3">No “hybrid everywhere” claim. Review selected groups, classical residuals and unknown rows; retain all identity/credential checks.</text>
 </svg>

@@ -1,13 +1,12 @@
 """Official Cedar CLI policy-point prototype, NOT a Lakekeeper/Trino integration."""
 
-import hashlib
 import json
 import subprocess
 import tarfile
 import time
-import urllib.request
 
 from common import ROOT, WORK, decode, run, write
+from download import acquire
 
 
 def evaluate(arch, catalog, token):
@@ -30,15 +29,16 @@ def evaluate(arch, catalog, token):
     directory = WORK / "cedar"
     directory.mkdir()
     archive = directory / "cli.tar.xz"
-    urllib.request.urlretrieve(
+    acquire(
         "https://github.com/cedar-policy/cedar/releases/download/"
         + spec["release"]
         + "/cedar-policy-cli-"
         + pin["target"]
         + ".tar.xz",
         archive,
+        pin["size"],
+        pin["sha256"],
     )
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == pin["sha256"]
     binary = directory / "cedar"
     with tarfile.open(archive) as tar:
         source = tar.extractfile("cedar-policy-cli-" + pin["target"] + "/cedar")
