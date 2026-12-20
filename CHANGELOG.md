@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Pin Rauthy to rauthy-ubi main `7ef295d` (PR #10): FIDO MDS lock serial 310 -> 312
+  (nextUpdate 2027-01-01), fully verified; includes the scheduled FIDO tracker fix (PR #9).
+  The old pin's lock no longer matches the live feed, so cold builds would fail.
+
 - Adopt coordinator-approved Trino Iceberg line `c6911ea` and guarded opt-in
   loopback ingress: nginx8443 in the same namespace, Trino HTTP127.0.0.1:8081
   and internal HTTPS127.0.0.1:8444, mandatory JWT and trusted forwarded handling.
