@@ -22,7 +22,16 @@ def build(arch, owner):
     run("git", "-C", source, "fetch", "--depth=1", "origin", REVISION)
     run("git", "-C", source, "checkout", "--detach", "FETCH_HEAD")
     assert run("git", "-C", source, "rev-parse", "HEAD") == REVISION
-    run("bash", "scripts/build.sh", cwd=source, env=dict(os.environ, TEST_IMAGE=IMAGE))
+    run(
+        "bash",
+        "scripts/build.sh",
+        cwd=source,
+        env=dict(
+            os.environ,
+            TEST_IMAGE=IMAGE,
+            FIDO_MDS_CACHE_DIR=str(ROOT / ".sources/fixture-inputs"),
+        ),
+    )
     obj = json.loads(run("docker", "image", "inspect", IMAGE))[0]
     lock = source / f"artifacts/locks/{arch}.json"
     errors = owner.provenance_errors(obj, REVISION, owner.sha(lock), arch)
