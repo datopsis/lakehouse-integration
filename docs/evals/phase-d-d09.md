@@ -406,3 +406,33 @@ fresh-workspace capture-directory bug; it provides no broker runtime evidence.
 The superseded 47052660720 run was cancelled for the human-fixture timing
 correction. None is substituted for the final native run above. No unchanged
 expensive workflow was manually rerun.
+
+## Post-main merge validation — 2026-12-20
+
+At `96d672ed61ac825818887af0347bbc44c16a7d4f`, required
+[Integration](https://github.com/datopsis/lakehouse-integration/actions/runs/50581867147)
+passed on native amd64 and arm64, and
+[diagram validation](https://github.com/datopsis/lakehouse-integration/actions/runs/50581867129)
+passed. Main's exact image lock is retained; D09 inherits the newer Trino and
+SeaweedFS pins with its approved authz override.
+
+Exactly one [D09 dispatch](https://github.com/datopsis/lakehouse-integration/actions/runs/50581865934)
+ran because the merge changed shared fixture/build paths. Both native artifacts
+(`phase-d09-amd64-50581865934-1`, `phase-d09-arm64-50581865934-1`) report all
+eight broker cases and image provenance passing. Sail still fails with
+`no credentials found in chain`, with unprotected credential issuance observed.
+
+This run has an **additional harness failure, not an accepted upstream gap**:
+nginx rejects the diagnostic token observer's direct TLS policy override
+(`crypto: policy override outside generated includes`). The observer fails
+before Trino starts, so Trino measurements, enforcing controls, renewal and
+restart recovery are unverified at this merged runtime head. Cascading renewal
+index errors do not establish an OAuth failure. Historical outage evidence above
+remains historical. This run cannot be described as RED only for the two known
+gaps and does not establish merge readiness for D09.
+
+The observer now uses nginx's generated `/tmp/nginx-crypto/http.conf` include,
+following the existing certificate relay pattern, with a unit assertion against
+direct TLS policy overrides. No assertions were removed. This correction has
+local unit coverage only; its runtime behavior remains unverified because the
+owner's one-dispatch limit is exhausted. No further D09 dispatch was made.

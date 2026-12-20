@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fix D09 diagnostic token observer compatibility with nginx generated crypto
+  profiles; retain startup checks and all runtime gates. The one post-merge
+  dispatch exposed this harness failure; runtime correction remains unverified.
+
 - Record the 2026-12-20 owner acceptance of D09 token brokers, retaining the
   on-demand RED engine-gap evidence and all assertions. Document deferred Trino
   IdP-outage recovery and require automatic recovery in replacement-engine J2

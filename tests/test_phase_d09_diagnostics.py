@@ -39,6 +39,9 @@ class DiagnosticCapture(unittest.TestCase):
         self.assertNotIn("proxy_set_header Authorization", config)
         self.assertNotIn("proxy_set_body", config)
         self.assertIn("proxy_next_upstream off;", config)
+        self.assertIn("include /tmp/nginx-crypto/http.conf;", config)
+        self.assertNotIn("ssl_protocols", config)
+        self.assertNotIn("ssl_ciphers", config)
         # The read-only nginx image lacks writable default cache directories.
         # Cover every built-in temp family, including unused FastCGI/uWSGI/SCGI.
         temporary = dict(re.findall(r"(\w+)_temp_path\s+([^;]+);", config))

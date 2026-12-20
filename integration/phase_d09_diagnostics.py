@@ -37,7 +37,6 @@ def token_config(endpoint):
         listen {port} ssl;
         ssl_certificate /tls/cert.pem;
         ssl_certificate_key /tls/key.pem;
-        ssl_protocols TLSv1.2 TLSv1.3;
         location = /health {{ access_log off; return 200; }}
         location = {target.path} {{
             proxy_pass https://{target.netloc};
@@ -62,6 +61,7 @@ pid /tmp/nginx.pid;
 error_log /dev/stderr crit;
 events { worker_connections 128; }
 http {
+    include /tmp/nginx-crypto/http.conf;
     client_body_temp_path /tmp/body;
     proxy_temp_path /tmp/proxy;
     fastcgi_temp_path /tmp/nginx-fastcgi;
