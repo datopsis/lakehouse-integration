@@ -1,6 +1,6 @@
 """Branch-only Phase D qualification pins layered over images.lock.json.
 
-Used only by the on-demand phase-d1/d2/d3 profiles. images.lock.json, the required
+Used only by the on-demand phase-d1/d2/d3/d09 profiles. images.lock.json, the required
 Integration job and nightly T13 are unchanged. Every overridden image still
 passes the same strict provenance gate against its overridden exact SHA.
 """
@@ -17,7 +17,9 @@ ALLOWED = {"seaweedfs-ubi"}
 
 
 def overrides(path=OVERRIDE, pins=None, profile="phase-d1"):
-    assert profile in ("phase-d1", "phase-d2", "phase-d3"), "unknown qualification profile"
+    assert profile in ("phase-d1", "phase-d2", "phase-d3", "phase-d09"), (
+        "unknown qualification profile"
+    )
     allowed = (
         ALLOWED
         | {
@@ -25,6 +27,7 @@ def overrides(path=OVERRIDE, pins=None, profile="phase-d1"):
             "phase-d2": {"datopsis-authz"},
             # D3 may add the reviewed trino-ubi client-keystore pin (coordinator option 1).
             "phase-d3": {"datopsis-authz", "trino-ubi"},
+            "phase-d09": {"datopsis-authz", "trino-ubi"},
         }[profile]
     )
     if pins is None:

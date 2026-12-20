@@ -10,7 +10,7 @@ from common import WORK, run, wait, write
 from fixture import BACKEND_NETWORK, container, leaf, transport
 
 
-def launch(catalog, team_tokens):
+def launch(catalog, team_tokens, *, token_directories=None):
     restricted = [
         "--read-only",
         "--cap-drop=ALL",
@@ -26,10 +26,16 @@ def launch(catalog, team_tokens):
         sockets = directory / "socket"
         sockets.mkdir(mode=0o700)
         run("sudo", "chown", "999:0", sockets)
-        token = directory / "token"
-        write(token, team_tokens[name])
-        run("sudo", "chown", "10001:10001", token)
-        run("sudo", "chmod", "0400", token)
+        if token_directories is None:
+            # Fixture only: the required/main T13 path retains supervisor issuance.
+            token = directory / "token"
+            write(token, team_tokens[name])
+            run("sudo", "chown", "10001:10001", token)
+            run("sudo", "chmod", "0400", token)
+            token_mount = "/run/team-token"
+        else:
+            token = token_directories[name]
+            token_mount = "/run/team-token/catalog.jwt"
         config = directory / "sail.json"
         config.write_text(
             json.dumps(dict(bind="127.0.0.1", port=50052, allow_unauthenticated_remote=False))
@@ -41,7 +47,9 @@ def launch(catalog, team_tokens):
             env={
                 "SAIL_CATALOG__LIST": '[{type="iceberg-rest", name="bakeoff", uri="'
                 + catalog.base
-                + '/catalog", warehouse="bakeoff", bearer_access_token_file="/run/team-token"}]',
+                + '/catalog", warehouse="bakeoff", bearer_access_token_file="'
+                + token_mount
+                + '"}]',
                 "SSL_CERT_FILE": "/ca/ca.pem",
                 "AWS_ACCESS_KEY_ID": catalog.storage.access,
                 "AWS_SECRET_ACCESS_KEY": catalog.storage.password,

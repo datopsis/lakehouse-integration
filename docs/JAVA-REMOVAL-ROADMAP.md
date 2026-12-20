@@ -196,6 +196,12 @@ row/mask behavior, vended credentials and restrict-first activation, writes,
 maintenance, streaming/cancellation and required federation. Preserve all existing
 regression, disclosure and vulnerability gates; no jar patches while waiting.
 
+Replacement-engine requirement: automatically recover after an identity-provider
+outage with no process restart. Prove this with a native amd64/arm64
+outage-and-recovery test: exact rows after Rauthy returns and continued denial
+for revoked users. See the [deferred Trino limitation](known-issues/trino-idp-outage-recovery.md)
+and owner decision of 2026-12-20.
+
 Exit: all required gaps above have native amd64/arm64 evidence and coordinator
 review, not just issue links or successful startup. Protected-table cutover is
 blocked until all enforcement and bypass tests pass. Upstream release or licence

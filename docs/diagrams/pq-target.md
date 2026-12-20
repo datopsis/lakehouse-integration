@@ -6,7 +6,7 @@ source express the same boundaries; the SVG groups some secondary paths.
 ```mermaid
 flowchart LR
     U[Users / SQL clients] -->|H01 hybrid TLS 1.3| NT[nginx-ubi Trino ingress]
-    NT -.->|L01 127.0.0.1:8081, mandatory JWT + process-forwarded| T[Trino: Java 25 default; qualify Java 27 outbound]
+    NT -.->|L01 127.0.0.1:8081, mandatory JWT + process-forwarded| T[Trino: Java 25 default; Java 27 manual only]
     T -->|internal verified TLS 1.3 on loopback 8444| T
     U -->|H05 hybrid TLS 1.3 with capable client| R[Rauthy; native hybrid observed]
     T -->|H02/03/04 native TLS 1.3; hybrid requires qualified Java client| C[Catalog gateway: selected provider]
@@ -43,3 +43,6 @@ The implemented ingress uses loopback HTTP8081 with secure-proxy JWT checks;
 internal HTTPS8444 also stays loopback-only. All peers must fail to reach both
 backend ports. Full target coverage remains pending; inspect measured residuals
 and unknown rows rather than treating this target as a deployment attestation.
+
+Owner decision 2026-12-20: no nightly Java 27 or default promotion. Default
+Trino catalog, S3 and Rauthy outbound hops remain classical residuals.

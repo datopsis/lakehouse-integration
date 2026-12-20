@@ -51,13 +51,14 @@ jobs:
           # librsvg versions omit. Use the browser supplied by the hosted runner.
           google-chrome --version
           mkdir -p diagram-previews
-          for phase in tls identity authorization pq-current pq-target; do
+          for phase in tls identity authorization token-broker pq-current pq-target; do
             width=1720
             height=1330
             if [ "$phase" = tls ]; then height=1490; fi
             source="docs/diagrams/lakehouse-${phase}-architecture.svg"
             output="lakehouse-${phase}-architecture.png"
             if [ "$phase" = authorization ]; then source=docs/diagrams/lakehouse-authorization-evaluation.svg; fi
+            if [ "$phase" = token-broker ]; then source=docs/diagrams/token-broker-integration.svg; height=760; fi
             if [ "$phase" = pq-current ] || [ "$phase" = pq-target ]; then
               width=1440
               height=1460

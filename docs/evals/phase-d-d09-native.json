@@ -1,0 +1,1405 @@
+{
+  "run": "https://github.com/datopsis/lakehouse-integration/actions/runs/47055361422",
+  "integration_head": "4f9bd05",
+  "overall": "FAIL (D3_measurements); no assertion waived",
+  "cpus": {
+    "amd64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47055361422/job/144077371720",
+      "uname": "x86_64",
+      "pins": {
+        "main": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "80bba407ba534f9d2e6ec6401c071d827dcf4a03",
+          "trino-ubi": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "42276dd6ad2b6518960acf96a52d1e4f204f958a"
+        },
+        "override": {
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "datopsis-authz": "f8abc6b1a78e2b88c840c52705dcab2c1aadd0ae",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"
+        },
+        "effective": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "f8abc6b1a78e2b88c840c52705dcab2c1aadd0ae"
+        }
+      },
+      "D09_cases": {
+        "D09_provisioning": {
+          "status": "pass",
+          "evidence": {
+            "uid": 10001,
+            "tmpfs": "per team, 64 KiB, broker rw; Sail directory ro",
+            "audit": "separate SELECT/INSERT-only login per broker",
+            "secrets": "private 0400 files",
+            "renewal_principals": {
+              "a": "oidc~kkCDrkCZ3bZgMfBKQby8Io67",
+              "b": "oidc~sbBdWUHhQXbhi6Q1m0G27jc9"
+            },
+            "clock": "measured shared-kernel clocks, fresh signed observations; not production NTP qualification"
+          },
+          "seconds": 1.2
+        },
+        "D09_real_machine_claims": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-reader",
+                "aud": "d1-reader",
+                "azp": "d1-reader",
+                "iat": 1796282003,
+                "exp": 1796282903
+              },
+              "verified_catalog_control": 200
+            },
+            "b": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-peer",
+                "aud": "d1-peer",
+                "azp": "d1-peer",
+                "iat": 1796282003,
+                "exp": 1796282903
+              },
+              "verified_catalog_control": 200
+            }
+          },
+          "seconds": 0.15
+        },
+        "D09_replacement_before_expiry": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "old_exp": 1796282903,
+              "new_exp": 1796283503,
+              "observed_at": 1796282603.3024266,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "b": {
+              "old_exp": 1796282903,
+              "new_exp": 1796283503,
+              "observed_at": 1796282603.6866565,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "concurrent_readers": {
+              "samples": {
+                "a": 116220,
+                "b": 116226
+              },
+              "whole_old_and_new_only": true,
+              "readers_per_team": 2
+            }
+          },
+          "seconds": 592.18
+        },
+        "D09_receiver_expiry_outage_recovery": {
+          "status": "pass",
+          "evidence": {
+            "expired_status": {
+              "a": 403,
+              "b": 403
+            },
+            "fresh_control": 200,
+            "old_exp": {
+              "a": 1796283503,
+              "b": 1796283503
+            },
+            "new_exp": {
+              "a": 1796284411,
+              "b": 1796284411
+            },
+            "outage": "real Rauthy container stopped; no publication or extension"
+          },
+          "seconds": 907.95
+        },
+        "D09_renewal_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.38849138399996264,
+            "unchanged_old_exp": 1796284411,
+            "team_b_continues": true,
+            "in_flight": "genuine Rauthy grant acquired; publication refused after live group removal",
+            "publication_intents_after_removal": 0,
+            "restored_control": 200
+          },
+          "seconds": 31.29
+        },
+        "D09_wrong_team": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            },
+            "b": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            }
+          },
+          "seconds": 0.48
+        },
+        "D09_no_secret_disclosure": {
+          "status": "pass",
+          "evidence": {
+            "inspected": [
+              "broker-a",
+              "broker-b",
+              "sail-a",
+              "sail-b"
+            ],
+            "surfaces": [
+              "actual argv",
+              "actual environment",
+              "logs",
+              "audit"
+            ],
+            "artifacts": "final redaction/validation remains mandatory; no metadata dumps uploaded"
+          },
+          "seconds": 0.14
+        },
+        "D09_human_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.5248305549998804,
+            "human_status": "PERMISSION_DENIED",
+            "another_team_a_human_admission": "OK",
+            "team_a_broker_continues": true
+          },
+          "seconds": 2.3
+        }
+      },
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "D3_measurements": {
+        "status": "fail",
+        "error": "[(0.09407276699994327, False), (0.036356112000248686, False), (0.028786755000055564, False), (0.01746462600021914, False), (0.014935390999653464, False), (0.015219281000099727, False), (0.01307961400016211, False), (0.013162199999896984, False)]",
+        "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/lakehouse-integration/lakehouse-integration/integration/phase_d1.py\", line 348, in record\n    results[\"cases\"][name] = {\"status\": \"pass\", \"evidence\": fn()}\n                                                            ^^^^\n  File \"/home/runner/work/lakehouse-integration/lakehouse-integration/integration/phase_d3.py\", line 982, in measurements\n    assert success > 0, outcomes\n           ^^^^^^^^^^^\nAssertionError: [(0.09407276699994327, False), (0.036356112000248686, False), (0.028786755000055564, False), (0.01746462600021914, False), (0.014935390999653464, False), (0.015219281000099727, False), (0.01307961400016211, False), (0.013162199999896984, False)]\n",
+        "seconds": 8.1
+      },
+      "sail_initial": {
+        "a": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.21037116399998013
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.21159938399989642
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.18114176799997495
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 331,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 332,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 333,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            },
+            {
+              "id": 335,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 336,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 337,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796282903,
+          "captured_at": 1796282008.1081955
+        },
+        "b": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.1839468550000447
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.1319064070000877
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.1386233619999757
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 340,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 341,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 342,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            },
+            {
+              "id": 344,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 345,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 346,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796282903,
+          "captured_at": 1796282011.525897
+        }
+      },
+      "sail_after_replacement": {
+        "status": "blocked",
+        "evidence": {
+          "verdict": "BLOCKED",
+          "teams": {
+            "a": {
+              "catalog_identity": "d1-reader",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.18,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.21,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.18,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 443,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 444,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 445,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  },
+                  {
+                    "id": 447,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 448,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 449,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-c91c-7297-bf51-dcbe3c0c9f32"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-c7c3-74e8-a5d3-7881da9591a0"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-c8e5-7274-b9c3-a53993939e31"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-cd58-7652-a8f0-8b6b055bd606"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23abf-c7c3-74e8-a5d3-7881da9591a0",
+                  "people": "01a23abf-cd58-7652-a8f0-8b6b055bd606"
+                }
+              }
+            },
+            "b": {
+              "catalog_identity": "d1-peer",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.13,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.14,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.18,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 452,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 453,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 454,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  },
+                  {
+                    "id": 456,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 457,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 458,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-c7c3-74e8-a5d3-7881da9591a0"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-c8e5-7274-b9c3-a53993939e31"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-cd58-7652-a8f0-8b6b055bd606"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-c976-707c-aa1f-c8a8121263e8"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23abf-c7c3-74e8-a5d3-7881da9591a0",
+                  "people": "01a23abf-cd58-7652-a8f0-8b6b055bd606"
+                }
+              }
+            }
+          }
+        },
+        "seconds": 9.16,
+        "reason": "Expected BLOCKED: Sail 0.7.3 does not use vended credentials; no static key given."
+      },
+      "provenance": {
+        "postgresql-lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "seaweedfs-ubi": {
+          "status": "pass",
+          "revision": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "trino-ubi": {
+          "status": "pass",
+          "revision": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "sail-ubi": {
+          "status": "pass",
+          "revision": "e96e068f926b8fecb3939e953389685ee4780032",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "nginx-ubi": {
+          "status": "pass",
+          "revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "architecture": "amd64",
+          "cache_hit": false
+        },
+        "rauthy-ubi": {
+          "status": "pass",
+          "revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "architecture": "amd64",
+          "cache_hit": true
+        },
+        "datopsis-authz": {
+          "status": "pass",
+          "revision": "f8abc6b1a78e2b88c840c52705dcab2c1aadd0ae",
+          "architecture": "amd64",
+          "cache_hit": true
+        }
+      }
+    },
+    "arm64": {
+      "job": "https://github.com/datopsis/lakehouse-integration/actions/runs/47055361422/job/144077371390",
+      "uname": "aarch64",
+      "pins": {
+        "main": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "80bba407ba534f9d2e6ec6401c071d827dcf4a03",
+          "trino-ubi": "b7e97fe97e67173e0f9af4d60ea9c51cdf940f13",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "42276dd6ad2b6518960acf96a52d1e4f204f958a"
+        },
+        "override": {
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "datopsis-authz": "f8abc6b1a78e2b88c840c52705dcab2c1aadd0ae",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21"
+        },
+        "effective": {
+          "postgresql-lakekeeper-ubi": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "lakekeeper-ubi": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "seaweedfs-ubi": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "trino-ubi": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "sail-ubi": "e96e068f926b8fecb3939e953389685ee4780032",
+          "nginx-ubi": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "rauthy-ubi": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "datopsis-authz": "f8abc6b1a78e2b88c840c52705dcab2c1aadd0ae"
+        }
+      },
+      "D09_cases": {
+        "D09_provisioning": {
+          "status": "pass",
+          "evidence": {
+            "uid": 10001,
+            "tmpfs": "per team, 64 KiB, broker rw; Sail directory ro",
+            "audit": "separate SELECT/INSERT-only login per broker",
+            "secrets": "private 0400 files",
+            "renewal_principals": {
+              "a": "oidc~BfY2XGBO8Jo7NZ6D9bzDCYgH",
+              "b": "oidc~s31QooFroe755FWCH7Vz4C3w"
+            },
+            "clock": "measured shared-kernel clocks, fresh signed observations; not production NTP qualification"
+          },
+          "seconds": 1.45
+        },
+        "D09_real_machine_claims": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-reader",
+                "aud": "d1-reader",
+                "azp": "d1-reader",
+                "iat": 1796282021,
+                "exp": 1796282921
+              },
+              "verified_catalog_control": 200
+            },
+            "b": {
+              "claims": {
+                "iss": "https://rauthy.idp.test:8443/auth/v1/",
+                "sub": "d1-peer",
+                "aud": "d1-peer",
+                "azp": "d1-peer",
+                "iat": 1796282022,
+                "exp": 1796282922
+              },
+              "verified_catalog_control": 200
+            }
+          },
+          "seconds": 0.17
+        },
+        "D09_replacement_before_expiry": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "old_exp": 1796282921,
+              "new_exp": 1796283521,
+              "observed_at": 1796282621.859296,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "b": {
+              "old_exp": 1796282922,
+              "new_exp": 1796283522,
+              "observed_at": 1796282622.5053408,
+              "mode_uid": "10001 400",
+              "catalog_status": 200
+            },
+            "concurrent_readers": {
+              "samples": {
+                "a": 115179,
+                "b": 115171
+              },
+              "whole_old_and_new_only": true,
+              "readers_per_team": 2
+            }
+          },
+          "seconds": 592.08
+        },
+        "D09_receiver_expiry_outage_recovery": {
+          "status": "pass",
+          "evidence": {
+            "expired_status": {
+              "a": 403,
+              "b": 403
+            },
+            "fresh_control": 200,
+            "old_exp": {
+              "a": 1796283521,
+              "b": 1796283522
+            },
+            "new_exp": {
+              "a": 1796284429,
+              "b": 1796284430
+            },
+            "outage": "real Rauthy container stopped; no publication or extension"
+          },
+          "seconds": 907.76
+        },
+        "D09_renewal_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.40037160199995014,
+            "unchanged_old_exp": 1796284429,
+            "team_b_continues": true,
+            "in_flight": "genuine Rauthy grant acquired; publication refused after live group removal",
+            "publication_intents_after_removal": 0,
+            "restored_control": 200
+          },
+          "seconds": 31.26
+        },
+        "D09_wrong_team": {
+          "status": "pass",
+          "evidence": {
+            "a": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            },
+            "b": {
+              "own": 200,
+              "other": 404,
+              "other_team_mount": "absent",
+              "sail_write_attempt": "EROFS"
+            }
+          },
+          "seconds": 0.57
+        },
+        "D09_no_secret_disclosure": {
+          "status": "pass",
+          "evidence": {
+            "inspected": [
+              "broker-a",
+              "broker-b",
+              "sail-a",
+              "sail-b"
+            ],
+            "surfaces": [
+              "actual argv",
+              "actual environment",
+              "logs",
+              "audit"
+            ],
+            "artifacts": "final redaction/validation remains mandatory; no metadata dumps uploaded"
+          },
+          "seconds": 0.24
+        },
+        "D09_human_membership": {
+          "status": "pass",
+          "evidence": {
+            "refusal_s": 0.7021590740000647,
+            "human_status": "PERMISSION_DENIED",
+            "another_team_a_human_admission": "OK",
+            "team_a_broker_continues": true
+          },
+          "seconds": 3.22
+        }
+      },
+      "all_case_statuses": {
+        "D3_per_issue_sessions": "pass",
+        "D07_direct_clients_no_protected_credentials": "pass",
+        "D07_connector_certificate_isolation": "pass",
+        "D07_trino_unprotected_vending": "pass",
+        "D3_sail_0_7_3": "blocked",
+        "D3_measurements": "fail",
+        "D07_trino_protected_credentials": "pass",
+        "D07_trino_row_filters_and_masks": "pass",
+        "D07_trino_impersonation": "pass",
+        "D07_trino_arbitrary_path": "pass",
+        "D07_trino_credential_extraction": "pass",
+        "D3_measurements_trino_enforcing": "pass",
+        "D08_pyiceberg_expiry": "pass",
+        "D08_two_teams_expiry": "pass",
+        "D09_provisioning": "pass",
+        "D09_real_machine_claims": "pass",
+        "D09_replacement_before_expiry": "pass",
+        "D09_receiver_expiry_outage_recovery": "pass",
+        "D09_renewal_membership": "pass",
+        "D09_wrong_team": "pass",
+        "D09_no_secret_disclosure": "pass",
+        "D09_human_membership": "pass",
+        "rauthy": "pass",
+        "cedar_tls": "pass",
+        "storage_tls": "pass",
+        "lakekeeper_tls": "pass",
+        "seed": "pass",
+        "slice4c_credentials": "pass",
+        "sts_profile": "pass",
+        "seed_phase_d": "pass"
+      },
+      "D3_measurements": {
+        "status": "fail",
+        "error": "[(0.10885995099988577, False), (0.024776261999932103, False), (0.025597076000167363, False), (0.05418007899993427, False), (0.043660624000040116, False), (0.02809992099992087, False), (0.024013540999931138, False), (0.028679429000021628, False)]",
+        "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/lakehouse-integration/lakehouse-integration/integration/phase_d1.py\", line 348, in record\n    results[\"cases\"][name] = {\"status\": \"pass\", \"evidence\": fn()}\n                                                            ^^^^\n  File \"/home/runner/work/lakehouse-integration/lakehouse-integration/integration/phase_d3.py\", line 982, in measurements\n    assert success > 0, outcomes\n           ^^^^^^^^^^^\nAssertionError: [(0.10885995099988577, False), (0.024776261999932103, False), (0.025597076000167363, False), (0.05418007899993427, False), (0.043660624000040116, False), (0.02809992099992087, False), (0.024013540999931138, False), (0.028679429000021628, False)]\n",
+        "seconds": 10.35
+      },
+      "sail_initial": {
+        "a": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.2302474739999525
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.22528482799998528
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.2014919490000011
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 331,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 332,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 333,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            },
+            {
+              "id": 335,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 336,
+              "principal": "oidc~d1-reader",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 337,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796282921,
+          "captured_at": 1796282027.7348645
+        },
+        "b": {
+          "queries": {
+            "transport": {
+              "status": "OK",
+              "detail": "",
+              "seconds": 0.18432445400003417
+            },
+            "unprotected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+              "seconds": 0.18750351400001364
+            },
+            "protected": {
+              "status": "INTERNAL",
+              "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+              "seconds": 0.14964516399999184
+            }
+          },
+          "authz_audit": [
+            {
+              "id": 340,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 341,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 342,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            },
+            {
+              "id": 344,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 345,
+              "principal": "oidc~d1-peer",
+              "decision": true,
+              "reason": "cedar_permit",
+              "result": null
+            },
+            {
+              "id": 346,
+              "principal": "unauthenticated",
+              "decision": false,
+              "reason": "catalog_request_refused",
+              "result": null
+            }
+          ],
+          "sail_debug": "",
+          "s3_request_status": [],
+          "broker_token_exp": 1796282922,
+          "captured_at": 1796282030.4769118
+        }
+      },
+      "sail_after_replacement": {
+        "status": "blocked",
+        "evidence": {
+          "verdict": "BLOCKED",
+          "teams": {
+            "a": {
+              "catalog_identity": "d1-reader",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.16,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.28,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.21,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 443,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 444,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 445,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  },
+                  {
+                    "id": 447,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 448,
+                    "principal": "oidc~d1-reader",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 449,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-f90e-70ed-b9a0-40a0ecbe4800"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-f6fd-7225-8f05-05b316fb7a5c"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-f8ab-7338-aac3-e8a3b830dead"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-reader"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-fdd4-747b-86fd-6423564c248c"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23abf-f6fd-7225-8f05-05b316fb7a5c",
+                  "people": "01a23abf-fdd4-747b-86fd-6423564c248c"
+                }
+              }
+            },
+            "b": {
+              "catalog_identity": "d1-peer",
+              "env_names": [
+                "AWS_ALLOW_HTTP",
+                "AWS_ENDPOINT",
+                "AWS_REGION",
+                "AWS_VIRTUAL_HOSTED_STYLE_REQUEST",
+                "HOME",
+                "LANG",
+                "PATH",
+                "PYTHONDONTWRITEBYTECODE",
+                "RUST_LOG",
+                "SAIL_CATALOG__LIST",
+                "SSL_CERT_FILE",
+                "TMPDIR",
+                "TOKIO_WORKER_THREADS"
+              ],
+              "queries": {
+                "transport_control": {
+                  "status": "OK",
+                  "seconds": 0.11,
+                  "detail": "",
+                  "rows": 1
+                },
+                "unprotected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.2,
+                  "detail": "Failed to load table d1.a: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                },
+                "protected_read": {
+                  "status": "INTERNAL",
+                  "seconds": 0.15,
+                  "detail": "Failed to load table d1.people: unknown error: status code 403 Forbidden",
+                  "rows": 0
+                }
+              },
+              "credentials_issued_to_team_during_queries": 0,
+              "issued_tables": [],
+              "diagnosis": {
+                "authz_audit": [
+                  {
+                    "id": 452,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 453,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 454,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  },
+                  {
+                    "id": 456,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 457,
+                    "principal": "oidc~d1-peer",
+                    "decision": true,
+                    "reason": "cedar_permit",
+                    "result": null
+                  },
+                  {
+                    "id": 458,
+                    "principal": "unauthenticated",
+                    "decision": false,
+                    "reason": "catalog_request_refused",
+                    "result": null
+                  }
+                ],
+                "sail_debug": [],
+                "s3_request_status": [],
+                "gateway_refusals": [],
+                "catalog_proxy": [],
+                "lakekeeper": [],
+                "cedar_grants_for_identity": [
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-f6fd-7225-8f05-05b316fb7a5c"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-f8ab-7338-aac3-e8a3b830dead"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-fdd4-747b-86fd-6423564c248c"
+                    },
+                    "access": "select"
+                  },
+                  {
+                    "subject": {
+                      "kind": "User",
+                      "id": "oidc~d1-peer"
+                    },
+                    "resource": {
+                      "kind": "Table",
+                      "id": "01a23abf-f970-7662-b00c-7b2abcb9a180"
+                    },
+                    "access": "select"
+                  }
+                ],
+                "table_ids": {
+                  "a": "01a23abf-f6fd-7225-8f05-05b316fb7a5c",
+                  "people": "01a23abf-fdd4-747b-86fd-6423564c248c"
+                }
+              }
+            }
+          }
+        },
+        "seconds": 10.77,
+        "reason": "Expected BLOCKED: Sail 0.7.3 does not use vended credentials; no static key given."
+      },
+      "provenance": {
+        "postgresql-lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "1054729c5fa934e2a801a36d81a8b2b264aa8829",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "lakekeeper-ubi": {
+          "status": "pass",
+          "revision": "fe19d7f9a5e603c7f7457f4a3a56e1af8cd8d2e7",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "seaweedfs-ubi": {
+          "status": "pass",
+          "revision": "a4d465832872ef47e29e58d6bcda54ff751007c8",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "trino-ubi": {
+          "status": "pass",
+          "revision": "dfd221990f0cb5b85a4e940c464cb0b8145d9e21",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "sail-ubi": {
+          "status": "pass",
+          "revision": "e96e068f926b8fecb3939e953389685ee4780032",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "nginx-ubi": {
+          "status": "pass",
+          "revision": "9ef9e822c6b5e508cebef2adff3bb647a206773c",
+          "architecture": "arm64",
+          "cache_hit": false
+        },
+        "rauthy-ubi": {
+          "status": "pass",
+          "revision": "b3351e41a1ff80e562676e4a67010095bf0306c9",
+          "architecture": "arm64",
+          "cache_hit": true
+        },
+        "datopsis-authz": {
+          "status": "pass",
+          "revision": "f8abc6b1a78e2b88c840c52705dcab2c1aadd0ae",
+          "architecture": "arm64",
+          "cache_hit": true
+        }
+      }
+    }
+  }
+}

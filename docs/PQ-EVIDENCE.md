@@ -1,5 +1,12 @@
 # Negotiated TLS evidence (Step 1 implementation)
 
+Owner decision, 2026-12-20: Java 25 remains Trino's default. There are no nightly
+Java 27 runs or planned default promotion; the opt-in Java 27 variant remains
+available for manual profiles only as the platform moves away from Java query
+engines. Trino outbound catalog, S3 and Rauthy hops remain classical residuals
+in the default profile. Historical Java 27 qualification evidence below does
+not change this policy; it supersedes earlier rollout instructions in this plan.
+
 Status: real-operation runtime gates passed on native amd64 and arm64 at
 `b7dbadc`. Reporting corrections and diagrams are finalized in this follow-up;
 required Integration on the follow-up head remains to be checked. Coverage is
