@@ -32,6 +32,7 @@ jobs:
       CI_IMAGE_CACHE: 'true'
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       PROFILE: ${{ inputs.profile }}
+      TRINO_JAVA_VARIANT: ${{ inputs.profile == 'pq-java27' && 'java27-qualification' || 'java25' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,7 +41,7 @@ jobs:
         id: dependencies
         run: |
           set -euo pipefail
-          case "$PROFILE" in t13|phase-d1|phase-d2|phase-d3|idp-exchange) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
+          case "$PROFILE" in t13|phase-d1|phase-d2|phase-d3|idp-exchange|pq-java27) ;; *) echo "Unknown profile: $PROFILE" >&2; exit 1 ;; esac
           mkdir -p reports
           uname -m | tee reports/runner-uname.txt
           test "$(uname -m)" = "$EXPECTED_MACHINE"
@@ -126,7 +127,7 @@ jobs:
           path: .image-cache/datopsis-authz
           key: ${{ steps.image-cache-keys.outputs.authz }}
       - name: T13 whole stack with real login, permissions, revocation, outages and durable audit
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.profile == 't13' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (inputs.profile == 't13' || inputs.profile == 'pq-java27') }}
         run: |
           set -euo pipefail
           .venv/bin/python integration/auth_probe.py whole-stack 2>&1 | tee reports/t13-whole-stack.log

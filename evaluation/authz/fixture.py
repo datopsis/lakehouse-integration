@@ -35,7 +35,11 @@ def leaf(name):
         dest / "request.pem",
     )
     ext = dest / "extensions"
-    ext.write_text(f"subjectAltName=DNS:{name}\nextendedKeyUsage=serverAuth,clientAuth\n")
+    ext.write_text(
+        f"subjectAltName=DNS:{name}"
+        + (",IP:127.0.0.1" if name == "trino" else "")
+        + "\nextendedKeyUsage=serverAuth,clientAuth\n"
+    )
     run(
         "openssl",
         "x509",
@@ -349,7 +353,7 @@ class Storage:
         for name in ("master", "volume", "filer", "s3"):
             tls = leaf(name)
             security = WORK / name / "security.toml"
-            text = '[grpc]\nca="/ca/ca.pem"\nallowed_server_commonNames="master,volume,filer,s3"\n'
+            text = '[tls]\nmin_version="TLS 1.3"\nmax_version="TLS 1.3"\n[grpc]\nverify_server_host=true\nca="/ca/ca.pem"\nallowed_server_commonNames="master,volume,filer,s3"\n'
             for service in ("master", "volume", "filer", "s3", "client"):
                 text += f'[grpc.{service}]\ncert="/tls/cert.pem"\nkey="/tls/key.pem"\n'
             text += '[https.client]\nenabled=true\nca="/ca/ca.pem"\ncert="/tls/cert.pem"\nkey="/tls/key.pem"\ninsecure_skip_verify=false\n'

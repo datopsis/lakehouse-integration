@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # One-off TLS fixtures (relay, probe engines, impostors, canaries) outside Compose.
 ONE_OFF = (
     "lakehouse-integration-tls-relay",
+    "lakehouse-integration-trino-probe-proxy",
     "lakehouse-integration-trino-probe",
     "lakehouse-integration-sail-probe",
     "lakehouse-integration-catalog-probe",
@@ -24,6 +25,9 @@ ONE_OFF = (
 
 
 def main():
+    from tls_evidence import stop_orphans
+
+    stop_orphans()
     reports = ROOT / "reports"
     reports.mkdir(exist_ok=True)
     safe = reports / "sanitized"
@@ -45,7 +49,10 @@ def main():
         logs = subprocess.run(
             dc + ["logs", "--no-color"], text=True, capture_output=True, check=False
         )
-        (reports / "services.log").write_text(logs.stdout + logs.stderr)
+        # The baseline cleanup runs before C1–C8 and again in always(). Preserve
+        # the first service diagnostics instead of overwriting them with no stack.
+        with (reports / "services.log").open("a") as output:
+            output.write(logs.stdout + logs.stderr)
         for name in ONE_OFF:
             subprocess.run(["docker", "rm", "-f", name], capture_output=True, check=False)
         result = subprocess.run(
@@ -81,7 +88,7 @@ def main():
         shutil.rmtree(safe)
         raise
     # Per-run PKI and service TLS material never outlive the job, even on failure.
-    for name in ("tls", "pki", "relay", "pg-impostor", "keytool"):
+    for name in ("tls", "pki", "relay", "pg-impostor", "keytool", "baseline-jwt"):
         subprocess.run(["sudo", "rm", "-rf", str(ROOT / ".runtime" / name)], check=True)
     # The upload step additionally requires this step to succeed.
     assert not teardown_failed, "Compose teardown failed; inspect local reports/teardown.log"

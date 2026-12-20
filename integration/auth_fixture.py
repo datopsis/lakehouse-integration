@@ -76,12 +76,32 @@ def load(suite):
         return catalog, operator, key
 
     s1_fixture.setup = setup
+    from tls_evidence import Capture
+
+    common.PQ_CAPTURE = Capture(suite)
+    common.PQ_CAPTURE.start()
     return common, s1_fixture
 
 
 def cleanup(common):
     from auth_redact import redact_reports, retain
 
+    capture = getattr(common, "PQ_CAPTURE", None)
+    capture_error = None
+    if capture is not None:
+        try:
+            capture.finish(common.OUT / "tls-negotiation.json")
+        except Exception as error:
+            capture_error = error
+        common.PQ_CAPTURE = None
+    try:
+        names = common.run("docker", "ps", "--format", "{{.Names}}").splitlines()
+        if "trino" in names and "trino-proxy" in names:
+            from trino_proxy import no_bypass
+
+            common.save("trino-no-bypass.json", no_bypass())
+    except Exception as error:
+        capture_error = error
     values = list(common.SECRETS)
     inventory = common.WORK / "secrets.json"
     if inventory.exists():
@@ -96,6 +116,8 @@ def cleanup(common):
         common.run("docker", "network", "rm", network)
     redact_reports(ROOT / "reports", values, include_root_logs=False)
     common.run("sudo", "rm", "-rf", common.WORK)
+    if capture_error is not None:
+        raise RuntimeError("TLS evidence failed; services cleaned up") from capture_error
 
 
 def credentials(common, catalog, admin_key):

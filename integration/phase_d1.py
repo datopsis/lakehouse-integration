@@ -334,6 +334,9 @@ def run_d1(common, s1, extension=None, storage_hook=None, suite=None):  # noqa: 
         common.save("results.json", results)
 
     def record(name, fn, required=False, requires=()):
+        from tls_evidence import observe
+
+        fn = observe(common, name, fn)
         missing = [r for r in requires if results["cases"][r]["status"] != "pass"]
         if missing:
             results["cases"][name] = {
@@ -1267,9 +1270,13 @@ def run_d1(common, s1, extension=None, storage_hook=None, suite=None):  # noqa: 
 
         def trino_container(name, image, *args, **kwargs):
             env = dict(kwargs.get("env") or {})
+            if name != "trino":
+                assert name == "trino-proxy" and env == {"NGINX_CRYPTO_PROFILE": "hybrid-pq"}
+                return original_container(name, image, *args, **kwargs)
             env.pop("S3_ACCESS_KEY_ID")
             env.pop("S3_SECRET_ACCESS_KEY")
-            assert set(env) == {"IDP_CLIENT_SECRET"}, sorted(env)
+            assert set(env) == {"IDP_CLIENT_SECRET", "TRINO_UBI_INGRESS"}, sorted(env)
+            assert env["TRINO_UBI_INGRESS"] == "loopback-proxy"
             kwargs["env"] = env
             return original_container(name, image, *args, **kwargs)
 

@@ -1025,7 +1025,10 @@ def cases(common, c):  # noqa: C901 - one linear qualification script
             env = dict(kwargs.get("env") or {})
             kwargs["env"] = {k: v for k, v in env.items() if not k.startswith(("S3_", "AWS_"))}
             value = old_container(name, image, *args, **kwargs)
-            run("docker", "network", "connect", CONNECTOR_NETWORK, name)
+            if name == "trino":
+                run("docker", "network", "connect", CONNECTOR_NETWORK, name)
+            else:
+                assert name == "trino-proxy"
             return value
 
         human = secret(catalog.provider.human()["access_token"])

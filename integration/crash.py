@@ -18,12 +18,13 @@ SERVICES = (
     "catalog",
     "catalog-proxy",
     "trino",
+    "trino-proxy",
     "sail",
     "sail-proxy",
 )
 # A proxy shares its application's network namespace, so it is one crash unit
 # with it: a proxy must never survive on a namespace that no longer exists.
-UNITS = {"catalog": ("catalog", "catalog-proxy")}
+UNITS = {"catalog": ("catalog", "catalog-proxy"), "trino": ("trino", "trino-proxy")}
 BATCH_SIZE = 16
 RECOVERY_SECONDS = 180
 

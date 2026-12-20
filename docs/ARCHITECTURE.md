@@ -479,3 +479,32 @@ The [Java-removal roadmap](JAVA-REMOVAL-ROADMAP.md) gates engine replacement on
 authorization, Iceberg and client parity. Neither plan changes the as-built
 architecture or qualifies a new image. Editable sources and current/target SVGs
 are linked from the [documentation index](README.md).
+
+
+## Step 1 Trino ingress and negotiated evidence (PR B implementation)
+
+nginx-ubi's pinned Trino profile owns `trino:8443` in Trino's network namespace.
+Trino's guarded `TRINO_UBI_INGRESS=loopback-proxy` mode binds HTTP8081 and internal
+HTTPS8444 exclusively to 127.0.0.1. It requires JWT, `process-forwarded=true`,
+`allow-insecure-over-http=false` and verified internal HTTPS discovery at
+`https://127.0.0.1:8444`. Clients use nginx8443, including the dedicated TLS-client
+probe engine. The proxy has its own frontend key and no Trino config, JWT signing
+key, S3 credential or client-keystore mount. Default direct image mode is unchanged.
+
+The baseline now signs an ephemeral per-run machine JWT; the catalog's documented
+private-network login-off boundary remains. T13/C1–C8 use real Rauthy tokens.
+Missing, tampered and unsigned JWTs, with spoofed forwarded headers too, must fail
+through nginx. A valid JWT with spoofed forwarding headers must still get the
+proxy's trusted secure handling. Existing pagination checks enforce nginx HTTPS
+next-page URLs. Every other running container is tested against every Trino
+non-loopback address on 8081/8444, alongside exact loopback listener inventory.
+Exposure checks repeat after recreation/crashes, and proxies recreate with Trino.
+
+The pinned nginx profile remains unmodified: body limit 1m, read timeout 30s.
+A real authenticated SELECT42 sent by the pinned OpenSSL client is correlated to
+nginx's selected `$ssl_curve` log. It tests a capable ingress pair, not every
+client. Existing Python/Java/Rust clients separately produce measured hybrid,
+classical-residual or unknown rows. No proxy upgrades Java outbound cryptography.
+[Evidence scope](PQ-EVIDENCE.md) explains operation attribution, nginx and PG
+corroboration, missing data and capture limitations. Native qualification of this
+implementation remains pending; the current/target/TLS diagrams reflect its code.

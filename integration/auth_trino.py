@@ -6,6 +6,7 @@ from auth_fixture import TRINO_JWT_USER_PATTERN
 from clients import ready_or_error
 from common import HTTPS, ROOT, WORK, run, secret, write
 from fixture import BACKEND_NETWORK, container, leaf, transport
+from trino_proxy import configure, jwt_negatives, launch, no_bypass, proxy_tls
 
 
 def start(catalog, key, tokens, mode="batch", *, token_exchange=False):
@@ -102,6 +103,8 @@ def start(catalog, key, tokens, mode="batch", *, token_exchange=False):
         "iceberg.rest-catalog.oauth2.token-exchange-enabled=" + str(token_exchange).lower() + "\n"
     )
     write(path, config)
+    configure(directory)
+    frontend_tls = proxy_tls(tls, run)
     for path in directory.rglob("*"):
         if path.is_file():
             run("sudo", "chown", "10001:0", path)
@@ -112,6 +115,7 @@ def start(catalog, key, tokens, mode="batch", *, token_exchange=False):
         "trino",
         "localhost/trino-ubi:integration",
         env={
+            "TRINO_UBI_INGRESS": "loopback-proxy",
             "S3_ACCESS_KEY_ID": catalog.storage.access,
             "S3_SECRET_ACCESS_KEY": catalog.storage.password,
             "IDP_CLIENT_SECRET": catalog.provider.client_secrets["trino-catalog"],
@@ -127,6 +131,7 @@ def start(catalog, key, tokens, mode="batch", *, token_exchange=False):
         ],
     )
     run("docker", "network", "connect", BACKEND_NETWORK, "trino")
+    launch(container, frontend_tls)
     http = HTTPS(catalog.provider.ca)
     ready_or_error(
         "trino",
@@ -139,6 +144,14 @@ def start(catalog, key, tokens, mode="batch", *, token_exchange=False):
         "version": version,
         "mode": mode,
         "tls": transport("trino", 8443, catalog.provider.ca),
+        "no_bypass": no_bypass(),
+        "jwt_negatives": jwt_negatives(
+            lambda headers: http.request(
+                "POST", "https://trino:8443/v1/statement", data="SELECT 1", headers=headers
+            ),
+            next(iter(tokens.values())),
+            user=next(iter(tokens)),
+        ),
     }
 
     def sql(user, statement):

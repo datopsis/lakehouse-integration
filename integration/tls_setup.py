@@ -39,6 +39,7 @@ def copy(source, target):
 def seaweed_security(role, strict=False):
     profile = seaweed_profile()
     config = profile.security(role)
+    config["tls"] = {"min_version": "TLS 1.3", "max_version": "TLS 1.3"}
     if role == "s3" and not strict:
         config["grpc"]["client"]["allowed_server_commonNames"] = S3_OUTBOUND
         config["grpc"]["s3"]["allowed_server_commonNames"] = S3_OUTBOUND
@@ -62,7 +63,7 @@ def provisioner(leaves, directory):
     """Administrative shell identity: CA, its own client leaf, nothing else."""
     directory.mkdir()
     config = {
-        "tls": {"min_version": "TLS 1.2", "max_version": "TLS 1.3"},
+        "tls": {"min_version": "TLS 1.3", "max_version": "TLS 1.3"},
         "grpc": {
             "ca": "/etc/seaweedfs/ca.crt",
             "client": {
@@ -155,6 +156,7 @@ def prepare(password):
         ("postgres", "postgres"),
         ("catalog-proxy", "catalog"),
         ("sail-proxy", "sail"),
+        ("trino-proxy", "trino-proxy"),
     ):
         directory = TLS / name
         directory.mkdir()
@@ -168,7 +170,7 @@ def prepare(password):
         protect(directory)
     protect(trust, public=True)
     # Public certificates may be world-readable; private keys never.
-    for name in ("postgres", "catalog-proxy", "sail-proxy"):
+    for name in ("postgres", "catalog-proxy", "sail-proxy", "trino-proxy"):
         subprocess.run(["sudo", "chmod", "0444", str(TLS / name / "server.crt")], check=True)
     subprocess.run(["sudo", "chmod", "0755", str(TLS)], check=True)
     return {

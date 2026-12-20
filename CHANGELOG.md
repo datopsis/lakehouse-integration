@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- Adopt coordinator-approved Trino Iceberg line `c6911ea` and guarded opt-in
+  loopback ingress: nginx8443 in the same namespace, Trino HTTP127.0.0.1:8081
+  and internal HTTPS127.0.0.1:8444, mandatory JWT and trusted forwarded handling.
+  The baseline uses a per-run JWT; T13/C1–C8 keep real Rauthy authentication.
+- Add exact listener and all-peer backend exposure tests, JWT negatives through
+  nginx, and an authenticated hybrid-capable OpenSSL SQL control correlated with
+  nginx `$ssl_curve` and runtime profile digest. Keep ingress 1m body / 30s read
+  limits unchanged. Trino/proxy recreate together; proxies have separate keys.
+- Update current/target/TLS diagrams and PQ plan/status to the implemented shape,
+  with reviewed native measurements, residual/unknown coverage and the reported
+  required-duration increase. Attribute shared-namespace servers by listener port;
+  keep unresolved gateway/Lakekeeper client origins unknown.
+
+- Step 1 evidence plumbing: collect bounded public ServerHello metadata during
+  existing positive fixture operations, add per-hop hybrid/classical-residual/
+  unknown rows with reason/owner, nginx selected-group corroboration and live
+  pg_stat_ssl protocol/cipher records. Unknown coverage is explicit; no runtime
+  PQ qualification claimed before both native CI runs. No packet/key retention.
+- Add manual-only `pq-java27` authenticated profile using Trino's owner-locked
+  Java 27 qualification variant and selected-lock provenance. Required Integration
+  and scheduled T13 retain Java 25; Trino ingress awaits its guarded proxy-mode pin.
+
 - Use nginx-ubi's validated generated crypto-profile include in the test-only
   certificate mutation relay. The new image correctly rejects its old direct
   TLS policy override; retain all certificate-negative assertions, fresh-leaf
