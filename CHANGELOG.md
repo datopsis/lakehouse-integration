@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Repin Sail to `152d764` (sail-ubi #8: shipped RustSec gate with upstream-only
+  report/badge, SQLite RPM lock refresh). Sail remains 0.7.3; no harness change.
 - Repin nginx to `30bc07d`, PostgreSQL to `9c59a86`, Rauthy to `f101a62`
   (FIDO lock remains serial 312), and Sail to `a0ed25a`; align evaluation pin
   copies. Sail remains 0.7.3: only UBI RPM locks and documentation changed,
