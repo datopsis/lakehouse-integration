@@ -55,8 +55,10 @@ Every owner decision, and every decision still pending, is recorded in
   with fixable Thrift. Main cutover needs the merged, re-qualified STS revision.
   Accept 900 s sessions / refresh at 600 s / approximately 910 s revocation window;
   new fine-grained rules go pending → draining → effective with visible status.
-  Sail 0.7.3 is tested in D3 and expected BLOCKED: neither it nor inspected main
-  uses vended credentials; cutover waits for a released, qualified implementation.
+  Sail 0.7.3 is tested in D3 and expected BLOCKED. Upstream #3210 merged
+  after v0.8.0: wait for a release containing it, upgrade sail-ubi, then run the
+  protected-table tests. Post the follow-up draft only if testing finds a real gap;
+  no interim long-lived per-team keys. Sail remains limited to unprotected tables.
 - [ ] Granular STS revocation (future investigation, owner 2026-11-29): the owner
   accepted global STS signing-key rotation + restart as the emergency stop for now,
   but wants a more granular approach investigated: revoking a single session,
@@ -77,7 +79,7 @@ Every owner decision, and every decision still pending, is recorded in
   Current 0.7.3 works with static credentials despite requesting vending. Do not
   assume an unreleased version number or change the static main path. Configurable
   delegation does not implement credential use; see the Phase D plan for research
-  and the two undecided later Sail options.
+  and the 2026-12-20 wait/test/decide sequence in [DECISIONS.md](DECISIONS.md).
 - [x] ARM64 images and execution for this integration test, alongside qualified
   amd64: native parallel runners, identical mandatory assertions and strict
   per-architecture provenance. Owner authorized 2026-11-11; no emulated green claims.
@@ -103,6 +105,26 @@ Every owner decision, and every decision still pending, is recorded in
   and the upstream fix is reviewed. Canary success must remain visible in CI.
 - Qualify the documented Podman API runtime path in CI, including hardening and
   bridge routing; Docker is the current runtime evidence path.
+
+## Target architecture (owner decisions)
+
+Owner decisions of 2026-12-20/24: self-hosted first, designed to run later as a
+managed service. The end-state query engine is our own Rust service on Apache
+DataFusion with authorization built in; Trino is removed after cutover. Sail
+remains an interim engine for unprotected tables. Governed reads stay Trino-only
+until another engine enforces tags, row filters and masks.
+
+**davit** is the new name of datopsis-authz; code move/org timing is undecided.
+The engine gets its own repo/name later. Our own Iceberg REST catalog will later
+replace Lakekeeper and include OpenLineage features; use Lakekeeper + gateway
+until then. Keep SeaweedFS. Deep-dive storage evaluation (RustFS, Garage, others,
+or building our own) belongs in the new public
+[datopsis/storage-evaluation](https://github.com/datopsis/storage-evaluation) repo.
+
+See the dated [owner decisions](DECISIONS.md),
+[Java-removal roadmap](JAVA-REMOVAL-ROADMAP.md) and
+[target diagram](diagrams/java-removal.md). These decisions set the direction;
+implementation and cutover remain subject to the existing qualification gates.
 
 ## Owner-directed PQ and Java work (2026-12-14)
 

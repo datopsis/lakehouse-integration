@@ -1,16 +1,17 @@
-# Java-removal target — conditional future architecture
+# Java-removal target — owner direction (2026-12-20/24)
 
 Rendered companion: [java-removal.svg](java-removal.svg). Keep hand-authored SVG
-and this Mermaid source synchronized. No replacement dependency is approved.
+and this Mermaid source synchronized. Owner-selected direction; implementation
+and cutover remain unqualified. Self-hosted first; designed for a later managed service.
 
 ```mermaid
 flowchart LR
     U[Non-Java clients] -->|hybrid TLS 1.3 + JWT| N[nginx / admission]
     R[Rauthy] -->|JWT / JWKS, profile-driven| N
-    N --> E[Qualified Sail or DataFusion service]
-    E -->|in-engine row filters / masks / user identity REQUIRED| A[Cedar authz + audit]
+    N --> E[Own Rust service on Apache DataFusion]
+    E -->|in-engine row filters / masks / user identity REQUIRED| A[davit: Cedar authz + audit]
     E -->|catalog authorization + constrained STS| C[Catalog gateway]
-    C --> L[nginx + Lakekeeper adapter]
+    C --> L[Own Iceberg REST catalog later + OpenLineage]
     L --> D[(PostgreSQL)]
     A --> D
     L -->|per-issue STS| S[SeaweedFS]
@@ -19,6 +20,12 @@ flowchart LR
     X[Separate graph migration / retirement gate] -.-> Y[Native graph or PostgreSQL if qualified]
     J[Retire Trino + Java plugins + keytool + Keycloak fallback] -.-> Q[CI / runtime closure: no JVM or JARs on either CPU]
 ```
+
+Sail is an interim engine for unprotected tables. Trino remains until qualified
+cutover. Lakekeeper + gateway remain until the own catalog replaces them. Keep
+SeaweedFS; alternatives are evaluated separately in
+[datopsis/storage-evaluation](https://github.com/datopsis/storage-evaluation).
+The davit code move/org timing and engine repo/name are undecided.
 
 Control/catalog and direct object-data paths are separate. Protected tables may
 move only after engine enforcement and credential-boundary parity are proven;
