@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1110" viewBox="0 0 1440 1110" role="img" aria-labelledby="title desc">
-<title id="title">Java-removal target architecture — conditional</title><desc id="desc">No replacement dependencies approved. Qualified Sail or DataFusion service must enforce row filters and masks inside execution before protected tables move. Retire graph and identity Java dependencies separately.</desc>
+<title id="title">Java-removal target architecture — owner direction</title><desc id="desc">Owner-selected Rust service on Apache DataFusion with authorization built in. Sail is interim for unprotected tables. Own Iceberg REST catalog later with OpenLineage; Lakekeeper and gateway until then. Keep SeaweedFS. Qualification required before cutover. Retire graph and identity Java dependencies separately.</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8" fill="#526479"/></marker></defs>
 <rect width="1440" height="1110" fill="#f7f9fc"/>
 <text x="40" y="48" font-family="Arial, sans-serif" font-size="30" fill="#162b43" font-weight="bold">Java-free target • capability gates before cutover</text>
-<text x="40" y="80" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Conditional future architecture. No engine, dependency or feature retirement is approved by this diagram.</text>
+<text x="40" y="80" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Owner direction 2026-12-20/24: self-hosted first; later managed service. Implementation remains unqualified.</text>
 <rect x="40" y="125" width="300" height="80" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="56" y="152" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Non-Java clients</text>
 <text x="56" y="178" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Python / Connect / SQL API</text>
@@ -16,12 +16,12 @@
 <path d="M345 164 L505 164" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
 <path d="M1065 164 L925 164" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="440" y="295" width="550" height="110" rx="10" fill="#fff3dc" stroke="#92a9c4"/>
-<text x="456" y="322" font-family="Arial, sans-serif" font-size="20" fill="#162b43" font-weight="normal">Qualified Sail OR DataFusion service</text>
+<text x="456" y="322" font-family="Arial, sans-serif" font-size="20" fill="#162b43" font-weight="normal">Own Rust service on Apache DataFusion</text>
 <text x="456" y="349" font-family="Arial, sans-serif" font-size="20" fill="#162b43" font-weight="normal">REQUIRED: in-engine row filters / masks</text>
 <text x="456" y="376" font-family="Arial, sans-serif" font-size="20" fill="#162b43" font-weight="normal">Per-user identity; isolated credentials</text>
 <path d="M715 210 L715 290" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="40" y="475" width="370" height="100" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
-<text x="56" y="502" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Cedar authz + durable audit</text>
+<text x="56" y="502" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">davit: Cedar authz + durable audit</text>
 <text x="56" y="527" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Decisions / live group revocation</text>
 <text x="56" y="552" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">No query-admission-only bypass</text>
 <rect x="510" y="475" width="420" height="100" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
@@ -37,8 +37,8 @@
 <path d="M990 365 L1220 470" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="1000" y="422" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Direct object data</text>
 <rect x="510" y="665" width="420" height="90" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
-<text x="526" y="692" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">nginx + Lakekeeper adapter</text>
-<text x="526" y="718" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Catalog metadata and STS issuance</text>
+<text x="526" y="692" font-family="Arial, sans-serif" font-size="19" fill="#162b43" font-weight="normal">Own Iceberg REST catalog later</text>
+<text x="526" y="718" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">OpenLineage; Lakekeeper + gateway until then</text>
 <path d="M715 580 L715 660" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
 <path d="M935 710 L1215 580" fill="none" stroke="#526479" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="1005" y="670" font-family="Arial, sans-serif" font-size="16" fill="#162b43" font-weight="normal">Per-issue STS</text>
@@ -57,5 +57,5 @@
 <text x="756" y="912" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Both native CPU SBOM / process / CI paths: no JVM or JARs.</text>
 <rect x="40" y="985" width="1360" height="80" rx="10" fill="#eaf1fb" stroke="#92a9c4"/>
 <text x="56" y="1012" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">All remote edges: verified TLS 1.3 and named profiles; same-namespace loopback is the only plaintext exception.</text>
-<text x="56" y="1037" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Keep Trino until protected-table security, write/maintenance correctness and required client/federation parity are proven.</text>
+<text x="56" y="1037" font-family="Arial, sans-serif" font-size="18" fill="#162b43" font-weight="normal">Sail: interim, unprotected tables only. Remove Trino after qualified cutover. Keep SeaweedFS; evaluate storage separately.</text>
 </svg>

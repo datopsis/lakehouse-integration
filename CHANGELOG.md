@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Repin nginx to `30bc07d`, PostgreSQL to `9c59a86`, Rauthy to `f101a62`
+  (FIDO lock remains serial 312), and Sail to `a0ed25a`; align evaluation pin
+  copies. Sail remains 0.7.3: only UBI RPM locks and documentation changed,
+  with no client/config/build-interface changes or harness adjustment required.
+  Keep Trino, SeaweedFS, Lakekeeper and authz pins unchanged.
+- Record the 2026-12-20 Sail wait/test/decide and governance decisions, plus the
+  2026-12-20/24 target architecture: own DataFusion engine, davit authz name,
+  later own Iceberg REST catalog with OpenLineage, SeaweedFS retained and
+  separate storage evaluation. Update roadmaps and the Java-removal diagram.
+
 - Fix D09 diagnostic token observer compatibility with nginx generated crypto
   profiles; retain startup checks and all runtime gates. The one post-merge
   dispatch exposed this harness failure; runtime correction remains unverified.

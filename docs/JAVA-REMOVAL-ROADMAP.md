@@ -1,6 +1,7 @@
 # Roadmap to remove Java completely
 
-Status: evidence-based planning, 2026-12-14. Owner direction is to remove Java
+Status: evidence-based planning, 2026-12-14; target direction updated by the
+2026-12-20/24 [owner decisions](DECISIONS.md). Owner direction is to remove Java
 from the platform; this document approves **no new dependency, engine, image,
 workflow change or feature loss**. Coordinator reviews; owner approves merge and
 later migration choices. Keep existing security, functional and native amd64/arm64
@@ -9,8 +10,9 @@ gates throughout. [PQ migration](PQ-PLAN.md) proceeds before Java removal.
 ## 1. Recommendation and meaning of “complete”
 
 Pursue Java removal, but do not promise a drop-in Trino replacement today.
-Use Sail as the first candidate for already-qualified unprotected Iceberg
-workloads; evaluate a DataFusion-based service only against concrete gaps. Keep
+The owner-selected end state is our own Rust service on Apache DataFusion with
+authorization built in. Sail is an interim engine for already-qualified
+unprotected Iceberg workloads. Remove Trino after qualified cutover. Keep
 Trino for protected tables until an engine enforces Cedar decisions, row filters
 and masks **inside execution**, with no bypass through direct storage credentials.
 A SQL/JWT admission proxy cannot enforce arbitrary query semantics safely.
@@ -120,8 +122,8 @@ a feature. No candidate installation, benchmark or dependency change is approved
 
 | Candidate | Fit | Gaps and decision |
 |---|---|---|
-| **Sail / DataFusion-based engine** | Existing Rust Spark Connect engine, Arrow/Parquet and Iceberg interoperability already exercised here. Lowest incremental platform change for supported team workloads. | Pinned 0.7.3 lacks qualified vended credentials; gateway refuses protected-table access. No qualified Trino-compatible SQL endpoint, per-user OPA row/mask integration or federation replacement. First evaluation choice, not drop-in cutover. |
-| **Own service around Apache DataFusion / Iceberg Rust** | Rust embeddable query engine with extension points for plans, sources and policy enforcement. Can reuse Cedar/REST contracts. | DataFusion is a library, not an operated Trino-equivalent server. Need protocol/auth, cancellation, scheduling, tenancy/resource isolation, distributed execution choices, catalog/write/maintenance implementation, audit and enforceable plans. High ownership cost; major architecture decision needs owner approval. |
+| **Sail (interim engine)** | Existing Rust Spark Connect engine, Arrow/Parquet and Iceberg interoperability already exercised here. Lowest incremental platform change for supported team workloads. | Pinned 0.7.3 lacks qualified vended credentials; gateway refuses protected-table access. No qualified Trino-compatible SQL endpoint, per-user OPA row/mask integration or federation replacement. Interim unprotected-table workloads only; not the end-state engine. |
+| **Own Rust service on Apache DataFusion (owner-selected end state)** | Rust embeddable query engine with extension points for plans, sources and policy enforcement. Can reuse Cedar/REST contracts. | DataFusion is a library, not an operated Trino-equivalent server. Need protocol/auth, cancellation, scheduling, tenancy/resource isolation, distributed execution choices, catalog/write/maintenance implementation, audit and enforceable plans. Authorization is built in; engine repo/name comes later. Implementation and cutover qualification remain required. |
 | **ClickHouse** | Existing native analytical platform may serve materialized/derived analytical workloads. | Different execution/storage semantics. Current repositories do not qualify Trino's Iceberg mutation/maintenance, federation, JWT or policy behavior in ClickHouse. Candidate only for selected workload migration; independent detailed evaluation required. |
 | **DuckDB or another native embedded engine** | Possible local/embedded analytics without a JVM. | Not Rust, not a multi-tenant distributed SQL/authorization service. Extension, Iceberg writes, service protocol and operational parity unverified. Do not choose it just to delete Java quickly. |
 | **Neo4j replacement: native graph or remodelled PostgreSQL** | Separate graph stream; bounded relationship workloads may fit PostgreSQL, already in platform. Memgraph advertises Bolt/Cypher migration paths. | No verified deployed graph workload inventory. Need Cypher/Bolt semantics, indexes, transactions, procedures, backup/restore and licence/operations review. Memgraph is a candidate, not an approved dependency or necessarily Rust. Remove unused graph capability if owner confirms no requirement; otherwise evaluate separately. |
@@ -153,7 +155,11 @@ at a reviewed release pin; no automatic 0.7.3 → 0.8.0 upgrade is implied.
 ![Java-free target with enforced query plans and separate graph retirement gate](diagrams/java-removal.svg)
 
 [Editable source](diagrams/java-removal.md). Dashed/conditional items are unresolved
-engineering, not an assertion that the feature already exists.
+engineering, not an assertion that the feature already exists. The owner chose
+self-hosted first with a later managed-service path, davit as the authz name, and
+a later own Iceberg REST catalog including OpenLineage features. Keep Lakekeeper and
+the gateway until that replacement; keep SeaweedFS. See
+[Target architecture](ROADMAP.md#target-architecture-owner-decisions).
 
 ### J0 — pin the inventory and required behavior
 
@@ -188,9 +194,9 @@ still the rollback service, this is a migration milestone, not Java-free status.
 
 ### J2 — close the security, write and federation gaps
 
-Decide whether upstream Sail can supply the missing contracts or an own DataFusion
-service is justified. Owner approves that architecture/dependency choice before
-implementation. Reuse Cedar and the catalog gateway; implement policy inside the
+Build toward the owner-selected Rust service on Apache DataFusion with
+authorization built in. Keep Sail as an interim engine for unprotected tables.
+Reuse Cedar and the catalog gateway; implement policy inside the
 engine and keep direct credential paths constrained. Prove JWT and revocation,
 row/mask behavior, vended credentials and restrict-first activation, writes,
 maintenance, streaming/cancellation and required federation. Preserve all existing
