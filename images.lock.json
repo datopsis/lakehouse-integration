@@ -1,10 +1,10 @@
 {
-  "postgresql-lakekeeper-ubi": "9c59a868f2a4c59dd8590dc21f753d06ce3a4b53",
-  "lakekeeper-ubi": "9f6f0f663f6cee0e550e5358e9ed5504e18c6bc8",
-  "seaweedfs-ubi": "f14386e430e14f79cc5e89869d8d36b1ed82f31e",
-  "trino-ubi": "c6911ea766a3d844c87113bd909d7bc3bec5387e",
+  "postgresql-lakekeeper-ubi": "db669739e92a566af588c5c20d7a46eb3b36e33c",
+  "lakekeeper-ubi": "342233b7a74675b110126effc613d1f022edb628",
+  "seaweedfs-ubi": "f1b81510aff206e6f644117522b41a1dc5e3ef91",
+  "trino-ubi": "49f925328f8d1e7780092112bf0bd8dd48104a8c",
   "sail-ubi": "152d76481e9eaf2dbd5bc0b36f30b4ad29229a37",
-  "nginx-ubi": "30bc07db34d4ee101fe72152f25f51d01bfe2fbd",
-  "rauthy-ubi": "f101a6264cff9160b53bdb414017ce98abc1ea0f",
-  "datopsis-authz": "42276dd6ad2b6518960acf96a52d1e4f204f958a"
+  "nginx-ubi": "0d09d895830d6ea907ce330c654458b826f0087a",
+  "rauthy-ubi": "940a40d140231698922770cf4899407ef97e73cc",
+  "datopsis-authz": "f504c780fdb414801b1e9b02fbc10fe19859ad89"
 }
