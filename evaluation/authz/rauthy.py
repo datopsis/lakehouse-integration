@@ -8,7 +8,7 @@ import time
 from common import ROOT, decode, host, run, secret, wait, write
 from providers import Provider
 
-REVISION = "f101a6264cff9160b53bdb414017ce98abc1ea0f"
+REVISION = "940a40d140231698922770cf4899407ef97e73cc"
 IMAGE = "localhost/rauthy-ubi:authz"
 
 

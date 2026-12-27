@@ -282,10 +282,10 @@ Before registration, the existing manual evaluation workflow
 [dispatches the same native T13 profile](docs/T13.md#branch-dispatch-before-workflow-registration)
 with `suite=t13`. It cannot write issues or run T13 on pull requests.
 
-The new test pins are **unmerged PR heads**, not security-qualified releases:
-[authz #12](https://github.com/datopsis/datopsis-authz/pull/12) `42276dd`
-(slice 4c fixes stacked on #11/#9; prior quick-xml, parquet, thrift and SQLite findings),
-[Rauthy #3](https://github.com/datopsis/rauthy-ubi/pull/3) `52c3fec`
-(SvelteKit and fixable RustSec findings), and
-[Trino #10](https://github.com/datopsis/trino-ubi/pull/10) `b7e97fe`
-(Iceberg jars). Their owning security gates remain blocking.
+Current pins are recorded in `images.lock.json`. Trino Iceberg-line
+[PR #21](https://github.com/datopsis/trino-ubi/pull/21) `49f9253` and authz
+[PR #22](https://github.com/datopsis/datopsis-authz/pull/22) `f504c78` remain
+**unmerged testing pins**, not security-qualified releases. Both Lakekeeper images
+use 0.15.3. Rauthy `940a40d` retains FIDO serial 312. The lakekeeper-authz shipped
+RustSec gate remains upstream-only red for quick-xml and libsqlite3-sys; owning
+security gates remain blocking.

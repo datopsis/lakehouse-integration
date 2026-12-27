@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Repin nginx to `0d09d89`, PostgreSQL to `db66973`, Rauthy to `940a40d`
+  (FIDO serial 312 on both architectures), Trino Iceberg-line PR #21 to `49f9253`,
+  SeaweedFS 4.59 / Go 1.27.5 to `f1b8151`, Lakekeeper 0.15.3 to `342233b`,
+  and authz PR #22 to `f504c78` (matching Lakekeeper 0.15.3 adapter).
+  Align evaluation copies and retire superseded D2/D3/D09 authz overrides so all
+  profiles use the reviewed main lock. Preserve strict provenance and assertions;
+  lakekeeper-authz shipped RustSec remains upstream-only red (quick-xml, SQLite).
+  Fresh databases require no production upgrade rehearsal; architecture is unchanged.
+
 - Repin Sail to `152d764` (sail-ubi #8: shipped RustSec gate with upstream-only
   report/badge, SQLite RPM lock refresh). Sail remains 0.7.3; no harness change.
 - Repin nginx to `30bc07d`, PostgreSQL to `9c59a86`, Rauthy to `f101a62`
