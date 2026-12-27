@@ -10,6 +10,8 @@ Items still under coordinated vulnerability disclosure are tracked privately and
 
 | Date | Area | Decision | Why | Where |
 |---|---|---|---|---|
+| 2026-12-26 | Query engine repository | Create datopsis/datopsis-engine now (public, Apache-2.0, working name) for the own DataFusion engine. Plan merged; its 8 open decisions are asked one at a time. New repositories carry a no-tool-attribution rule in AGENTS.md, with CLAUDE.md pointing to it. | Lets planning start; keeps commit and PR history free of tool attribution. | [datopsis-engine](https://github.com/datopsis/datopsis-engine) |
+| 2026-12-26 | Authorization service name | The name "davit" is dropped (supersedes the 2026-12-24 naming entry); the service stays datopsis-authz. datopsis-authz forbids tool attribution in commits and PRs. | Owner decision. | [datopsis-authz #21](https://github.com/datopsis/datopsis-authz/pull/21) |
 | 2026-12-26 | Lakekeeper yanked serde | Lakekeeper v0.15.3 (and upstream main) lock yanked `serde`/`serde_core` 1.0.229. Wait for an upstream release; the owner asks upstream to bump to 1.0.230. The lakekeeper-ubi yanked gate stays blocking (lakekeeper-ubi #28 stays red). | Yanked crates must not ship; we ship the prebuilt upstream binary, so the fix belongs upstream. | lakekeeper-ubi #28 |
 | 2026-12-26 | SeaweedFS 4.59 | Upgrade seaweedfs-ubi to SeaweedFS 4.59 to clear Go stdlib CVEs in 4.57. Admit it only if the embedded Go toolchain of the verified artifact fixes them; no module bumps, patches or exemptions. | 4.57's embedded Go 1.27.4 carries fixable stdlib CVEs that block the gate. | seaweedfs-ubi #93 |
 | 2026-12-25 | Dependabot CI tooling | Standing approval: Dependabot PRs that touch only CI/dev tooling (Actions versions, CI Python tools, pre-commit hooks) merge when all required checks are green after coordinator review (exact pins, no permission changes, no gate weakened). Image contents, permissions and gates still go to the owner. | Keeps tooling current without owner round-trips. | All repos |
@@ -98,7 +100,6 @@ Items still under coordinated vulnerability disclosure are tracked privately and
 
 ## Pending decisions
 
-`davit` is the decided name of `datopsis-authz`; code move/org timing remains pending.
 Governance decisions 3–10 (datopsis-authz #13) are pending, paused for the architecture discussion.
 
 Ordered roughly by when they block work. The owner answers them one at a time.
